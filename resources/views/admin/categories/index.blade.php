@@ -17,7 +17,7 @@
     <div class="bg-slate-800/80 rounded-2xl border border-slate-700/80 p-5 h-fit">
         <h3 class="text-sm font-bold text-white mb-4 pb-2 border-b border-slate-700">إضافة قسم رئيسي جديد</h3>
         
-        <form action="{{ route('admin.categories.store') }}" method="POST" class="space-y-3 text-xs">
+        <form action="{{ route('admin.categories.store') }}" method="POST" enctype="multipart/form-data" class="space-y-3 text-xs">
             @csrf
             <div>
                 <label class="block text-slate-400 mb-1">اسم القسم بالعربية</label>
@@ -26,6 +26,10 @@
             <div>
                 <label class="block text-slate-400 mb-1">الاسم بالإنجليزية (اختياري)</label>
                 <input type="text" name="name_en" placeholder="Medical Equipment" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-white">
+            </div>
+            <div>
+                <label class="block text-slate-400 mb-1">صورة القسم (لتظهر في شبكة التطبيق)</label>
+                <input type="file" name="image_file" accept="image/*" class="w-full text-[11px] text-slate-300 bg-slate-900 border border-slate-700 rounded-xl p-2">
             </div>
             <div>
                 <label class="block text-slate-400 mb-1">اسم الأيقونة (FontAwesome)</label>
@@ -69,23 +73,30 @@
         @foreach($categories as $cat)
             <div class="bg-slate-800/80 rounded-2xl border border-slate-700/80 p-5">
                 <div class="flex justify-between items-center mb-3">
-                    <div class="flex items-center gap-2.5">
-                        <div class="w-9 h-9 rounded-xl bg-slate-700 flex items-center justify-center text-amber-400">
-                            <i class="fa-solid fa-folder"></i>
-                        </div>
+                    <div class="flex items-center gap-3">
+                        <img src="{{ $cat->image_url }}" alt="{{ $cat->name_ar }}" class="w-12 h-12 rounded-xl object-cover border border-slate-700 bg-slate-900">
                         <div>
                             <h3 class="text-sm font-bold text-white">{{ $cat->name_ar }} <span class="text-xs text-slate-400">({{ $cat->name_en }})</span></h3>
                             <span class="text-[10px] text-slate-400">{{ $cat->listings_count }} إعلان نشط • {{ $cat->subcategories_count }} فروع</span>
                         </div>
                     </div>
 
-                    <form action="{{ route('admin.categories.destroy', $cat->id) }}" method="POST" onsubmit="return confirm('حذف هذا القسم بالكامل؟');">
-                        @csrf
-                        @method('DELETE')
-                        <button type="submit" class="text-red-400 hover:text-red-300 text-xs p-1">
-                            <i class="fa-solid fa-trash"></i>
-                        </button>
-                    </form>
+                    <div class="flex items-center gap-2">
+                        <form action="{{ route('admin.categories.image', $cat->id) }}" method="POST" enctype="multipart/form-data" class="flex items-center gap-1">
+                            @csrf
+                            <label class="cursor-pointer bg-slate-700 hover:bg-slate-600 text-white text-[10px] px-2.5 py-1.5 rounded-lg">
+                                <i class="fa-solid fa-camera ml-1"></i>تغيير الصورة
+                                <input type="file" name="image_file" accept="image/*" class="hidden" onchange="this.form.submit()">
+                            </label>
+                        </form>
+                        <form action="{{ route('admin.categories.destroy', $cat->id) }}" method="POST" onsubmit="return confirm('حذف هذا القسم بالكامل؟');">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="text-red-400 hover:text-red-300 text-xs p-1">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </form>
+                    </div>
                 </div>
 
                 <!-- Subcategories chips -->

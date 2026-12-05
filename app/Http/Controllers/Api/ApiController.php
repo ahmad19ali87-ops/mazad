@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\AdminBroadcast;
 use App\Models\Banner;
 use App\Models\Category;
 use App\Models\Comment;
@@ -18,6 +19,7 @@ use App\Services\ListingService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
@@ -338,14 +340,16 @@ class ApiController extends Controller
         return response()->json(['success' => true, 'user' => $user]);
     }
 
-    // Active Sponsored & Promotional Banners
+    // Active Sponsored & Promotional Banners (Cached for high concurrency)
     public function banners(): JsonResponse
     {
-        $banners = Banner::active()
-            ->with(['listing' => function ($q) {
-                $q->select('id', 'title', 'slug', 'price', 'currency', 'status');
-            }])
-            ->get();
+        $banners = Cache::remember('api_banners_v1', 120, function () {
+            return Banner::active()
+                ->with(['listing' => function ($q) {
+                    $q->select('id', 'title', 'slug', 'price', 'currency', 'status');
+                }])
+                ->get();
+        });
 
         return response()->json([
             'success' => true,
@@ -353,29 +357,33 @@ class ApiController extends Controller
         ]);
     }
 
-    // Categories and Subcategories
+    // Categories and Subcategories (Cached for high concurrency)
     public function categories(): JsonResponse
     {
-        $categories = Category::with(['subcategories' => function ($q) {
-            $q->where('is_active', true);
-        }])
-            ->withCount(['listings' => function ($q) {
-                $q->where('status', 'active');
+        $categories = Cache::remember('api_categories_v1', 300, function () {
+            return Category::with(['subcategories' => function ($q) {
+                $q->where('is_active', true);
             }])
-            ->where('is_active', true)
-            ->orderBy('sort_order')
-            ->get();
+                ->withCount(['listings' => function ($q) {
+                    $q->where('status', 'active');
+                }])
+                ->where('is_active', true)
+                ->orderBy('sort_order')
+                ->get();
+        });
 
         return response()->json(['success' => true, 'data' => $categories]);
     }
 
-    // Locations (Governorates with Regions & Districts)
+    // Locations (Governorates with Regions & Districts - Cached for high concurrency)
     public function locations(): JsonResponse
     {
-        $governorates = Governorate::with(['regions.districts'])
-            ->where('is_active', true)
-            ->orderBy('sort_order')
-            ->get();
+        $governorates = Cache::remember('api_locations_v1', 3600, function () {
+            return Governorate::with(['regions.districts'])
+                ->where('is_active', true)
+                ->orderBy('sort_order')
+                ->get();
+        });
 
         return response()->json(['success' => true, 'data' => $governorates]);
     }
@@ -410,8 +418,8 @@ class ApiController extends Controller
             $query->where('condition', $request->condition);
         }
 
-        // Listing Type: 'sale' vs 'wanted' vs 'rent' vs 'rent_wanted'
-        if ($request->filled('listing_type') && in_array($request->listing_type, ['sale', 'wanted', 'rent', 'rent_wanted'])) {
+        // Listing Type: 'sale', 'wanted', 'rent', 'rent_wanted', 'job_seek', 'job_offer'
+        if ($request->filled('listing_type') && in_array($request->listing_type, ['sale', 'wanted', 'rent', 'rent_wanted', 'job_seek', 'job_offer'])) {
             $query->where('listing_type', $request->listing_type);
         }
 
@@ -524,12 +532,12 @@ class ApiController extends Controller
     {
         $user = $request->user();
 
-        $validated = $request->validate([
+        $rules = [
             'title' => 'required|string|min:5|max:190',
             'category_id' => 'required|exists:categories,id',
             'subcategory_id' => 'nullable|exists:subcategories,id',
-            'condition' => 'required|in:new,used',
-            'listing_type' => 'nullable|in:sale,wanted,rent,rent_wanted',
+            'condition' => 'nullable|in:new,used',
+            'listing_type' => 'nullable|in:sale,wanted,rent,rent_wanted,job_seek,job_offer',
             'job_type' => 'nullable|in:vacancy,seeker',
             'price' => 'required|numeric|min:0',
             'currency' => 'required|in:SYP,USD',
@@ -543,13 +551,44 @@ class ApiController extends Controller
             'phone' => 'nullable|string|max:30',
             'whatsapp' => 'nullable|string|max:30',
             'allow_comments' => 'nullable|boolean',
-            'specs' => 'nullable|array',
+            'specs' => 'nullable',
             'images' => 'nullable|array|max:10',
             'images.*' => 'nullable',
+        ];
+
+        if ($request->has('terms_accepted') || $request->boolean('wizard_submitted')) {
+            $rules['terms_accepted'] = 'required|accepted';
+        }
+
+        $validated = $request->validate($rules, [
+            'terms_accepted.required' => 'يجب الموافقة على إقرار مسؤولية المعلن وإخلاء مسؤولية المنصة قبل النشر',
+            'terms_accepted.accepted' => 'يجب الموافقة على إقرار مسؤولية المعلن وإخلاء مسؤولية المنصة قبل النشر',
         ]);
+
+        // Decode specs if sent as JSON string from multipart request
+        if (isset($validated['specs']) && is_string($validated['specs'])) {
+            $decoded = json_decode($validated['specs'], true);
+            $validated['specs'] = is_array($decoded) ? $decoded : null;
+        }
+
+        $listingType = $validated['listing_type'] ?? 'sale';
+        if ($listingType === 'job_seek') {
+            $validated['job_type'] = 'seeker';
+            $validated['condition'] = $validated['condition'] ?? 'used';
+        } elseif ($listingType === 'job_offer') {
+            $validated['job_type'] = 'vacancy';
+            $validated['condition'] = $validated['condition'] ?? 'used';
+        } else {
+            $validated['condition'] = $validated['condition'] ?? 'used';
+        }
+
+        $validated['terms_accepted'] = true;
+        $validated['title'] = strip_tags($validated['title']);
+        $validated['description'] = strip_tags($validated['description'], '<p><br><b><strong><ul><li><ol>');
 
         $images = $request->file('images', []);
         $listing = $this->listingService->createListing($user, $validated, $images);
+        Cache::forget('api_categories_v1');
 
         $msg = $listing->status === 'pending'
             ? 'تم إرسال إعلانك بنجاح وهو قيد المراجعة من قبل الإدارة وسيتم نشره فور اعتماده.'
@@ -576,8 +615,8 @@ class ApiController extends Controller
             'title' => 'required|string|min:5|max:190',
             'category_id' => 'required|exists:categories,id',
             'subcategory_id' => 'nullable|exists:subcategories,id',
-            'condition' => 'required|in:new,used',
-            'listing_type' => 'nullable|in:sale,wanted,rent,rent_wanted',
+            'condition' => 'nullable|in:new,used',
+            'listing_type' => 'nullable|in:sale,wanted,rent,rent_wanted,job_seek,job_offer',
             'job_type' => 'nullable|in:vacancy,seeker',
             'price' => 'required|numeric|min:0',
             'currency' => 'required|in:SYP,USD',
@@ -592,12 +631,24 @@ class ApiController extends Controller
             'whatsapp' => 'nullable|string|max:30',
             'allow_comments' => 'nullable|boolean',
             'status' => 'nullable|in:active,sold,pending',
-            'specs' => 'nullable|array',
+            'specs' => 'nullable',
             'images' => 'nullable|array|max:10',
             'images.*' => 'nullable',
             'delete_image_ids' => 'nullable|array',
             'delete_image_ids.*' => 'integer',
         ]);
+
+        if (isset($validated['specs']) && is_string($validated['specs'])) {
+            $decoded = json_decode($validated['specs'], true);
+            $validated['specs'] = is_array($decoded) ? $decoded : null;
+        }
+
+        $listingType = $validated['listing_type'] ?? $listing->listing_type;
+        if ($listingType === 'job_seek') {
+            $validated['job_type'] = 'seeker';
+        } elseif ($listingType === 'job_offer') {
+            $validated['job_type'] = 'vacancy';
+        }
 
         if (!empty($validated['delete_image_ids'])) {
             ListingImage::where('listing_id', $listing->id)
@@ -607,6 +658,7 @@ class ApiController extends Controller
 
         $images = $request->file('images', []);
         $updatedListing = $this->listingService->updateListing($listing, $validated, $images);
+        Cache::forget('api_categories_v1');
 
         return response()->json([
             'success' => true,
@@ -738,6 +790,68 @@ class ApiController extends Controller
         ]);
     }
 
+    // Public + Personal Notification Feed (for background push polling & Notifications screen)
+    public function notificationFeed(Request $request): JsonResponse
+    {
+        $sinceId = (int) $request->query('since_broadcast_id', 0);
+
+        $broadcasts = Cache::remember('api_public_broadcasts_v1', 60, function () {
+            return AdminBroadcast::where('send_app', true)
+                ->latest('id')
+                ->take(20)
+                ->get(['id', 'title', 'message', 'target_audience', 'action_url', 'created_at']);
+        });
+
+        $items = [];
+        $user = $request->user('sanctum');
+
+        if ($user) {
+            $personal = $user->inAppNotifications()
+                ->latest('id')
+                ->take(30)
+                ->get();
+
+            foreach ($personal as $n) {
+                $items[] = [
+                    'feed_key' => 'user_' . $n->id,
+                    'id' => $n->id,
+                    'title' => $n->title,
+                    'message' => $n->message,
+                    'type' => $n->type ?? 'system',
+                    'action_url' => $n->action_url,
+                    'is_read' => (bool)$n->is_read,
+                    'created_at' => optional($n->created_at)->toIso8601String(),
+                ];
+            }
+        } else {
+            foreach ($broadcasts as $b) {
+                if ($b->id <= $sinceId) {
+                    continue;
+                }
+                $items[] = [
+                    'feed_key' => 'broadcast_' . $b->id,
+                    'id' => $b->id,
+                    'title' => $b->title,
+                    'message' => $b->message,
+                    'type' => 'admin_broadcast',
+                    'action_url' => $b->action_url,
+                    'is_read' => false,
+                    'created_at' => optional($b->created_at)->toIso8601String(),
+                ];
+            }
+        }
+
+        // Also include latest broadcast summary if user is logged in and broadcasts weren't inserted individually
+        $latestBroadcast = $broadcasts->first();
+
+        return response()->json([
+            'success' => true,
+            'data' => $items,
+            'latest_broadcast_id' => $latestBroadcast ? $latestBroadcast->id : 0,
+            'unread_count' => collect($items)->where('is_read', false)->count(),
+        ]);
+    }
+
     // In-app Notifications
     public function notifications(Request $request): JsonResponse
     {
@@ -755,10 +869,27 @@ class ApiController extends Controller
         ]);
     }
 
-    // Public Site & App Appearance Settings
+    // Public Site & App Appearance Settings (Cached + includes rich Privacy Policy & Developer details)
     public function settings(): JsonResponse
     {
-        $settings = SiteSetting::all()->pluck('value', 'key')->toArray();
+        $settings = Cache::remember('api_settings_v1', 600, function () {
+            $raw = SiteSetting::all()->pluck('value', 'key')->toArray();
+
+            $raw['privacy_policy_text'] = !empty($raw['privacy_policy_text'])
+                ? $raw['privacy_policy_text']
+                : SiteSetting::defaultPrivacyPolicy();
+            $raw['terms_of_use_text'] = !empty($raw['terms_of_use_text'])
+                ? $raw['terms_of_use_text']
+                : SiteSetting::defaultTermsOfUse();
+            $raw['developer_name'] = !empty($raw['developer_name'])
+                ? $raw['developer_name']
+                : SiteSetting::defaultDeveloperName();
+            $raw['developer_url'] = !empty($raw['developer_url'])
+                ? $raw['developer_url']
+                : SiteSetting::defaultDeveloperUrl();
+
+            return $raw;
+        });
 
         return response()->json([
             'success' => true,

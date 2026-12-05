@@ -60,8 +60,8 @@ class ListingController extends Controller
             });
         }
 
-        // Listing Type: 'sale' vs 'wanted' vs 'rent' vs 'rent_wanted'
-        if ($request->filled('listing_type') && in_array($request->listing_type, ['sale', 'wanted', 'rent', 'rent_wanted'])) {
+        // Listing Type: 'sale', 'wanted', 'rent', 'rent_wanted', 'job_seek', 'job_offer'
+        if ($request->filled('listing_type') && in_array($request->listing_type, ['sale', 'wanted', 'rent', 'rent_wanted', 'job_seek', 'job_offer'])) {
             $query->where('listing_type', $request->listing_type);
         }
 
@@ -220,12 +220,15 @@ class ListingController extends Controller
             return redirect()->route('login');
         }
 
-        $validated = $request->validate([
+        $listingType = $request->input('listing_type', 'sale');
+        $isNonImageRequired = in_array($listingType, ['wanted', 'rent_wanted', 'job_seek', 'job_offer'], true) || $request->filled('job_type');
+
+        $rules = [
             'title' => 'required|string|min:5|max:190',
             'category_id' => 'required|exists:categories,id',
             'subcategory_id' => 'nullable|exists:subcategories,id',
-            'condition' => 'required|in:new,used',
-            'listing_type' => 'nullable|in:sale,wanted,rent,rent_wanted',
+            'condition' => 'nullable|in:new,used',
+            'listing_type' => 'nullable|in:sale,wanted,rent,rent_wanted,job_seek,job_offer',
             'job_type' => 'nullable|in:vacancy,seeker',
             'price' => 'required|numeric|min:0',
             'currency' => 'required|in:SYP,USD',
@@ -241,19 +244,40 @@ class ListingController extends Controller
             'allow_comments' => 'nullable|boolean',
             'specs_keys' => 'nullable|array',
             'specs_values' => 'nullable|array',
-            'images' => ($request->input('listing_type') === 'wanted' || $request->filled('job_type')) ? 'nullable|array|max:10' : 'required|array|min:1|max:10',
+            'dynamic_specs' => 'nullable|array',
+            'images' => $isNonImageRequired ? 'nullable|array|max:10' : 'required|array|min:1|max:10',
             'images.*' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120', // Max 5MB each
-        ], [
+        ];
+
+        if ($request->boolean('wizard_submitted') || $request->has('terms_accepted')) {
+            $rules['terms_accepted'] = 'required|accepted';
+        }
+
+        $validated = $request->validate($rules, [
             'title.required' => 'يرجى إدخال عنوان الإعلان أو السلعة',
             'category_id.required' => 'يرجى اختيار القسم الرئيسي',
-            'condition.required' => 'يرجى تحديد حالة السلعة (جديد أو مستعمل)',
-            'price.required' => 'يرجى تحديد السعر',
-            'description.required' => 'يرجى كتابة وصف تفصيلي للسلعة ومواصفاتها',
+            'price.required' => 'يرجى تحديد السعر / الراتب / الميزانية',
+            'description.required' => 'يرجى كتابة وصف تفصيلي للإعلان',
             'governorate_id.required' => 'يرجى اختيار المحافظة',
-            'images.required' => 'يرجى رفع صورة واحدة على الأقل للسلعة المعروضة للبيع',
+            'images.required' => 'يرجى رفع صورة واحدة على الأقل للإعلان المعروض',
             'images.*.image' => 'يجب أن تكون الملفات المرفوعة صوراً صالحة',
             'images.*.max' => 'حجم الصورة لا يجب أن يتجاوز 5 ميجابايت',
+            'terms_accepted.required' => 'يجب الموافقة على إخلاء مسؤولية المنصة وتحمل مسؤولية المعلن قبل النشر',
+            'terms_accepted.accepted' => 'يجب الموافقة على إخلاء مسؤولية المنصة وتحمل مسؤولية المعلن قبل النشر',
         ]);
+
+        // Auto-sync job_type & default condition for non-physical types
+        if ($listingType === 'job_seek') {
+            $validated['job_type'] = 'seeker';
+            $validated['condition'] = $validated['condition'] ?? 'used';
+        } elseif ($listingType === 'job_offer') {
+            $validated['job_type'] = 'vacancy';
+            $validated['condition'] = $validated['condition'] ?? 'used';
+        } else {
+            $validated['condition'] = $validated['condition'] ?? 'used';
+        }
+
+        $validated['terms_accepted'] = true;
 
         // Sanitize string inputs to eliminate XSS
         $validated['title'] = strip_tags($validated['title']);
@@ -265,29 +289,29 @@ class ListingController extends Controller
             $validated['street_address'] = strip_tags($validated['street_address']);
         }
 
-        // Build specs dictionary from form keys/values
-        $validated['title'] = strip_tags($validated['title']);
-        $validated['description'] = strip_tags($validated['description'], '<p><br><b><strong><ul><li><ol>');
-        if (!empty($validated['district_name'])) {
-            $validated['district_name'] = strip_tags($validated['district_name']);
-        }
-        if (!empty($validated['street_address'])) {
-            $validated['street_address'] = strip_tags($validated['street_address']);
-        }
-
+        // Build specs dictionary from structured dynamic_specs + custom specs_keys/values
         $specs = [];
+        if (!empty($request->dynamic_specs) && is_array($request->dynamic_specs)) {
+            foreach ($request->dynamic_specs as $key => $val) {
+                if (is_string($key) && !empty(trim($key)) && is_scalar($val) && !empty(trim((string)$val))) {
+                    $specs[strip_tags(trim($key))] = strip_tags(trim((string)$val));
+                }
+            }
+        }
         if (!empty($request->specs_keys) && is_array($request->specs_keys)) {
             foreach ($request->specs_keys as $idx => $key) {
                 $val = $request->specs_values[$idx] ?? '';
-                if (!empty(trim($key)) && !empty(trim($val))) {
-                    $specs[trim($key)] = trim($val);
+                if (!empty(trim((string)$key)) && !empty(trim((string)$val))) {
+                    $specs[strip_tags(trim((string)$key))] = strip_tags(trim((string)$val));
                 }
             }
         }
         $validated['specs'] = !empty($specs) ? $specs : null;
+        unset($validated['dynamic_specs'], $validated['specs_keys'], $validated['specs_values']);
 
         $images = $request->file('images', []);
         $listing = $this->listingService->createListing(Auth::user(), $validated, $images);
+        \Illuminate\Support\Facades\Cache::forget('api_categories_v1');
 
         if ($listing->status === 'pending') {
             return redirect()->route('dashboard')
@@ -324,8 +348,8 @@ class ListingController extends Controller
             'title' => 'required|string|min:5|max:190',
             'category_id' => 'required|exists:categories,id',
             'subcategory_id' => 'nullable|exists:subcategories,id',
-            'condition' => 'required|in:new,used',
-            'listing_type' => 'nullable|in:sale,wanted,rent,rent_wanted',
+            'condition' => 'nullable|in:new,used',
+            'listing_type' => 'nullable|in:sale,wanted,rent,rent_wanted,job_seek,job_offer',
             'job_type' => 'nullable|in:vacancy,seeker',
             'price' => 'required|numeric|min:0',
             'currency' => 'required|in:SYP,USD',

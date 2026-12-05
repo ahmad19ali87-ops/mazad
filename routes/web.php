@@ -118,6 +118,15 @@ Route::get('/admin/security/unblock-me', function (Request $request) {
     ]);
 });
 
+// Privacy Policy & Terms Public Page
+Route::get('/privacy-policy', function () {
+    $privacyText = \App\Models\SiteSetting::get('privacy_policy_text') ?: \App\Models\SiteSetting::defaultPrivacyPolicy();
+    $termsText = \App\Models\SiteSetting::get('terms_of_use_text') ?: \App\Models\SiteSetting::defaultTermsOfUse();
+    $developerName = \App\Models\SiteSetting::get('developer_name') ?: \App\Models\SiteSetting::defaultDeveloperName();
+    $developerUrl = \App\Models\SiteSetting::get('developer_url') ?: \App\Models\SiteSetting::defaultDeveloperUrl();
+    return view('pages.privacy', compact('privacyText', 'termsText', 'developerName', 'developerUrl'));
+})->name('privacy');
+
 // Admin Panel Routes
 Route::prefix('admin')->middleware(['auth', 'admin'])->name('admin.')->group(function () {
     Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
@@ -142,9 +151,15 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->name('admin.')->group(fun
     // Categories
     Route::get('/categories', [AdminCategoryController::class, 'index'])->name('categories.index');
     Route::post('/categories', [AdminCategoryController::class, 'store'])->name('categories.store');
+    Route::post('/categories/{id}/image', [AdminCategoryController::class, 'updateImage'])->name('categories.image');
     Route::post('/subcategories', [AdminCategoryController::class, 'storeSubcategory'])->name('subcategories.store');
     Route::delete('/categories/{id}', [AdminCategoryController::class, 'destroy'])->name('categories.destroy');
     Route::delete('/subcategories/{id}', [AdminCategoryController::class, 'destroySubcategory'])->name('subcategories.destroy');
+
+    // Broadcast Notifications (App + Email)
+    Route::get('/broadcasts', [\App\Http\Controllers\Admin\AdminBroadcastController::class, 'index'])->name('broadcasts.index');
+    Route::post('/broadcasts', [\App\Http\Controllers\Admin\AdminBroadcastController::class, 'store'])->name('broadcasts.store');
+    Route::delete('/broadcasts/{id}', [\App\Http\Controllers\Admin\AdminBroadcastController::class, 'destroy'])->name('broadcasts.destroy');
 
     // Listings
     Route::get('/listings', [AdminListingController::class, 'index'])->name('listings.index');

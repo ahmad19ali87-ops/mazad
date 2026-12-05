@@ -307,6 +307,40 @@
             </div>
         </div>
 
+        <!-- 5. Privacy Policy, Terms & Developer Signature -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
+            <h3 class="text-sm font-bold text-white mb-4 flex items-center gap-2 border-b border-slate-800 pb-3">
+                <i class="fa-solid fa-file-shield text-emerald-400"></i>
+                <span>سياسة الخصوصية، شروط الاستخدام، وبيانات المطور (تظهر في الموقع والتطبيق)</span>
+            </h3>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-400 mb-1">اسم المطور</label>
+                    <input type="text" name="developer_name" value="{{ $settings['developer_name'] ?? 'أحمد محسن العلي' }}"
+                           class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-400 mb-1">رابط موقع المطور</label>
+                    <input type="url" name="developer_url" value="{{ $settings['developer_url'] ?? 'https://ahmadinsights.online' }}"
+                           class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white font-mono focus:outline-none focus:ring-2 focus:ring-brand-500">
+                </div>
+            </div>
+
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-400 mb-1">نص سياسة الخصوصية الكامل (قابل للتعديل الفوري)</label>
+                    <textarea name="privacy_policy_text" rows="10"
+                              class="w-full bg-slate-800 border border-slate-700 rounded-xl p-3 text-xs text-white leading-relaxed focus:outline-none focus:ring-2 focus:ring-brand-500">{{ $settings['privacy_policy_text'] ?? '' }}</textarea>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-400 mb-1">تعليمات وشروط الاستخدام</label>
+                    <textarea name="terms_of_use_text" rows="5"
+                              class="w-full bg-slate-800 border border-slate-700 rounded-xl p-3 text-xs text-white leading-relaxed focus:outline-none focus:ring-2 focus:ring-brand-500">{{ $settings['terms_of_use_text'] ?? '' }}</textarea>
+                </div>
+            </div>
+        </div>
+
         <!-- Submit Button -->
         <div class="text-left">
             <button type="submit" class="bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold px-6 py-3 rounded-xl transition shadow flex items-center gap-2 mr-auto">

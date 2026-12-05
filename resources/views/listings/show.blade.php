@@ -163,9 +163,30 @@
                             </div>
                         </div>
 
-                        <!-- Price Box -->
+                        <!-- Price / Salary / Budget Box -->
+                        @php
+                            $priceTitle = match($listing->listing_type) {
+                                'wanted' => 'الميزانية المتوقعة',
+                                'rent' => 'قيمة الإيجار المطلوب',
+                                'rent_wanted' => 'ميزانية الاستئجار',
+                                'job_seek' => 'الراتب المتوقع',
+                                'job_offer' => 'الراتب المعروض',
+                                default => 'السعر المطلوب',
+                            };
+                            $typeLabel = match($listing->listing_type) {
+                                'wanted' => 'مطلوب للشراء',
+                                'rent' => 'معروض للإيجار',
+                                'rent_wanted' => 'مطلوب للاستئجار',
+                                'job_seek' => 'باحث عن وظيفة',
+                                'job_offer' => 'عرض عمل / وظيفة',
+                                default => 'معروض للبيع',
+                            };
+                        @endphp
                         <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 text-left min-w-[180px]">
-                            <p class="text-[11px] font-bold text-slate-500 mb-0.5">السعر المطلوب</p>
+                            <div class="flex items-center justify-between gap-2 mb-0.5">
+                                <p class="text-[11px] font-bold text-slate-500">{{ $priceTitle }}</p>
+                                <span class="text-[10px] font-black px-2 py-0.5 rounded bg-brand-50 text-brand-700">{{ $typeLabel }}</span>
+                            </div>
                             <div class="flex items-baseline gap-1 text-brand-600">
                                 <span class="text-2xl md:text-3xl font-black">{{ number_format($listing->price, 0) }}</span>
                                 <span class="text-sm font-bold text-slate-700">{{ $listing->currency === 'USD' ? 'دولار ($)' : 'ليرة سورية (ل.س)' }}</span>

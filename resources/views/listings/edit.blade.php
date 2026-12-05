@@ -35,38 +35,23 @@
                 <!-- Listing Type -->
                 <div class="md:col-span-2 bg-slate-50 border border-slate-200/80 rounded-2xl p-4">
                     <label class="block text-xs font-black text-slate-900 mb-2">نوع الإعلان والغرض <span class="text-red-500">*</span></label>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
-                        <label class="flex items-center p-3 rounded-xl border border-slate-200 bg-white cursor-pointer hover:border-emerald-500 transition">
-                            <input type="radio" name="listing_type" value="sale" {{ old('listing_type', $listing->listing_type) === 'sale' ? 'checked' : '' }} class="text-emerald-600 focus:ring-emerald-500">
-                            <div class="mr-2">
-                                <span class="block text-xs font-bold text-slate-900">معروض للبيع</span>
-                                <span class="block text-[10px] text-slate-500">بيع فوري</span>
-                            </div>
-                        </label>
-
-                        <label class="flex items-center p-3 rounded-xl border border-slate-200 bg-white cursor-pointer hover:border-amber-500 transition">
-                            <input type="radio" name="listing_type" value="wanted" {{ old('listing_type', $listing->listing_type) === 'wanted' ? 'checked' : '' }} class="text-amber-600 focus:ring-amber-500">
-                            <div class="mr-2">
-                                <span class="block text-xs font-bold text-slate-900">مطلوب للشراء</span>
-                                <span class="block text-[10px] text-slate-500">طلب شراء</span>
-                            </div>
-                        </label>
-
-                        <label class="flex items-center p-3 rounded-xl border border-slate-200 bg-white cursor-pointer hover:border-blue-500 transition">
-                            <input type="radio" name="listing_type" value="rent" {{ old('listing_type', $listing->listing_type) === 'rent' ? 'checked' : '' }} class="text-blue-600 focus:ring-blue-500">
-                            <div class="mr-2">
-                                <span class="block text-xs font-bold text-slate-900">معروض للإيجار</span>
-                                <span class="block text-[10px] text-slate-500">تأجير عقار/سيارة</span>
-                            </div>
-                        </label>
-
-                        <label class="flex items-center p-3 rounded-xl border border-slate-200 bg-white cursor-pointer hover:border-purple-500 transition">
-                            <input type="radio" name="listing_type" value="rent_wanted" {{ old('listing_type', $listing->listing_type) === 'rent_wanted' ? 'checked' : '' }} class="text-purple-600 focus:ring-purple-500">
-                            <div class="mr-2">
-                                <span class="block text-xs font-bold text-slate-900">مطلوب للاستئجار</span>
-                                <span class="block text-[10px] text-slate-500">طلب استئجار</span>
-                            </div>
-                        </label>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2.5">
+                        @foreach([
+                            ['sale', 'بيع', 'سلعة للبيع'],
+                            ['wanted', 'شراء', 'طلب شراء'],
+                            ['rent', 'تأجير', 'معروض للإيجار'],
+                            ['rent_wanted', 'استئجار', 'طلب استئجار'],
+                            ['job_seek', 'بحث عن وظيفة', 'سيرة ذاتية'],
+                            ['job_offer', 'عرض عمل', 'شاغر وظيفي'],
+                        ] as [$val, $lbl, $sub])
+                            <label class="flex items-center p-2.5 rounded-xl border border-slate-200 bg-white cursor-pointer hover:border-brand-500 transition">
+                                <input type="radio" name="listing_type" value="{{ $val }}" {{ old('listing_type', $listing->listing_type) === $val ? 'checked' : '' }} class="text-brand-600 focus:ring-brand-500">
+                                <div class="mr-2">
+                                    <span class="block text-xs font-bold text-slate-900">{{ $lbl }}</span>
+                                    <span class="block text-[10px] text-slate-500">{{ $sub }}</span>
+                                </div>
+                            </label>
+                        @endforeach
                     </div>
                 </div>
 

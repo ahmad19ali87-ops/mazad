@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\SiteSetting;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
@@ -14,6 +15,11 @@ class AdminAppearanceController extends Controller
     public function index(): View
     {
         $settings = SiteSetting::all()->pluck('value', 'key')->toArray();
+
+        $settings['privacy_policy_text'] = $settings['privacy_policy_text'] ?? SiteSetting::defaultPrivacyPolicy();
+        $settings['terms_of_use_text'] = $settings['terms_of_use_text'] ?? SiteSetting::defaultTermsOfUse();
+        $settings['developer_name'] = $settings['developer_name'] ?? SiteSetting::defaultDeveloperName();
+        $settings['developer_url'] = $settings['developer_url'] ?? SiteSetting::defaultDeveloperUrl();
 
         return view('admin.appearance.index', compact('settings'));
     }
@@ -60,12 +66,17 @@ class AdminAppearanceController extends Controller
             } elseif (str_starts_with($key, 'listings_')) {
                 $group = 'moderation';
                 $type = 'boolean';
+            } elseif (in_array($key, ['privacy_policy_text', 'terms_of_use_text', 'developer_name', 'developer_url'])) {
+                $group = 'legal';
+                $type = str_ends_with($key, '_text') ? 'textarea' : 'text';
             }
 
             SiteSetting::set($key, $value, $group, $type);
         }
 
-        return back()->with('success', 'تم حفظ وتحديث إعدادات المظهر والواجهة للموقع والتطبيق بنجاح!');
+        Cache::forget('api_settings_v1');
+
+        return back()->with('success', 'تم حفظ وتحديث إعدادات المظهر والواجهة وسياسة الخصوصية للموقع والتطبيق بنجاح!');
     }
 }
 

@@ -41,6 +41,17 @@ class AuthMailService
     }
 
     /**
+     * Send admin broadcast notification email to a user.
+     */
+    public function sendBroadcastEmail(User $user, string $title, string $body, ?string $actionUrl = null): bool
+    {
+        $subject = "{$title} - مزاد سوريا";
+        $html = $this->buildBroadcastEmailHtml($user, $title, $body, $actionUrl);
+
+        return $this->deliverEmail($user->email, $user->name, $subject, $html, "إشعار إداري: {$title}");
+    }
+
+    /**
      * Safe email delivery wrapper with local logging fallback.
      */
     protected function deliverEmail(string $toEmail, string $toName, string $subject, string $html, string $context): bool
@@ -220,4 +231,70 @@ HTML;
 </html>
 HTML;
     }
+
+    /**
+     * HTML template for admin broadcast notifications.
+     */
+    protected function buildBroadcastEmailHtml(User $user, string $title, string $body, ?string $actionUrl = null): string
+    {
+        $siteUrl = $actionUrl ?: config('app.url', 'https://mazad.ahmadinsights.online');
+        $year = date('Y');
+        $safeTitle = e($title);
+        $safeBody = nl2br(e($body));
+        $safeName = e($user->name);
+
+        return <<<HTML
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{$safeTitle}</title>
+</head>
+<body style="margin: 0; padding: 0; background-color: #f8fafc; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; direction: rtl; text-align: right; color: #1e293b;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color: #f8fafc; padding: 40px 10px;">
+        <tr>
+            <td align="center">
+                <table role="presentation" width="100%" style="max-width: 580px; background-color: #ffffff; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 25px rgba(0,0,0,0.05); border: 1px solid #e2e8f0;">
+                    <tr>
+                        <td style="background: linear-gradient(135deg, #8b1d30 0%, #5e0f1c 100%); padding: 30px; text-align: center;">
+                            <div style="display: inline-block; background: rgba(255,255,255,0.15); padding: 10px 22px; border-radius: 50px; margin-bottom: 10px;">
+                                <span style="font-size: 22px; font-weight: 900; color: #fbbf24;">مزاد سوريا</span>
+                            </div>
+                            <p style="margin: 0; color: #fecdd3; font-size: 13px; font-weight: 600;">تنبيه وإشعار رسمي من إدارة المنصة</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 36px 32px;">
+                            <h2 style="margin: 0 0 12px; color: #0f172a; font-size: 19px; font-weight: 800;">مرحباً {$safeName}،</h2>
+                            <div style="background: #fff1f2; border-right: 4px solid #8b1d30; border-radius: 12px; padding: 16px 20px; margin: 18px 0;">
+                                <h3 style="margin: 0 0 8px; color: #8b1d30; font-size: 16px; font-weight: 800;">{$safeTitle}</h3>
+                                <p style="margin: 0; color: #334155; font-size: 14px; line-height: 1.8;">{$safeBody}</p>
+                            </div>
+                            <div style="text-align: center; margin-top: 26px;">
+                                <a href="{$siteUrl}" style="display: inline-block; background: #8b1d30; color: #ffffff; text-decoration: none; padding: 12px 32px; border-radius: 12px; font-weight: 800; font-size: 14px;">
+                                    زيارة منصة مزاد سوريا
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="background-color: #f1f5f9; padding: 22px 28px; text-align: center; border-top: 1px solid #e2e8f0;">
+                            <p style="margin: 0 0 6px; color: #64748b; font-size: 12px; font-weight: 600;">
+                                المطور: أحمد محسن العلي — <a href="https://ahmadinsights.online" style="color: #8b1d30; text-decoration: none;">ahmadinsights.online</a>
+                            </p>
+                            <p style="margin: 0; color: #94a3b8; font-size: 11px;">
+                                الدعم الفني: <a href="mailto:info@ahmadinsights.online" style="color: #8b1d30; text-decoration: none;">info@ahmadinsights.online</a> | &copy; {$year} مزاد سوريا
+                            </p>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+</body>
+</html>
+HTML;
+    }
 }
+

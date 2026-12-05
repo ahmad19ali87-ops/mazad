@@ -38,6 +38,7 @@ class Listing extends Model
         'phone',
         'whatsapp',
         'allow_comments',
+        'terms_accepted',
         'status', // active, pending, sold, rejected
         'is_featured',
         'views_count',
@@ -49,6 +50,7 @@ class Listing extends Model
         'is_negotiable' => 'boolean',
         'is_sold' => 'boolean',
         'allow_comments' => 'boolean',
+        'terms_accepted' => 'boolean',
         'is_featured' => 'boolean',
         'specs' => 'array',
         'views_count' => 'integer',

@@ -18,6 +18,7 @@ Route::get('/categories', [ApiController::class, 'categories']);
 Route::get('/locations', [ApiController::class, 'locations']);
 Route::get('/listings', [ApiController::class, 'listings']);
 Route::get('/listings/{idOrSlug}', [ApiController::class, 'showListing']);
+Route::get('/notifications/feed', [ApiController::class, 'notificationFeed']);
 
 // Authenticated Endpoints (Sanctum)
 Route::middleware('auth:sanctum')->group(function () {

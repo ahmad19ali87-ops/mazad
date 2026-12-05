@@ -8,6 +8,7 @@ use App\Models\Listing;
 use App\Services\SecureFileUploadService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\View\View;
 
 class AdminBannerController extends Controller
@@ -74,6 +75,8 @@ class AdminBannerController extends Controller
             'is_active' => true,
         ]);
 
+        Cache::forget('api_banners_v1');
+
         return back()->with('success', 'تمت إضافة البنر الإعلاني بنجاح.');
     }
 
@@ -122,6 +125,7 @@ class AdminBannerController extends Controller
         }
 
         $banner->update($data);
+        Cache::forget('api_banners_v1');
 
         return back()->with('success', 'تم تعديل البنر الإعلاني بنجاح.');
     }
@@ -131,6 +135,7 @@ class AdminBannerController extends Controller
         $banner = Banner::findOrFail($id);
         $banner->is_active = !$banner->is_active;
         $banner->save();
+        Cache::forget('api_banners_v1');
 
         return back()->with('success', $banner->is_active ? 'تم تفعيل البنر الإعلاني' : 'تم تعطيل البنر');
     }
@@ -139,6 +144,7 @@ class AdminBannerController extends Controller
     {
         $banner = Banner::findOrFail($id);
         $banner->delete();
+        Cache::forget('api_banners_v1');
 
         return back()->with('success', 'تم حذف البنر الإعلاني بنجاح.');
     }

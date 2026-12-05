@@ -397,9 +397,19 @@
             </div>
 
             <!-- Bottom Copyright -->
+            @php
+                $devName = \App\Models\SiteSetting::get('developer_name') ?: \App\Models\SiteSetting::defaultDeveloperName();
+                $devUrl = \App\Models\SiteSetting::get('developer_url') ?: \App\Models\SiteSetting::defaultDeveloperUrl();
+            @endphp
             <div class="pt-6 flex flex-col sm:flex-row justify-between items-center text-xs text-slate-400 gap-2">
                 <p>{{ \App\Models\SiteSetting::get('footer_copyright', '© ' . date('Y') . ' منصة مزاد سوريا (Mzad Syria). جميع الحقوق محفوظة.') }}</p>
-                <p>مبني بأحدث تقنيات Laravel و Flutter وفق أعلى معايير الأمان والتوافقية.</p>
+                <div class="flex flex-wrap items-center gap-4">
+                    <a href="{{ route('privacy') }}" class="hover:text-amber-400 transition font-bold">سياسة الخصوصية وشروط الاستخدام</a>
+                    <span>•</span>
+                    <a href="{{ $devUrl }}" target="_blank" rel="noopener noreferrer" class="hover:text-amber-400 transition">
+                        المطور: <strong class="text-white">{{ $devName }}</strong> ({{ str_replace(['https://', 'http://'], '', $devUrl) }})
+                    </a>
+                </div>
             </div>
         </div>
     </footer>
