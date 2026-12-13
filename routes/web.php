@@ -182,7 +182,7 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->name('admin.')->group(fun
 
 // Mobile App Download Route (تحميل تطبيق الأندرويد المحدث APK)
 Route::get('/download/android', function () {
-    $apkPath = public_path('downloads/mazad-syria.apk');
+    $apkPath = public_path('downloads/Safqah.apk');
     if (!file_exists($apkPath)) {
         // Check if there is an APK in build directory to copy over
         $buildApk = base_path('apps/mazad_app/build/app/outputs/flutter-apk/app-release.apk');
@@ -197,7 +197,7 @@ Route::get('/download/android', function () {
             return back()->with('info', 'جاري تجهيز وتحديث ملف التطبيق الجديد للتحميل، يرجى المحاولة بعد قليل.');
         }
     }
-    return response()->download($apkPath, 'mazad-syria.apk', [
+    return response()->download($apkPath, 'Safqah.apk', [
         'Content-Type' => 'application/vnd.android.package-archive',
     ]);
 })->name('download.android');
