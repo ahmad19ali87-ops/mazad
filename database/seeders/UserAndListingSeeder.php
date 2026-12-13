@@ -30,7 +30,7 @@ class UserAndListingSeeder extends Seeder
                 'role' => 'admin',
                 'is_verified' => true,
                 'governorate' => 'دمشق',
-                'bio' => 'إدارة منصة مزاد سوريا الرسمية',
+                'bio' => 'إدارة منصة صفقه Safqah الرسمية',
             ]
         );
 

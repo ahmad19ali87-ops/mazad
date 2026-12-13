@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', $listing->title . ' | مزاد سوريا')
+@section('title', $listing->title . ' | صفقه Safqah')
 
 @section('content')
 
@@ -484,7 +484,7 @@
                     @endif
 
                     @if($whatsapp)
-                        <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $whatsapp) }}?text={{ urlencode('مرحباً، أستفسر بخصوص إعلانكم على مزاد سوريا: ' . $listing->title) }}" 
+                        <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $whatsapp) }}?text={{ urlencode('مرحباً، أستفسر بخصوص إعلانكم على صفقه Safqah: ' . $listing->title) }}" 
                            target="_blank" 
                            class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs py-3 rounded-xl transition shadow flex items-center justify-center gap-2">
                             <i class="fa-brands fa-whatsapp text-lg"></i>
@@ -521,7 +521,7 @@ function shareListing(title, url) {
     if (navigator.share) {
         navigator.share({
             title: title,
-            text: 'شاهد هذا الإعلان على منصة مزاد سوريا: ' + title,
+            text: 'شاهد هذا الإعلان على منصة صفقه Safqah: ' + title,
             url: url
         }).catch(() => {});
     } else {

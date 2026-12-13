@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'لوحة تحكم المستخدم | مزاد سوريا')
+@section('title', 'لوحة تحكم المستخدم | صفقه Safqah')
 
 @section('content')
 <div class="max-w-7xl mx-auto px-4 py-8">

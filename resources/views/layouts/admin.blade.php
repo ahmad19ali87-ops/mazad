@@ -3,7 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title', 'لوحة تحكم إدارة مزاد سوريا')</title>
+    <title>@yield('title', 'لوحة تحكم إدارة صفقه Safqah')</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/safqahicon.png') }}">
+    <link rel="shortcut icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -41,11 +43,9 @@
     <header class="bg-slate-900 border-b border-slate-800 px-6 py-4 flex items-center justify-between">
         <div class="flex items-center gap-4">
             <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-2.5">
-                <div class="w-9 h-9 rounded-xl bg-brand-500 flex items-center justify-center text-white shadow">
-                    <i class="fa-solid fa-gauge-high text-amber-400"></i>
-                </div>
+                <img src="{{ asset('images/safqahicon.png') }}" alt="صفقه Safqah" class="w-9 h-9 rounded-xl object-cover shadow border border-slate-700">
                 <div>
-                    <span class="text-lg font-black tracking-tight text-white">إدارة <span class="text-amber-400">مزاد سوريا</span></span>
+                    <span class="text-lg font-black tracking-tight text-white">إدارة <span class="text-amber-400">صفقه Safqah</span></span>
                     <span class="block text-[10px] text-slate-400 leading-none">Control Panel & Moderation</span>
                 </div>
             </a>

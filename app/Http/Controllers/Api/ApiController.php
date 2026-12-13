@@ -141,7 +141,7 @@ class ApiController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'تم تفعيل الحساب بنجاح! أهلاً بك في مزاد سوريا.',
+            'message' => 'تم تفعيل الحساب بنجاح! أهلاً بك في صفقه Safqah.',
             'token' => $token,
             'user' => $user,
         ]);
@@ -899,11 +899,12 @@ class ApiController extends Controller
 
     // Google Sign-In for Mobile & Web API (verifies real Google id_token or access_token)
     public function googleLogin(Request $request): JsonResponse
-    {
-        $googleEmail = $request->input('email');
-        $googleName = $request->input('name');
-        $googleId = $request->input('google_id');
-        $avatarUrl = $request->input('avatar_url');
+{
+    $googleEmail = null;
+    $googleName = null;
+    $googleId = null;
+    $avatarUrl = null;
+
 
         if ($request->filled('id_token')) {
             $tokenRes = Http::timeout(10)->get('https://oauth2.googleapis.com/tokeninfo', [
@@ -928,6 +929,13 @@ class ApiController extends Controller
                     'message' => 'رمز Google غير مطابق لإعدادات التطبيق.',
                 ], 401);
             }
+
+            if (empty($payload['sub'])) {
+    return response()->json([
+        'success' => false,
+        'message' => 'بيانات حساب Google غير مكتملة.',
+    ], 401);
+}
 
             if (empty($payload['email']) || (($payload['email_verified'] ?? false) !== true && ($payload['email_verified'] ?? '') !== 'true')) {
                 return response()->json([
@@ -957,19 +965,27 @@ class ApiController extends Controller
             $googleName = $payload['name'] ?? ($googleName ?: 'مستخدم Google');
             $googleId = $payload['sub'] ?? $googleId;
             $avatarUrl = $payload['picture'] ?? $avatarUrl;
-        } else {
-            $request->validate([
-                'email' => 'required|email',
-                'name' => 'required|string',
-            ]);
-        }
 
-        $googleId = $googleId ?: ('gid_' . Str::random(10));
+        } else {
+    return response()->json([
+        'success' => false,
+        'message' => 'يجب إرسال Google ID Token أو Access Token',
+    ], 422);
+}
+
+      if (empty($googleId)) {
+    return response()->json([
+        'success' => false,
+        'message' => 'تعذر التحقق من معرف حساب Google.',
+    ], 422);
+}
         $avatarUrl = $avatarUrl ?: 'https://lh3.googleusercontent.com/a/default-user';
 
-        $user = User::where('email', $googleEmail)
-            ->orWhere('google_id', $googleId)
-            ->first();
+        $user = User::where('email', $googleEmail)->first();
+
+if (!$user && $googleId) {
+    $user = User::where('google_id', $googleId)->first();
+}
 
         if ($user) {
             $user->update([
@@ -982,7 +998,7 @@ class ApiController extends Controller
             $user = User::create([
                 'name' => $googleName,
                 'email' => $googleEmail,
-                'phone' => '09' . rand(11111111, 99999999),
+                'phone' => null,
                 'password' => Hash::make(Str::random(16)),
                 'google_id' => $googleId,
                 'avatar_url' => $avatarUrl,

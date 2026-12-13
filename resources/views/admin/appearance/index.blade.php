@@ -55,7 +55,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
                 <div>
                     <label class="block text-xs font-bold text-slate-400 mb-1">اسم المنصة والموقع</label>
-                    <input type="text" name="site_name" value="{{ $settings['site_name'] ?? 'مزاد سوريا' }}" 
+                    <input type="text" name="site_name" value="{{ $settings['site_name'] ?? 'صفقه Safqah' }}" 
                            class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:ring-2 focus:ring-brand-500">
                 </div>
 
@@ -187,7 +187,7 @@
 
                 <div>
                     <label class="block text-xs font-bold text-slate-400 mb-1">نص حقوق الملكية الفكرية في أسفل الصفحة (Copyright)</label>
-                    <input type="text" name="footer_copyright" value="{{ $settings['footer_copyright'] ?? ('© ' . date('Y') . ' منصة مزاد سوريا (Mzad Syria). جميع الحقوق محفوظة.') }}" 
+                    <input type="text" name="footer_copyright" value="{{ $settings['footer_copyright'] ?? ('© ' . date('Y') . ' منصة صفقه Safqah. جميع الحقوق محفوظة.') }}" 
                            class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:ring-2 focus:ring-brand-500">
                 </div>
             </div>
@@ -257,7 +257,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
                 <div>
                     <label class="block text-xs font-bold text-slate-400 mb-1">اسم التطبيق في الجوال</label>
-                    <input type="text" name="mobile_app_name" value="{{ $settings['mobile_app_name'] ?? 'مزاد سوريا' }}" 
+                    <input type="text" name="mobile_app_name" value="{{ $settings['mobile_app_name'] ?? 'صفقه Safqah' }}" 
                            class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:ring-2 focus:ring-brand-500">
                 </div>
             </div>

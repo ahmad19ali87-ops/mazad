@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', $seller->name . ' | متجر وبائع معتمد في مزاد سوريا')
+@section('title', $seller->name . ' | متجر وبائع معتمد في صفقه Safqah')
 
 @section('content')
 

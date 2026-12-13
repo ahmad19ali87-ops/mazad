@@ -449,7 +449,7 @@ class AuthController extends Controller
             return response()->view('auth.google-mobile-callback', [
                 'deepLink' => $deepLink,
                 'isSuccess' => true,
-                'message' => 'تم تسجيل الدخول بنجاح! جارٍ العودة إلى تطبيق مزاد سوريا...',
+                'message' => 'تم تسجيل الدخول بنجاح! جارٍ العودة إلى تطبيق صفقه Safqah...',
             ]);
         }
 

@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'إنشاء حساب جديد | مزاد سوريا')
+@section('title', 'إنشاء حساب جديد | صفقه Safqah')
 
 @section('content')
 
@@ -12,7 +12,7 @@
                 <i class="fa-solid fa-user-plus text-amber-400"></i>
             </div>
             <h1 class="text-xl font-black text-slate-900">إنشاء حساب جديد</h1>
-            <p class="text-xs text-slate-500 mt-1">انضم لآلاف البائعين والمشترين في مزاد سوريا</p>
+            <p class="text-xs text-slate-500 mt-1">انضم لآلاف البائعين والمشترين في صفقه Safqah</p>
         </div>
 
         @if ($errors->any())

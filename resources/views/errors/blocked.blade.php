@@ -12,7 +12,7 @@
 </span>
 
 <h1 class="text-2xl md:text-3xl font-black text-slate-900 mb-2">
-    تم حظر الوصول إلى منصة مزاد سوريا
+    تم حظر الوصول إلى منصة صفقه Safqah
 </h1>
 
 <div class="bg-red-50/80 border border-red-200 rounded-2xl p-4 text-xs text-red-800 max-w-md mx-auto mb-6 text-right space-y-2">

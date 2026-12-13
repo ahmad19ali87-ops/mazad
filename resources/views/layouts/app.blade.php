@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', \App\Models\SiteSetting::get('site_name', 'مزاد سوريا') . ' | ' . \App\Models\SiteSetting::get('site_slogan', 'سوق بيع وشراء السلع الجديدة والمستعملة في سوريا'))</title>
+    <title>@yield('title', \App\Models\SiteSetting::get('site_name', 'صفقه Safqah') . ' | ' . \App\Models\SiteSetting::get('site_slogan', 'سوق بيع وشراء السلع الجديدة والمستعملة في سوريا'))</title>
 
     <!-- Browser Favicon -->
     @php
@@ -13,7 +13,8 @@
     @if($faviconPath)
         <link rel="icon" href="{{ Storage::disk('public')->url($faviconPath) }}">
     @else
-        <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
+        <link rel="icon" type="image/png" href="{{ asset('images/safqahicon.png') }}">
+        <link rel="shortcut icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
     @endif
 
     <!-- Google Fonts: Cairo & Tajawal -->
@@ -131,16 +132,14 @@
             <!-- Logo -->
             @php
                 $siteLogo = \App\Models\SiteSetting::get('site_logo');
-                $siteName = \App\Models\SiteSetting::get('site_name', 'مزاد سوريا');
+                $siteName = \App\Models\SiteSetting::get('site_name', 'صفقه Safqah');
                 $siteSlogan = \App\Models\SiteSetting::get('site_slogan', 'السوق السوري المفتوح لكافة السلع');
             @endphp
             <a href="{{ route('home') }}" class="flex items-center gap-2.5 flex-shrink-0 group">
                 @if($siteLogo)
                     <img src="{{ Storage::disk('public')->url($siteLogo) }}" alt="{{ $siteName }}" class="h-11 max-w-[200px] object-contain group-hover:scale-105 transition">
                 @else
-                    <div class="w-11 h-11 rounded-xl mzad-gradient flex items-center justify-center text-white shadow-md group-hover:scale-105 transition">
-                        <i class="fa-solid fa-gavel text-xl text-amber-400"></i>
-                    </div>
+                    <img src="{{ asset('images/safqahicon.png') }}" alt="{{ $siteName }}" class="w-11 h-11 rounded-xl object-cover shadow-md group-hover:scale-105 transition border border-slate-200">
                     <div>
                         <span class="text-2xl font-black tracking-tight text-slate-900 group-hover:text-brand-600 transition">{{ $siteName }}</span>
                         <span class="block text-[10px] text-slate-600 font-semibold leading-none">{{ $siteSlogan }}</span>
@@ -312,7 +311,7 @@
                 <div>
                     @php
                         $footerLogo = \App\Models\SiteSetting::get('site_logo');
-                        $footerSiteName = \App\Models\SiteSetting::get('site_name', 'مزاد سوريا');
+                        $footerSiteName = \App\Models\SiteSetting::get('site_name', 'صفقه Safqah');
                         $footerDesc = \App\Models\SiteSetting::get('footer_description', 'المنصة الأولى المفتوحة لعرض وبيع وشراء كافة البضائع والسلع الجديدة والمستعملة في جميع المحافظات والمناطق السورية، مع ميزة متابعة البائعين وتوثيق الإعلانات.');
                         $fbUrl = \App\Models\SiteSetting::get('social_facebook', 'https://facebook.com');
                         $igUrl = \App\Models\SiteSetting::get('social_instagram', 'https://instagram.com');
@@ -320,13 +319,11 @@
                         $tgUrl = \App\Models\SiteSetting::get('social_telegram', 'https://t.me');
                         $waUrl = \App\Models\SiteSetting::get('social_whatsapp', 'https://wa.me/963944112233');
                     @endphp
-                    <div class="flex items-center gap-2 mb-3">
+                    <div class="flex items-center gap-2.5 mb-3">
                         @if($footerLogo)
                             <img src="{{ Storage::disk('public')->url($footerLogo) }}" alt="{{ $footerSiteName }}" class="h-8 max-w-[150px] object-contain">
                         @else
-                            <div class="w-8 h-8 rounded-lg mzad-gradient flex items-center justify-center text-white">
-                                <i class="fa-solid fa-gavel text-amber-400"></i>
-                            </div>
+                            <img src="{{ asset('images/safqahicon.png') }}" alt="{{ $footerSiteName }}" class="w-9 h-9 rounded-lg object-cover border border-slate-700">
                             <span class="text-lg font-black text-white">{{ $footerSiteName }}</span>
                         @endif
                     </div>
@@ -388,7 +385,7 @@
                         <span class="w-2 h-2 rounded-full bg-emerald-400"></span> الأمان وسرعة البيع
                     </h4>
                     <p class="text-xs text-slate-400 leading-relaxed mb-3">
-                        نظام مزاد سوريا يتيح لك تمييز السلع بين <strong>جديد</strong> و <strong>مستعمل</strong>، ومتابعة البائعين لتصلك إشعارات حية بالقطع الجديدة.
+                        نظام صفقه Safqah يتيح لك تمييز السلع بين <strong>جديد</strong> و <strong>مستعمل</strong>، ومتابعة البائعين لتصلك إشعارات حية بالقطع الجديدة.
                     </p>
                     <a href="{{ route('listings.create') }}" class="inline-flex items-center gap-2 bg-slate-800 hover:bg-slate-700 text-white text-xs px-3.5 py-2 rounded-lg border border-slate-700 transition">
                         <i class="fa-solid fa-camera text-brand-500"></i> اعرض بضاعتك الآن مجاناً
@@ -402,7 +399,7 @@
                 $devUrl = \App\Models\SiteSetting::get('developer_url') ?: \App\Models\SiteSetting::defaultDeveloperUrl();
             @endphp
             <div class="pt-6 flex flex-col sm:flex-row justify-between items-center text-xs text-slate-400 gap-2">
-                <p>{{ \App\Models\SiteSetting::get('footer_copyright', '© ' . date('Y') . ' منصة مزاد سوريا (Mzad Syria). جميع الحقوق محفوظة.') }}</p>
+                <p>{{ \App\Models\SiteSetting::get('footer_copyright', '© ' . date('Y') . ' منصة صفقه Safqah. جميع الحقوق محفوظة.') }}</p>
                 <div class="flex flex-wrap items-center gap-4">
                     <a href="{{ route('privacy') }}" class="hover:text-amber-400 transition font-bold">سياسة الخصوصية وشروط الاستخدام</a>
                     <span>•</span>

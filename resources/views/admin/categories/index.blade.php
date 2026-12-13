@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'إدارة الأقسام والفروع | إدارة مزاد سوريا')
+@section('title', 'إدارة الأقسام والفروع | إدارة صفقه Safqah')
 
 @section('content')
 

@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'أضف إعلانك الجديد | مزاد سوريا')
+@section('title', 'أضف إعلانك الجديد | صفقه Safqah')
 
 @section('content')
 
@@ -12,7 +12,7 @@
             <i class="fa-solid fa-wand-magic-sparkles text-amber-500"></i>
             <span>نظام الإضافة الذكي خطوة بخطوة</span>
         </div>
-        <h1 class="text-2xl md:text-3xl font-black text-slate-900" id="wizardHeaderTitle">أضف إعلانك في مزاد سوريا</h1>
+        <h1 class="text-2xl md:text-3xl font-black text-slate-900" id="wizardHeaderTitle">أضف إعلانك في صفقه Safqah</h1>
         <p class="text-xs md:text-sm text-slate-500 mt-1 max-w-lg mx-auto">
             اختر نوع الإعلان أولاً، ثم أكمل البيانات المخصصة لقسمك واختيارك، وأخيراً أضف الصور ووافق على الشروط
         </p>
@@ -309,7 +309,7 @@
                     <label class="flex items-start gap-3 cursor-pointer">
                         <input type="checkbox" name="terms_accepted" id="termsAcceptedCheckbox" value="1" class="mt-0.5 w-5 h-5 rounded text-brand-600 focus:ring-brand-500" required>
                         <span class="text-xs text-slate-800 leading-relaxed font-bold">
-                            أقر وأتعهد أنا المعلن/البائع بأنني المسؤول الوحيد والمباشر عن صحة المعلومات وجودة المعروض وتفاصيل الإعلان، وأن منصة وموقع <strong class="text-brand-600">مزاد سوريا</strong> وسيط عرض إلكتروني فقط ولا يتحمل أي مسؤولية قانونية أو مالية أو مادية تجاه أي طرف.
+                            أقر وأتعهد أنا المعلن/البائع بأنني المسؤول الوحيد والمباشر عن صحة المعلومات وجودة المعروض وتفاصيل الإعلان، وأن منصة وموقع <strong class="text-brand-600">صفقه Safqah</strong> وسيط عرض إلكتروني فقط ولا يتحمل أي مسؤولية قانونية أو مالية أو مادية تجاه أي طرف.
                         </span>
                     </label>
                 </div>

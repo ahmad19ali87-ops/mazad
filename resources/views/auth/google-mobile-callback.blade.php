@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>تسجيل الدخول عبر Google | مزاد سوريا</title>
+    <title>تسجيل الدخول عبر Google | صفقه Safqah</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/safqahicon.png') }}">
     <style>
         body {
             font-family: Tahoma, Arial, sans-serif;
@@ -46,7 +47,7 @@
             {{ $isSuccess ? '✓ تم التحقق من حساب Google' : 'تعذر تسجيل الدخول' }}
         </h3>
         <p class="msg">{{ $message }}</p>
-        <a id="returnBtn" class="btn" href="{{ $deepLink }}">العودة إلى تطبيق مزاد سوريا</a>
+        <a id="returnBtn" class="btn" href="{{ $deepLink }}">العودة إلى تطبيق صفقه Safqah</a>
     </div>
     <script>
         (function () {

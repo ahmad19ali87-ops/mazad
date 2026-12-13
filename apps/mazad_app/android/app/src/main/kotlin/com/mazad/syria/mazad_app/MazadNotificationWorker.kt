@@ -22,7 +22,7 @@ class MazadNotificationWorker(
 
     companion object {
         const val CHANNEL_ID = "mazad_syria_alerts"
-        const val CHANNEL_NAME = "إشعارات مزاد سوريا"
+        const val CHANNEL_NAME = "إشعارات صفقه Safqah"
         const val API_FEED_URL = "https://mazad.ahmadinsights.online/api/notifications/feed"
     }
 
@@ -68,7 +68,7 @@ class MazadNotificationWorker(
                     val feedKey = item.optString("feed_key", "")
                     val itemId = item.optLong("id", 0L)
                     val isRead = item.optBoolean("is_read", false)
-                    val title = item.optString("title", "إشعار جديد من مزاد سوريا")
+                    val title = item.optString("title", "إشعار جديد من صفقه Safqah")
                     val message = item.optString("message", "")
 
                     val shouldNotify = if (feedKey.startsWith("user_")) {

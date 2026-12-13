@@ -83,7 +83,7 @@ class PrivacyPolicyView extends StatelessWidget {
                     ),
                     SizedBox(height: 4),
                     Text(
-                      'نلتزم بأعلى معايير الأمان والشفافية لحماية بيانات مستخدمي مزاد سوريا',
+                      'نلتزم بأعلى معايير الأمان والشفافية لحماية بيانات مستخدمي صفقه Safqah',
                       textAlign: TextAlign.center,
                       style: TextStyle(color: Colors.white70, fontSize: 11),
                     ),

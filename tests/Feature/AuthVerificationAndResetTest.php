@@ -200,10 +200,25 @@ class AuthVerificationAndResetTest extends TestCase
 
     public function test_api_in_app_google_authentication(): void
     {
-        $res = $this->postJson('/api/auth/google', [
+        // Reject unverified payload lacking Google id_token or access_token
+        $unverified = $this->postJson('/api/auth/google', [
             'email' => 'google.inapp@gmail.com',
             'name' => 'طارق السوري',
             'google_id' => 'google_unique_id_9988',
+        ]);
+        $unverified->assertStatus(422);
+
+        \Illuminate\Support\Facades\Http::fake([
+            'www.googleapis.com/oauth2/v3/userinfo*' => \Illuminate\Support\Facades\Http::response([
+                'sub' => 'google_unique_id_9988',
+                'email' => 'google.inapp@gmail.com',
+                'name' => 'طارق السوري',
+                'picture' => 'https://lh3.googleusercontent.com/a/test',
+            ], 200),
+        ]);
+
+        $res = $this->postJson('/api/auth/google', [
+            'access_token' => 'valid_google_access_token',
         ]);
 
         $res->assertStatus(200)

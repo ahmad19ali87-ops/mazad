@@ -3,7 +3,9 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@yield('title', 'حدث خطأ') | مزاد سوريا</title>
+    <title>@yield('title', 'حدث خطأ') | صفقه Safqah</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/safqahicon.png') }}">
+    <link rel="shortcut icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -91,7 +93,7 @@
 
     <!-- Footer Minimal -->
     <footer class="py-4 text-center text-xs text-slate-400 border-t border-slate-200 bg-white">
-        © {{ date('Y') }} منصة مزاد سوريا - جميع الحقوق محفوظة
+        © {{ date('Y') }} منصة صفقه Safqah - جميع الحقوق محفوظة
     </footer>
 
 </body>

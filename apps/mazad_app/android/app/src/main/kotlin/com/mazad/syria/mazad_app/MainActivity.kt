@@ -22,44 +22,53 @@ class MainActivity : FlutterActivity() {
     }
 
     private fun ensureNotificationChannel() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            val channel = NotificationChannel(
-                MazadNotificationWorker.CHANNEL_ID,
-                MazadNotificationWorker.CHANNEL_NAME,
-                NotificationManager.IMPORTANCE_HIGH
-            ).apply {
-                description = "إشعارات العروض والمتابعات ورسائل الإدارة"
-                enableVibration(true)
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                val manager = getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
+                val channel = NotificationChannel(
+                    MazadNotificationWorker.CHANNEL_ID,
+                    MazadNotificationWorker.CHANNEL_NAME,
+                    NotificationManager.IMPORTANCE_HIGH
+                ).apply {
+                    description = "إشعارات العروض والمتابعات ورسائل الإدارة"
+                    enableVibration(true)
+                }
+                manager.createNotificationChannel(channel)
             }
-            manager.createNotificationChannel(channel)
+        } catch (_: Throwable) {
         }
     }
 
     private fun scheduleBackgroundNotifications() {
-        val constraints = Constraints.Builder()
-            .setRequiredNetworkType(NetworkType.CONNECTED)
-            .build()
+        try {
+            val constraints = Constraints.Builder()
+                .setRequiredNetworkType(NetworkType.CONNECTED)
+                .build()
 
-        val periodicWork = PeriodicWorkRequestBuilder<MazadNotificationWorker>(
-            15, TimeUnit.MINUTES
-        )
-            .setConstraints(constraints)
-            .build()
+            val periodicWork = PeriodicWorkRequestBuilder<MazadNotificationWorker>(
+                15, TimeUnit.MINUTES
+            )
+                .setConstraints(constraints)
+                .build()
 
-        WorkManager.getInstance(applicationContext).enqueueUniquePeriodicWork(
-            "mazad_background_notifications",
-            ExistingPeriodicWorkPolicy.KEEP,
-            periodicWork
-        )
+            WorkManager.getInstance(applicationContext).enqueueUniquePeriodicWork(
+                "mazad_background_notifications",
+                ExistingPeriodicWorkPolicy.KEEP,
+                periodicWork
+            )
+        } catch (_: Throwable) {
+        }
     }
 
     override fun onStop() {
         super.onStop()
-        // Trigger a quick background sync shortly after user leaves the app
-        val oneTime = OneTimeWorkRequestBuilder<MazadNotificationWorker>()
-            .setInitialDelay(2, TimeUnit.MINUTES)
-            .build()
-        WorkManager.getInstance(applicationContext).enqueue(oneTime)
+        try {
+            // Trigger a quick background sync shortly after user leaves the app
+            val oneTime = OneTimeWorkRequestBuilder<MazadNotificationWorker>()
+                .setInitialDelay(2, TimeUnit.MINUTES)
+                .build()
+            WorkManager.getInstance(applicationContext).enqueue(oneTime)
+        } catch (_: Throwable) {
+        }
     }
 }

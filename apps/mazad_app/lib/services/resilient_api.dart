@@ -76,7 +76,7 @@ class AppNotificationService {
   static final ValueNotifier<int> unreadCount = ValueNotifier<int>(0);
 
   static const String _channelId = 'mazad_syria_alerts';
-  static const String _channelName = 'إشعارات مزاد سوريا';
+  static const String _channelName = 'إشعارات صفقه Safqah';
 
   static Future<void> init({VoidCallback? onNotificationTap}) async {
     if (_initialized) return;
@@ -92,11 +92,9 @@ class AppNotificationService {
         },
       );
 
-      // Request Android 13+ notification permission gracefully
       final androidImpl = _plugin
           .resolvePlatformSpecificImplementation<
               AndroidFlutterLocalNotificationsPlugin>();
-      await androidImpl?.requestNotificationsPermission();
 
       const channel = AndroidNotificationChannel(
         _channelId,
@@ -107,6 +105,13 @@ class AppNotificationService {
         enableVibration: true,
       );
       await androidImpl?.createNotificationChannel(channel);
+
+      // Request Android 13+ permission slightly after first frame so startup never stalls
+      Future.delayed(const Duration(milliseconds: 1200), () async {
+        try {
+          await androidImpl?.requestNotificationsPermission();
+        } catch (_) {}
+      });
     } catch (e) {
       debugPrint('Notification init error: $e');
     }
@@ -167,7 +172,7 @@ class AppNotificationService {
         final feedKey = raw['feed_key']?.toString() ?? '';
         final itemId = (raw['id'] as num?)?.toInt() ?? 0;
         final isRead = raw['is_read'] == true;
-        final title = raw['title']?.toString() ?? 'إشعار جديد من مزاد سوريا';
+        final title = raw['title']?.toString() ?? 'إشعار جديد من صفقه Safqah';
         final message = raw['message']?.toString() ?? '';
 
         final isNewPersonal = feedKey.startsWith('user_') && !isRead && itemId > lastSeenUserNotifId;

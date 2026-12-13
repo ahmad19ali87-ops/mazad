@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'تفعيل الحساب برمز التحقق | مزاد سوريا')
+@section('title', 'تفعيل الحساب برمز التحقق | صفقه Safqah')
 
 @section('content')
 

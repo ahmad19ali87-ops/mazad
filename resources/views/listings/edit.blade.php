@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'تعديل السلعة: ' . $listing->title . ' | مزاد سوريا')
+@section('title', 'تعديل السلعة: ' . $listing->title . ' | صفقه Safqah')
 
 @section('content')
 

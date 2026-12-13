@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'سياسة الخصوصية وشروط الاستخدام | مزاد سوريا')
+@section('title', 'سياسة الخصوصية وشروط الاستخدام | صفقه Safqah')
 
 @section('content')
 <div class="max-w-4xl mx-auto px-4 py-12 space-y-8">
@@ -11,7 +11,7 @@
         </div>
         <h1 class="text-2xl md:text-3xl font-black mb-2">سياسة الخصوصية وحماية البيانات</h1>
         <p class="text-xs md:text-sm text-rose-100 max-w-xl mx-auto">
-            التزامنا الكامل بأمان بياناتك وشفافية استخدام منصة وتطبيق مزاد سوريا
+            التزامنا الكامل بأمان بياناتك وشفافية استخدام منصة وتطبيق صفقه Safqah
         </p>
     </div>
 

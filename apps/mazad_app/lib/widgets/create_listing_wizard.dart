@@ -1111,7 +1111,7 @@ class _CreateListingWizardViewState extends State<CreateListingWizardView> {
             value: _termsAccepted,
             onChanged: (v) => setState(() => _termsAccepted = v ?? false),
             title: const Text(
-              'أقر وأتعهد بأنني المعلن/البائع المسؤول عن صحة المعلومات وجودة المعروض، وأن منصة مزاد سوريا وسيط عرض فقط ولا تتحمل أي مسؤولية قانونية أو مالية.',
+              'أقر وأتعهد بأنني المعلن/البائع المسؤول عن صحة المعلومات وجودة المعروض، وأن منصة صفقه Safqah وسيط عرض فقط ولا تتحمل أي مسؤولية قانونية أو مالية.',
               style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, height: 1.45),
             ),
           ),

@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'إعادة تعيين كلمة المرور | مزاد سوريا')
+@section('title', 'إعادة تعيين كلمة المرور | صفقه Safqah')
 
 @section('content')
 

@@ -75,18 +75,18 @@ class AppColors {
 }
 
 class AppConfig {
-  static String siteName = 'مزاد سوريا';
+  static String siteName = 'صفقه Safqah';
   static String heroSubtitle = 'السوق السوري المفتوح لبيع وشراء كافة السلع والسيارات والعقارات والوظائف';
   static String developerName = 'أحمد محسن العلي';
   static String developerUrl = 'https://ahmadinsights.online';
   static String termsOfUseText =
-      'تعليمات وشروط استخدام منصة مزاد سوريا:\n\n'
+      'تعليمات وشروط استخدام منصة صفقه Safqah:\n\n'
       '1. يُمنع منعاً باتاً نشر أي إعلانات مخالفة للقوانين، أو سلع مسروقة أو وهمية، أو محتوى مسيء.\n'
       '2. يقر المعلن عند نشر أي إعلان (بيع، شراء، تأجير، استئجار، أو عمل) بأنه المسؤول الوحيد عن دقة وصحة البيانات والصور والأسعار المدرجة، وأن المنصة لا تتحمل أي مسؤولية قانونية أو مالية عن التعاملات.\n'
       '3. يجب وضع الإعلان في القسم المناسب وتحديد نوع الإعلان بدقة وتوضيح الحالة.\n'
       '4. المعاينة الفعلية قبل الدفع هي الضمان الأساسي لحماية المشتري والبائع.';
   static String privacyPolicyText =
-      'مرحباً بكم في منصة مزاد سوريا. نحن نولي أهمية قصوى لحماية خصوصيتكم وأمن بياناتكم الشخصية والمالية:\n\n'
+      'مرحباً بكم في منصة صفقه Safqah. نحن نولي أهمية قصوى لحماية خصوصيتكم وأمن بياناتكم الشخصية والمالية:\n\n'
       '1. البيانات التي نقوم بجمعها:\n'
       '• معلومات الحساب الأساسية مثل الاسم الكامل، البريد الإلكتروني، رقم الهاتف، والمحافظة لتسهيل التواصل المباشر.\n'
       '• تفاصيل الإعلانات والصور والمواصفات التي تنشرها طوعاً في المنصة.\n'
@@ -98,11 +98,11 @@ class AppConfig {
       '3. الإشعارات والتواصل:\n'
       '• يتيح التطبيق وصول الإشعارات الفورية بالتحديثات والمتابعات حتى عند إغلاق التطبيق.\n\n'
       '4. إخلاء المسؤولية والملكية الفكرية:\n'
-      '• منصة مزاد سوريا وسيط عرض إلكتروني فقط، ويتحمل المعلن أو البائع المسؤولية الكاملة عن المعروض.\n\n'
+      '• منصة صفقه Safqah وسيط عرض إلكتروني فقط، ويتحمل المعلن أو البائع المسؤولية الكاملة عن المعروض.\n\n'
       '5. حقوقك والتواصل:\n'
       '• للاستفسار أو طلب حذف البيانات: info@ahmadinsights.online';
 
-  // الخادم الحي المباشر لمنصة مزاد سوريا
+  // الخادم الحي المباشر لمنصة صفقه Safqah
   static const String liveHost = 'https://mazad.ahmadinsights.online';
   static const bool useLocalHost = false;
   static const String googleClientId =
@@ -746,9 +746,13 @@ class _MainHomeScreenState extends State<MainHomeScreen> with WidgetsBindingObse
 
       final setRes = results[0];
       if (setRes != null && setRes.statusCode == 200) {
-        final sData = Map<String, dynamic>.from(jsonDecode(setRes.body)['data'] ?? {});
-        _applySettingsMap(sData);
-        await ResilientApi.saveCache('settings', sData);
+        final decodedSet = jsonDecode(setRes.body);
+        final rawSet = decodedSet is Map ? decodedSet['data'] : null;
+        if (rawSet is Map) {
+          final sData = Map<String, dynamic>.from(rawSet);
+          _applySettingsMap(sData);
+          await ResilientApi.saveCache('settings', sData);
+        }
       }
 
       final banRes = results[1];
@@ -919,13 +923,22 @@ class _MainHomeScreenState extends State<MainHomeScreen> with WidgetsBindingObse
             onTap: _popToHome,
             child: Row(
               children: [
-                Container(
-                  padding: const EdgeInsets.all(5),
-                  decoration: BoxDecoration(
-                    color: Colors.white24,
-                    borderRadius: BorderRadius.circular(8),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: Image.asset(
+                    'assets/safqahicon.png',
+                    width: 30,
+                    height: 30,
+                    fit: BoxFit.cover,
+                    errorBuilder: (context, error, stackTrace) => Container(
+                      padding: const EdgeInsets.all(5),
+                      decoration: BoxDecoration(
+                        color: Colors.white24,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: const Icon(Icons.storefront_rounded, color: AppColors.amber, size: 18),
+                    ),
                   ),
-                  child: const Icon(Icons.gavel_rounded, color: AppColors.amber, size: 18),
                 ),
                 const SizedBox(width: 8),
                 Flexible(
@@ -1113,7 +1126,7 @@ class _MainHomeScreenState extends State<MainHomeScreen> with WidgetsBindingObse
                 textInputAction: TextInputAction.search,
                 onSubmitted: (val) => _openSearchScreen(val.trim()),
                 decoration: InputDecoration(
-                  hintText: 'ابحث في مزاد سوريا (سيارات، عقارات، وظائف...)',
+                  hintText: 'ابحث في صفقه Safqah (سيارات، عقارات، وظائف...)',
                   hintStyle: const TextStyle(fontSize: 11.5, color: Colors.grey),
                   prefixIcon: const Icon(Icons.search_rounded, color: AppColors.maroon),
                   suffixIcon: IconButton(
@@ -1925,13 +1938,13 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
   }
 
   void _shareListing() {
-    final title = _listing?['title'] ?? 'سلعة على مزاد سوريا';
+    final title = _listing?['title'] ?? 'سلعة على صفقه Safqah';
     final id = widget.listingId;
     final slug = _listing?['slug'] ?? id.toString();
     final shareUrl = '${AppConfig.host}/listings/$slug';
     SharePlus.instance.share(
       ShareParams(
-        text: 'شاهد هذا الإعلان على منصة مزاد سوريا:\n$title\n$shareUrl',
+        text: 'شاهد هذا الإعلان على منصة صفقه Safqah:\n$title\n$shareUrl',
         subject: title,
       ),
     );
@@ -3489,7 +3502,7 @@ class _AuthDialogState extends State<AuthDialog> {
         ),
         const SizedBox(height: 4),
         const Text(
-          'أهلاً بك مجدداً في مزاد سوريا',
+          'أهلاً بك مجدداً في صفقه Safqah',
           style: TextStyle(fontSize: 11, color: Colors.grey),
         ),
         const SizedBox(height: 16),
@@ -3598,7 +3611,7 @@ class _AuthDialogState extends State<AuthDialog> {
         ),
         const SizedBox(height: 4),
         const Text(
-          'انضم إلى آلاف البائعين والمشترين في مزاد سوريا',
+          'انضم إلى آلاف البائعين والمشترين في صفقه Safqah',
           style: TextStyle(fontSize: 11, color: Colors.grey),
         ),
         const SizedBox(height: 14),
@@ -4047,7 +4060,7 @@ class _CategoriesDrawerState extends State<CategoriesDrawer> {
                         ),
                         const SizedBox(width: 10),
                         const Text(
-                          'أقسام وفروع مزاد سوريا',
+                          'أقسام وفروع صفقه Safqah',
                           style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 16),
                         ),
                       ],
@@ -4175,7 +4188,7 @@ class MoreMenuSheet extends StatelessWidget {
             SizedBox(height: 4),
             Text('في صفحة أي سلعة، اضغط زر (متابعة صاحب الإعلان) لتصلك إشعارات وتنبيهات فور نشر أي جديد.', style: TextStyle(fontSize: 12, color: Colors.black87)),
             Divider(height: 20),
-            Text('للتواصل مع فريق مزاد سوريا:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+            Text('للتواصل مع فريق صفقه Safqah:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
             SizedBox(height: 4),
             Text('واتساب: 963944000000+\nالبريد: support@mzad-syria.com', style: TextStyle(fontSize: 12, color: AppColors.maroon)),
           ],
@@ -4231,7 +4244,7 @@ class MoreMenuSheet extends StatelessWidget {
           children: [
             Icon(Icons.share_rounded, color: AppColors.maroon),
             SizedBox(width: 8),
-            Text('مشاركة تطبيق مزاد سوريا', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            Text('مشاركة تطبيق صفقه Safqah', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
           ],
         ),
         content: Column(
@@ -4324,7 +4337,7 @@ class MoreMenuSheet extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            AppState.isLoggedIn ? (AppState.user?['name'] ?? 'حسابي الشخصي') : 'مرحباً بك في مزاد سوريا',
+                            AppState.isLoggedIn ? (AppState.user?['name'] ?? 'حسابي الشخصي') : 'مرحباً بك في صفقه Safqah',
                             style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
                           ),
                           const SizedBox(height: 2),
@@ -5827,7 +5840,7 @@ class _FeaturedListingsScreenState extends State<FeaturedListingsScreen> {
         children: [
           const ShellSubHeader(
             title: 'الإعلانات المميزة VIP',
-            subtitle: 'عروض مختارة بعناية من إدارة مزاد سوريا',
+            subtitle: 'عروض مختارة بعناية من إدارة صفقه Safqah',
           ),
           Expanded(
             child: _isLoading

@@ -15,7 +15,7 @@ class AuthMailService
     public function __construct()
     {
         $this->fromAddress = config('mail.from.address', 'info@ahmadinsights.online');
-        $this->fromName = config('mail.from.name', 'مزاد سوريا');
+        $this->fromName = config('mail.from.name', 'صفقه Safqah');
     }
 
     /**
@@ -23,7 +23,7 @@ class AuthMailService
      */
     public function sendVerificationCode(User $user, string $code): bool
     {
-        $subject = "رمز تفعيل حسابك في مزاد سوريا: [{$code}]";
+        $subject = "رمز تفعيل حسابك في صفقه Safqah: [{$code}]";
         $html = $this->buildVerificationEmailHtml($user, $code);
 
         return $this->deliverEmail($user->email, $user->name, $subject, $html, "تفعيل البريد ({$code})");
@@ -34,7 +34,7 @@ class AuthMailService
      */
     public function sendPasswordReset(User $user, string $code, string $resetUrl): bool
     {
-        $subject = "إعادة تعيين كلمة المرور - مزاد سوريا: [{$code}]";
+        $subject = "إعادة تعيين كلمة المرور - صفقه Safqah: [{$code}]";
         $html = $this->buildPasswordResetEmailHtml($user, $code, $resetUrl);
 
         return $this->deliverEmail($user->email, $user->name, $subject, $html, "إعادة تعيين كلمة المرور ({$code})");
@@ -45,7 +45,7 @@ class AuthMailService
      */
     public function sendBroadcastEmail(User $user, string $title, string $body, ?string $actionUrl = null): bool
     {
-        $subject = "{$title} - مزاد سوريا";
+        $subject = "{$title} - صفقه Safqah";
         $html = $this->buildBroadcastEmailHtml($user, $title, $body, $actionUrl);
 
         return $this->deliverEmail($user->email, $user->name, $subject, $html, "إشعار إداري: {$title}");
@@ -88,7 +88,7 @@ class AuthMailService
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>تفعيل الحساب - مزاد سوريا</title>
+    <title>تفعيل الحساب - صفقه Safqah</title>
 </head>
 <body style="margin: 0; padding: 0; background-color: #f8fafc; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; direction: rtl; text-align: right; color: #1e293b;">
     <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color: #f8fafc; padding: 40px 10px;">
@@ -99,7 +99,7 @@ class AuthMailService
                     <tr>
                         <td style="background: linear-gradient(135deg, #881337 0%, #4c0519 100%); padding: 35px 30px; text-align: center;">
                             <div style="display: inline-block; background: rgba(255,255,255,0.15); padding: 12px 24px; border-radius: 50px; margin-bottom: 12px;">
-                                <span style="font-size: 24px; font-weight: 900; color: #fbbf24; letter-spacing: 1px;">مزاد سوريا</span>
+                                <span style="font-size: 24px; font-weight: 900; color: #fbbf24; letter-spacing: 1px;">صفقه Safqah</span>
                             </div>
                             <p style="margin: 0; color: #fecdd3; font-size: 13px; font-weight: 500;">سوق ومزادات سوريا الأولى للسيارات والعقارات والتجارة</p>
                         </td>
@@ -110,7 +110,7 @@ class AuthMailService
                         <td style="padding: 40px 35px;">
                             <h2 style="margin: 0 0 15px; color: #0f172a; font-size: 20px; font-weight: 800;">مرحباً بك {$user->name}،</h2>
                             <p style="margin: 0 0 25px; color: #475569; font-size: 14px; line-height: 1.8;">
-                                شكراً لانضمامك إلى <strong>مزاد سوريا</strong>. لإتمام إنشاء حسابك وتفعيله بنجاح، يرجى إدخال رمز التحقق السداسي التالي في شاشة التفعيل:
+                                شكراً لانضمامك إلى <strong>صفقه Safqah</strong>. لإتمام إنشاء حسابك وتفعيله بنجاح، يرجى إدخال رمز التحقق السداسي التالي في شاشة التفعيل:
                             </p>
 
                             <!-- Code Box -->
@@ -120,7 +120,7 @@ class AuthMailService
                             </div>
 
                             <p style="margin: 0 0 20px; color: #64748b; font-size: 13px; line-height: 1.7;">
-                                <strong style="color: #0f172a;">ملاحظة أمنية:</strong> لا تشارك هذا الرمز مع أي شخص. فريق مزاد سوريا لن يطلب منك هذا الرمز أبداً عبر الهاتف أو وسائل التواصل.
+                                <strong style="color: #0f172a;">ملاحظة أمنية:</strong> لا تشارك هذا الرمز مع أي شخص. فريق صفقه Safqah لن يطلب منك هذا الرمز أبداً عبر الهاتف أو وسائل التواصل.
                             </p>
 
                             <p style="margin: 0; color: #94a3b8; font-size: 12px;">
@@ -133,7 +133,7 @@ class AuthMailService
                     <tr>
                         <td style="background-color: #f1f5f9; padding: 25px 30px; text-align: center; border-top: 1px solid #e2e8f0;">
                             <p style="margin: 0 0 8px; color: #64748b; font-size: 12px; font-weight: 600;">
-                                تم إرسال هذه الرسالة تلقائياً من نظام التوثيق في مزاد سوريا
+                                تم إرسال هذه الرسالة تلقائياً من نظام التوثيق في صفقه Safqah
                             </p>
                             <p style="margin: 0; color: #94a3b8; font-size: 11px;">
                                 الدعم الفني: <a href="mailto:info@ahmadinsights.online" style="color: #e11d48; text-decoration: none;">info@ahmadinsights.online</a> | جميع الحقوق محفوظة &copy; {$year}
@@ -162,7 +162,7 @@ HTML;
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>إعادة تعيين كلمة المرور - مزاد سوريا</title>
+    <title>إعادة تعيين كلمة المرور - صفقه Safqah</title>
 </head>
 <body style="margin: 0; padding: 0; background-color: #f8fafc; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; direction: rtl; text-align: right; color: #1e293b;">
     <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color: #f8fafc; padding: 40px 10px;">
@@ -173,7 +173,7 @@ HTML;
                     <tr>
                         <td style="background: linear-gradient(135deg, #881337 0%, #4c0519 100%); padding: 35px 30px; text-align: center;">
                             <div style="display: inline-block; background: rgba(255,255,255,0.15); padding: 12px 24px; border-radius: 50px; margin-bottom: 12px;">
-                                <span style="font-size: 24px; font-weight: 900; color: #fbbf24; letter-spacing: 1px;">مزاد سوريا</span>
+                                <span style="font-size: 24px; font-weight: 900; color: #fbbf24; letter-spacing: 1px;">صفقه Safqah</span>
                             </div>
                             <p style="margin: 0; color: #fecdd3; font-size: 13px; font-weight: 500;">طلب إعادة تعيين كلمة المرور</p>
                         </td>
@@ -216,7 +216,7 @@ HTML;
                     <tr>
                         <td style="background-color: #f1f5f9; padding: 25px 30px; text-align: center; border-top: 1px solid #e2e8f0;">
                             <p style="margin: 0 0 8px; color: #64748b; font-size: 12px; font-weight: 600;">
-                                تم إرسال هذه الرسالة تلقائياً من نظام الأمان في مزاد سوريا
+                                تم إرسال هذه الرسالة تلقائياً من نظام الأمان في صفقه Safqah
                             </p>
                             <p style="margin: 0; color: #94a3b8; font-size: 11px;">
                                 الدعم الفني: <a href="mailto:info@ahmadinsights.online" style="color: #e11d48; text-decoration: none;">info@ahmadinsights.online</a> | جميع الحقوق محفوظة &copy; {$year}
@@ -259,7 +259,7 @@ HTML;
                     <tr>
                         <td style="background: linear-gradient(135deg, #8b1d30 0%, #5e0f1c 100%); padding: 30px; text-align: center;">
                             <div style="display: inline-block; background: rgba(255,255,255,0.15); padding: 10px 22px; border-radius: 50px; margin-bottom: 10px;">
-                                <span style="font-size: 22px; font-weight: 900; color: #fbbf24;">مزاد سوريا</span>
+                                <span style="font-size: 22px; font-weight: 900; color: #fbbf24;">صفقه Safqah</span>
                             </div>
                             <p style="margin: 0; color: #fecdd3; font-size: 13px; font-weight: 600;">تنبيه وإشعار رسمي من إدارة المنصة</p>
                         </td>
@@ -273,7 +273,7 @@ HTML;
                             </div>
                             <div style="text-align: center; margin-top: 26px;">
                                 <a href="{$siteUrl}" style="display: inline-block; background: #8b1d30; color: #ffffff; text-decoration: none; padding: 12px 32px; border-radius: 12px; font-weight: 800; font-size: 14px;">
-                                    زيارة منصة مزاد سوريا
+                                    زيارة منصة صفقه Safqah
                                 </a>
                             </div>
                         </td>
@@ -284,7 +284,7 @@ HTML;
                                 المطور: أحمد محسن العلي — <a href="https://ahmadinsights.online" style="color: #8b1d30; text-decoration: none;">ahmadinsights.online</a>
                             </p>
                             <p style="margin: 0; color: #94a3b8; font-size: 11px;">
-                                الدعم الفني: <a href="mailto:info@ahmadinsights.online" style="color: #8b1d30; text-decoration: none;">info@ahmadinsights.online</a> | &copy; {$year} مزاد سوريا
+                                الدعم الفني: <a href="mailto:info@ahmadinsights.online" style="color: #8b1d30; text-decoration: none;">info@ahmadinsights.online</a> | &copy; {$year} صفقه Safqah
                             </p>
                         </td>
                     </tr>

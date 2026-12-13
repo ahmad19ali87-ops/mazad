@@ -51,14 +51,14 @@ class BroadcastPrivacyAndWizardTest extends TestCase
         // Admin edits privacy policy
         $admin = User::where('role', 'admin')->first();
         $this->actingAs($admin)->post('/admin/appearance', [
-            'privacy_policy_text' => 'سياسة خصوصية محدثة خصيصاً لمنصة مزاد سوريا.',
+            'privacy_policy_text' => 'سياسة خصوصية محدثة خصيصاً لمنصة صفقه Safqah.',
             'developer_name' => 'أحمد محسن العلي',
             'developer_url' => 'https://ahmadinsights.online',
         ])->assertRedirect();
 
         $this->getJson('/api/settings')
             ->assertStatus(200)
-            ->assertJsonPath('data.privacy_policy_text', 'سياسة خصوصية محدثة خصيصاً لمنصة مزاد سوريا.');
+            ->assertJsonPath('data.privacy_policy_text', 'سياسة خصوصية محدثة خصيصاً لمنصة صفقه Safqah.');
     }
 
     public function test_admin_can_send_broadcast_notification_to_app_and_email(): void

@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'إعلاناتي وسلعي المعروضة | مزاد سوريا')
+@section('title', 'إعلاناتي وسلعي المعروضة | صفقه Safqah')
 
 @section('content')
 

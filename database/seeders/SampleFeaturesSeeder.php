@@ -19,7 +19,7 @@ class SampleFeaturesSeeder extends Seeder
     {
         // 1. Seed Site & Mobile Appearance Settings
         $defaultSettings = [
-            'site_name' => ['value' => 'مزاد سوريا', 'group' => 'general', 'label' => 'اسم المنصة'],
+            'site_name' => ['value' => 'صفقه Safqah', 'group' => 'general', 'label' => 'اسم المنصة'],
             'site_slogan' => ['value' => 'السوق السوري المفتوح لكافة السلع والوظائف والخدمات', 'group' => 'general', 'label' => 'شعار الموقع'],
             'contact_email' => ['value' => 'support@mazad.sy', 'group' => 'contact', 'label' => 'البريد الإلكتروني للدعم الفني'],
             'contact_phone' => ['value' => '+963 11 2345678', 'group' => 'contact', 'label' => 'هاتف الإدارة'],
@@ -28,7 +28,7 @@ class SampleFeaturesSeeder extends Seeder
             'theme_accent_color' => ['value' => '#d97706', 'group' => 'appearance', 'type' => 'color', 'label' => 'اللون الثانوي (ذهبي)'],
             'hero_title' => ['value' => 'سوقك المفتوح لكل السلع والوظائف والخدمات في سوريا', 'group' => 'hero', 'label' => 'عنوان الترويسة الرئيسية'],
             'hero_subtitle' => ['value' => 'تصفح آلاف الإعلانات المفحوصة، ميز الجديد من المستعمل، اعرض بضاعتك للبيع أو اطلب ما تحتاجه، وتابع بائعيك المفضلين', 'group' => 'hero', 'label' => 'الوصف الترويجي'],
-            'mobile_app_name' => ['value' => 'مزاد سوريا', 'group' => 'mobile', 'label' => 'اسم تطبيق الجوال'],
+            'mobile_app_name' => ['value' => 'صفقه Safqah', 'group' => 'mobile', 'label' => 'اسم تطبيق الجوال'],
             'mobile_google_login_enabled' => ['value' => '1', 'group' => 'mobile', 'type' => 'boolean', 'label' => 'تفعيل تسجيل الدخول بجوجل في التطبيق'],
             'mobile_wanted_feature_enabled' => ['value' => '1', 'group' => 'mobile', 'type' => 'boolean', 'label' => 'تفعيل خاصية "مطلوب" للشراء في التطبيق'],
             'mobile_jobs_feature_enabled' => ['value' => '1', 'group' => 'mobile', 'type' => 'boolean', 'label' => 'تفعيل قسم التوظيف والباحثين عن عمل في التطبيق'],
@@ -326,7 +326,7 @@ class SampleFeaturesSeeder extends Seeder
         );
 
         \App\Models\Banner::updateOrCreate(
-            ['title' => 'تطبيق مزاد سوريا للجوال - أسرع طريقة للبيع والشراء'],
+            ['title' => 'تطبيق صفقه Safqah للجوال - أسرع طريقة للبيع والشراء'],
             [
                 'subtitle' => 'حمّل التطبيق الآن واستقبل إشعارات فورية بكل سلعة وفرصة عمل جديدة في منطقتك',
                 'image_path' => 'https://images.unsplash.com/photo-1555529771-835f59fc5efe?auto=format&fit=crop&w=1200&q=80',

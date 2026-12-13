@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'إرسال الإشعارات الجماعية للتطبيق والبريد | إدارة مزاد سوريا')
+@section('title', 'إرسال الإشعارات الجماعية للتطبيق والبريد | إدارة صفقه Safqah')
 
 @section('content')
 <div class="space-y-6">
@@ -57,7 +57,7 @@
 
                 <div>
                     <label class="block font-bold text-slate-400 mb-1">عنوان الإشعار <span class="text-rose-400">*</span></label>
-                    <input type="text" name="title" value="{{ old('title') }}" placeholder="مثال: تحديث جديد في مزاد سوريا أو عروض مميزة"
+                    <input type="text" name="title" value="{{ old('title') }}" placeholder="مثال: تحديث جديد في صفقه Safqah أو عروض مميزة"
                            class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-white focus:outline-none focus:ring-2 focus:ring-brand-500" required>
                 </div>
 
