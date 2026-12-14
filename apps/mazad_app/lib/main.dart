@@ -4190,7 +4190,7 @@ class MoreMenuSheet extends StatelessWidget {
             Divider(height: 20),
             Text('للتواصل مع فريق صفقه Safqah:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
             SizedBox(height: 4),
-            Text('واتساب: 963944000000+\nالبريد: support@mzad-syria.com', style: TextStyle(fontSize: 12, color: AppColors.maroon)),
+            Text('واتساب: 97470106555+\nالبريد: ahmad19ali87@gmail.com', style: TextStyle(fontSize: 12, color: AppColors.maroon)),
           ],
         ),
         actions: [
@@ -4256,7 +4256,7 @@ class MoreMenuSheet extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(color: Colors.grey.shade100, borderRadius: BorderRadius.circular(8)),
-              child: const SelectableText('https://mzad-syria.com/app', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.blue, fontSize: 12)),
+              child: const SelectableText('https://mazad.ahmadinsights.online/download/android', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.blue, fontSize: 12)),
             ),
           ],
         ),
