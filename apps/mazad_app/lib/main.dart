@@ -252,7 +252,10 @@ class AppState {
           'avatar_url': ?avatarUrl,
         }),
       );
-
+      //اضافة جديدة لتجربة تسجيل الدخول عبر جوجل
+       debugPrint('Google Login Status: ${res.statusCode}');
+debugPrint('Google Login Body: ${res.body}');
+//انتهت التجربة
       if (res.statusCode == 200 || res.statusCode == 201) {
         final data = jsonDecode(res.body);
         await saveSession(data['token'], data['user']);
@@ -3401,11 +3404,25 @@ class _AuthDialogState extends State<AuthDialog> {
         _showMessage('تعذر إكمال التحقق من حساب Google على الخادم', isError: true);
       }
     } on GoogleSignInException catch (e) {
-      if (e.code == GoogleSignInExceptionCode.canceled) {
+
+ debugPrint('================================');
+  debugPrint('GoogleSignInException Code: ${e.code}');
+  debugPrint('GoogleSignInException Desc: ${e.description}');
+  debugPrint('================================');
+
+
+      //if (e.code == GoogleSignInExceptionCode.canceled) {
         // User dismissed the in-app Google account picker
-        if (mounted) setState(() => _loading = false);
-        return;
-      }
+        //if (mounted) setState(() => _loading = false);
+        //return;
+  // }
+if (e.code == GoogleSignInExceptionCode.canceled &&
+    (e.description?.contains('reauth failed') != true)) {
+
+  if (mounted) setState(() => _loading = false);
+  return;
+}
+
       debugPrint('Native GoogleSignIn fallback (${e.code}): ${e.description}');
       await _launchInAppGoogleOAuth();
       return;
