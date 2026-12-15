@@ -843,20 +843,7 @@ class ApiController extends Controller
 
         // Also include latest broadcast summary if user is logged in and broadcasts weren't inserted individually
         $latestBroadcast = $broadcasts->first();
-        
-        //الاشعارات الجديده
-        if ($request->user()) {
-    $request->user()
-        ->inAppNotifications()
-        ->where('is_read', false)
-        ->update([
-            'is_read' => true,
-        ]);
-
-    foreach ($items as &$item) {
-        $item['is_read'] = true;
-    }
-}
+       //الاشعارات الجديده
 
        $unreadCount = $request->user()
     ? $request->user()
@@ -869,7 +856,7 @@ class ApiController extends Controller
             'success' => true,
             'data' => $items,
             'latest_broadcast_id' => $latestBroadcast ? $latestBroadcast->id : 0,
-            'unread_count' => $unreadCount,
+            'unread_count' => collect($items)->where('is_read', false)->count(),
         ]);
     }
 
