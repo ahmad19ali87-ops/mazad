@@ -434,7 +434,7 @@ class AuthController extends Controller
                 'email' => $email,
                 'google_id' => $googleId,
                 'avatar_url' => $avatar,
-                'phone' => '09' . random_int(11111111, 99999999),
+                'phone' => null,
                 'password' => Hash::make(Str::random(32)),
                 'role' => 'user',
                 'is_verified' => true,
