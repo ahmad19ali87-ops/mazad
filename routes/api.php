@@ -4,6 +4,28 @@ use App\Http\Controllers\Api\ApiController;
 use Illuminate\Support\Facades\Route;
 
 // Public Endpoints
+//الاعلانات
+Route::get('/listings/resolve/{slug}', function (string $slug) {
+    $listing = \App\Models\Listing::query()
+        ->where('slug', $slug)
+        ->where('status', 'active')
+        ->first();
+
+    if (!$listing) {
+        return response()->json([
+            'success' => false,
+            'message' => 'الإعلان غير موجود أو غير متاح',
+        ], 404);
+    }
+
+    return response()->json([
+        'success' => true,
+        'data' => [
+            'id' => $listing->id,
+        ],
+    ]);
+});
+
 Route::get('/settings', [ApiController::class, 'settings']);
 Route::get('/banners', [ApiController::class, 'banners']);
 Route::middleware('throttle:auth')->group(function () {
