@@ -23,31 +23,43 @@
                  the Android process has started. This theme is visible to the user
                  while the Flutter UI initializes. After that, this theme continues
                  to determine the Window background behind the Flutter UI. -->
-            <meta-data
-              android:name="io.flutter.embedding.android.NormalTheme"
-              android:resource="@style/NormalTheme"
-              />
+           <!-- Flutter Normal Theme -->
+<meta-data
+    android:name="io.flutter.embedding.android.NormalTheme"
+    android:resource="@style/NormalTheme" />
+
+<!-- Disable Flutter default deep linking to use app_links -->
+<meta-data
+    android:name="flutter_deeplinking_enabled"
+    android:value="false" />
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
 
-            <!-- Deep Linking Intent Filters (فتح روابط السلع المشتركة مباشرة في التطبيق) -->
-            <intent-filter android:autoVerify="true">
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="mazad" android:host="listing" />
-                <data android:scheme="mazad" android:host="auth" />
-            </intent-filter>
+           <!-- Google OAuth and internal listing deep links -->
+<intent-filter>
+    <action android:name="android.intent.action.VIEW" />
 
-            <intent-filter android:autoVerify="true">
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="https" android:host="mazad.ahmadinsights.online" android:pathPrefix="/listings" />
-                <data android:scheme="https" android:host="mazad.sy" android:pathPrefix="/listings" />
-            </intent-filter>
+    <category android:name="android.intent.category.DEFAULT" />
+    <category android:name="android.intent.category.BROWSABLE" />
+
+    <data android:scheme="mazad" android:host="auth" />
+    <data android:scheme="mazad" android:host="listing" />
+</intent-filter>
+
+<!-- Verified Safqah Listing Links -->
+<intent-filter android:autoVerify="true">
+    <action android:name="android.intent.action.VIEW" />
+
+    <category android:name="android.intent.category.DEFAULT" />
+    <category android:name="android.intent.category.BROWSABLE" />
+
+    <data
+        android:scheme="https"
+        android:host="mazad.ahmadinsights.online"
+        android:pathPrefix="/listings/" />
+</intent-filter>
         </activity>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->

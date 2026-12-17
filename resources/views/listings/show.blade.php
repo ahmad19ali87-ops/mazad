@@ -4,6 +4,79 @@
 
 @section('content')
 
+{{-- Safqah Mobile App Promotion --}}
+<div id="safqahAppBanner"
+     dir="rtl"
+     class="mx-auto max-w-7xl px-4 pt-4">
+
+    <div class="relative overflow-hidden rounded-2xl
+                bg-gradient-to-l from-rose-950 via-rose-900 to-slate-900
+                p-5 text-white shadow-xl">
+
+        {{-- Close --}}
+        <button type="button"
+                onclick="document.getElementById('safqahAppBanner').remove()"
+                aria-label="إغلاق إعلان التطبيق"
+                class="absolute left-3 top-3 flex h-8 w-8
+                       items-center justify-center rounded-full
+                       bg-white/15 hover:bg-white/25">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+
+        <div class="flex flex-col items-center gap-5
+                    sm:flex-row sm:justify-between">
+
+            {{-- App Branding --}}
+            <div class="flex items-center gap-4">
+
+                <div class="flex h-16 w-16 flex-shrink-0
+                            items-center justify-center rounded-2xl
+                            bg-amber-400 text-3xl text-rose-950
+                            shadow-lg">
+                    <i class="fa-solid fa-store"></i>
+                </div>
+
+                <div>
+                    <span class="mb-1 inline-block rounded-full
+                                 bg-amber-400 px-3 py-1
+                                 text-[10px] font-black text-slate-950">
+                        تطبيق صفقة الرسمي
+                    </span>
+
+                    <h2 class="text-xl font-black">
+                        صفقة Safqah
+                    </h2>
+
+                    <p class="mt-1 text-xs text-rose-100">
+                        تصفح الإعلانات وتواصل مع البائعين
+                        بسهولة عبر تطبيق صفقة.
+                    </p>
+                </div>
+            </div>
+
+            {{-- Download --}}
+            <div class="w-full sm:w-auto">
+
+                <a href="{{ route('download.android') }}"
+                   class="flex items-center justify-center gap-2
+                          rounded-xl bg-amber-400 px-6 py-3
+                          text-sm font-black text-slate-950
+                          shadow-lg transition hover:bg-amber-300">
+
+                    <i class="fa-solid fa-download"></i>
+
+                    <span>تحميل تطبيق صفقة</span>
+                </a>
+
+                <p class="mt-2 text-center text-[10px] text-rose-100">
+                    متوفر لأجهزة Android
+                </p>
+
+            </div>
+        </div>
+    </div>
+</div>
+
 <!-- Breadcrumb -->
 <div class="bg-white border-b border-slate-200 py-3">
     <div class="max-w-7xl mx-auto px-4 flex flex-wrap items-center gap-1.5 text-xs text-slate-500">

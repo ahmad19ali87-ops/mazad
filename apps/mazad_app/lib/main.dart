@@ -642,6 +642,9 @@ class MainHomeScreen extends StatefulWidget {
 }
 
 class _MainHomeScreenState extends State<MainHomeScreen> with WidgetsBindingObserver {
+  // استقبال روابط الإعلانات من واتساب والمتصفح
+  StreamSubscription<Uri>? _listingDeepLinkSub;
+
   int _currentBottomNavIndex = 0;
   List<dynamic> _categories = [];
   List<dynamic> _governorates = [];
@@ -655,11 +658,41 @@ class _MainHomeScreenState extends State<MainHomeScreen> with WidgetsBindingObse
   final TextEditingController _searchController = TextEditingController();
 
   @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addObserver(this);
-    _initNotificationsAndData();
-  }
+void initState() {
+  super.initState();
+
+  WidgetsBinding.instance.addObserver(this);
+
+  // تشغيل الإشعارات وجلب بيانات التطبيق
+  _initNotificationsAndData();
+
+  // استقبال روابط الإعلانات
+  _listingDeepLinkSub = AppLinks().uriLinkStream.listen(
+    (Uri uri) {
+      debugPrint('Received deep link: $uri');
+
+     if (
+  // روابط التطبيق الداخلية
+  (uri.scheme == 'mazad' && uri.host == 'listing') ||
+
+  // روابط الإعلانات من الموقع وواتساب
+  (uri.scheme == 'https' &&
+   uri.host == 'mazad.ahmadinsights.online' &&
+   uri.pathSegments.length == 2 &&
+   uri.pathSegments.first == 'listings')
+) {
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (!mounted) return;
+
+    _handleListingDeepLink(uri);
+  });
+}
+    },
+    onError: (Object error) {
+      debugPrint('Listing deep link error: $error');
+    },
+  );
+}
 
   Future<void> _initNotificationsAndData() async {
     await AppNotificationService.init(onNotificationTap: _openNotifications);
@@ -680,14 +713,23 @@ class _MainHomeScreenState extends State<MainHomeScreen> with WidgetsBindingObse
     }
   }
 
-  @override
-  void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
-    AppNotificationService.stopPolling();
-    _searchFocusNode.dispose();
-    _searchController.dispose();
-    super.dispose();
-  }
+ @override
+void dispose() {
+  // إلغاء استقبال روابط الإعلانات عند إغلاق الشاشة
+  _listingDeepLinkSub?.cancel();
+
+  // إزالة مراقبة حالة التطبيق
+  WidgetsBinding.instance.removeObserver(this);
+
+  // إيقاف تحديث الإشعارات
+  AppNotificationService.stopPolling();
+
+  // تحرير موارد البحث
+  _searchFocusNode.dispose();
+  _searchController.dispose();
+
+  super.dispose();
+}
 
   void _applySettingsMap(Map<String, dynamic> sData) {
     if (sData['site_name'] != null && sData['site_name'].toString().trim().isNotEmpty) {
@@ -814,19 +856,92 @@ class _MainHomeScreenState extends State<MainHomeScreen> with WidgetsBindingObse
     );
   }
 
-  void _openListingDetail(int listingId) {
-    _pushInner(ListingDetailScreen(listingId: listingId));
+// فتح تفاصيل الإعلان
+void _openListingDetail(int listingId) {
+  _pushInner(ListingDetailScreen(listingId: listingId));
+}
+
+// فتح شاشة البحث
+void _openSearchScreen([String initialQuery = '']) {
+  _pushInner(
+    SearchResultsScreen(
+      initialQuery: initialQuery,
+      governorates: _governorates,
+    ),
+  );
+}
+
+// فتح الإعلان من رابط المشاركة
+Future<void> _handleListingDeepLink(Uri uri) async {
+  if (!mounted) return;
+
+  String? listingReference;
+
+  // استقبال روابط التطبيق الداخلية
+  if (uri.scheme == 'mazad' && uri.host == 'listing') {
+    if (uri.pathSegments.length == 1) {
+      listingReference = uri.pathSegments.first;
+    }
   }
 
-  void _openSearchScreen([String initialQuery = '']) {
-    _pushInner(
-      SearchResultsScreen(
-        initialQuery: initialQuery,
-        governorates: _governorates,
-      ),
+  // استقبال روابط الإعلانات من الموقع
+  if (uri.scheme == 'https' &&
+      uri.host == 'mazad.ahmadinsights.online' &&
+      uri.pathSegments.length == 2 &&
+      uri.pathSegments.first == 'listings') {
+    listingReference = uri.pathSegments.last;
+  }
+
+  if (listingReference == null || listingReference.isEmpty) {
+    return;
+  }
+
+  // إذا كان الرابط يحتوي على رقم الإعلان
+  final numericId = int.tryParse(listingReference);
+
+  if (numericId != null && numericId > 0) {
+    if (mounted) _openListingDetail(numericId);
+    return;
+  }
+
+  // تحويل slug إلى رقم الإعلان باستخدام API
+  try {
+    final apiUri = Uri.parse(
+      '${AppConfig.baseUrl}/listings/resolve/'
+      '${Uri.encodeComponent(listingReference)}',
     );
-  }
 
+    final response = await http.get(
+      apiUri,
+      headers: {'Accept': 'application/json'},
+    );
+
+    if (response.statusCode != 200) {
+      debugPrint('Listing resolve failed: ${response.statusCode}');
+      return;
+    }
+
+    final decoded = jsonDecode(response.body);
+
+    if (decoded is! Map || decoded['success'] != true) return;
+
+    final data = decoded['data'];
+
+    if (data is! Map) return;
+
+    final id = int.tryParse(data['id'].toString());
+
+    if (id == null || id <= 0) return;
+
+    if (!mounted) return;
+
+    debugPrint('Resolved listing slug to ID: $id');
+
+    _openListingDetail(id);
+  } catch (e) {
+    debugPrint('Listing deep link error: $e');
+  }
+}
   void _openCreateWizard() {
     _pushInner(
       CreateListingScreen(
