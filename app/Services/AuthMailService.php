@@ -237,8 +237,39 @@ HTML;
      */
     protected function buildBroadcastEmailHtml(User $user, string $title, string $body, ?string $actionUrl = null): string
     {
-        $siteUrl = $actionUrl ?: config('app.url', 'https://mazad.ahmadinsights.online');
-        $year = date('Y');
+      $baseUrl = rtrim(
+    config('app.url', 'https://mazad.ahmadinsights.online'),
+    '/'
+);
+
+$actionUrl = trim((string) $actionUrl);
+
+if ($actionUrl === '' || $actionUrl === '/') {
+    // No custom link: open Safqah homepage.
+    $siteUrl = $baseUrl;
+} elseif (
+    str_starts_with($actionUrl, '/') &&
+    !str_starts_with($actionUrl, '//')
+) {
+    // Internal link: convert to absolute URL.
+    $siteUrl = $baseUrl . $actionUrl;
+} elseif (
+    filter_var($actionUrl, FILTER_VALIDATE_URL) &&
+    in_array(
+        strtolower((string) parse_url($actionUrl, PHP_URL_SCHEME)),
+        ['http', 'https'],
+        true
+    )
+) {
+    // Valid absolute HTTP(S) link.
+    $siteUrl = $actionUrl;
+} else {
+    // Invalid link: safely return to homepage.
+    $siteUrl = $baseUrl;
+}
+
+$safeSiteUrl = e($siteUrl);
+$year = date('Y');
         $safeTitle = e($title);
         $safeBody = nl2br(e($body));
         $safeName = e($user->name);
@@ -272,7 +303,7 @@ HTML;
                                 <p style="margin: 0; color: #334155; font-size: 14px; line-height: 1.8;">{$safeBody}</p>
                             </div>
                             <div style="text-align: center; margin-top: 26px;">
-                                <a href="{$siteUrl}" style="display: inline-block; background: #8b1d30; color: #ffffff; text-decoration: none; padding: 12px 32px; border-radius: 12px; font-weight: 800; font-size: 14px;">
+                                <a href="{$safeSiteUrl}" style="display: inline-block; background: #8b1d30; color: #ffffff; text-decoration: none; padding: 12px 32px; border-radius: 12px; font-weight: 800; font-size: 14px;">
                                     زيارة منصة صفقه Safqah
                                 </a>
                             </div>
