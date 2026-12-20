@@ -2234,6 +2234,58 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
     );
   }
 
+  String _formatWhatsAppDigits(String raw) {
+    var digits = raw.replaceAll(RegExp(r'[^0-9]'), '');
+    if (digits.startsWith('00')) {
+      digits = digits.substring(2);
+    }
+    if (digits.startsWith('09') && digits.length == 10) {
+      digits = '963${digits.substring(1)}';
+    }
+    return digits;
+  }
+
+  Future<void> _launchWhatsAppWithListingLink(String rawPhone) async {
+    final digits = _formatWhatsAppDigits(rawPhone);
+    if (digits.isEmpty) return;
+
+    final title = _listing?['title']?.toString() ?? 'إعلان على صفقه Safqah';
+    final slug = _listing?['slug']?.toString() ?? widget.listingId.toString();
+    final listingUrl = '${AppConfig.host}/listings/$slug';
+
+    await Clipboard.setData(ClipboardData(text: listingUrl));
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('تم نسخ رابط الإعلان والانتقال إلى واتساب لمراسلة البائع'),
+          duration: Duration(seconds: 2),
+        ),
+      );
+    }
+
+    final message = 'مرحباً، أستفسر بخصوص إعلانكم على صفقه Safqah:\n$title\nرابط الإعلان: $listingUrl';
+    final waUri = Uri.parse('https://wa.me/$digits?text=${Uri.encodeComponent(message)}');
+    try {
+      final launched = await launchUrl(waUri, mode: LaunchMode.externalApplication);
+      if (!launched) {
+        await launchUrl(waUri, mode: LaunchMode.platformDefault);
+      }
+    } catch (e) {
+      debugPrint('WhatsApp launch error: $e');
+    }
+  }
+
+  Future<void> _launchPhoneCall(String rawPhone) async {
+    final cleaned = rawPhone.replaceAll(RegExp(r'[^0-9+]'), '');
+    if (cleaned.isEmpty) return;
+    final uri = Uri.parse('tel:$cleaned');
+    try {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } catch (e) {
+      debugPrint('Dial error: $e');
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_isLoading) {
@@ -2673,59 +2725,188 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
 
                 const SizedBox(height: 20),
 
-                // Seller Card with Follow Button
-                if (seller != null)
-                  Container(
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: Colors.grey.shade200),
-                    ),
-                    child: Column(
-                      children: [
-                        Row(
+                // Seller Card with Direct Contact (WhatsApp + Phone), Storefront & Follow
+                if (seller != null) ...[
+                  Builder(
+                    builder: (ctx) {
+                      final String rawPhone = (_listing!['phone']?.toString().trim().isNotEmpty == true
+                              ? _listing!['phone'].toString().trim()
+                              : (seller['phone']?.toString().trim() ?? ''));
+                      final String rawWhatsapp = (_listing!['whatsapp']?.toString().trim().isNotEmpty == true
+                              ? _listing!['whatsapp'].toString().trim()
+                              : (seller['whatsapp']?.toString().trim().isNotEmpty == true
+                                  ? seller['whatsapp'].toString().trim()
+                                  : rawPhone));
+                      final int? sellerId = (seller['id'] as num?)?.toInt();
+
+                      return Container(
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(color: Colors.grey.shade200),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            CircleAvatar(
-                              backgroundColor: AppColors.maroon,
-                              foregroundColor: Colors.white,
-                              child: Text(seller['name']?[0] ?? 'S'),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
+                            InkWell(
+                              onTap: sellerId == null
+                                  ? null
+                                  : () {
+                                      Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (_) => SellerProfileScreen(
+                                            sellerId: sellerId,
+                                            initialSellerName: seller['name']?.toString(),
+                                          ),
+                                        ),
+                                      );
+                                    },
+                              borderRadius: BorderRadius.circular(10),
+                              child: Row(
                                 children: [
-                                  Row(
-                                    children: [
-                                      Text(seller['name'] ?? '', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-                                      if (seller['is_verified'] == true) ...[
-                                        const SizedBox(width: 4),
-                                        const Icon(Icons.verified, color: Colors.blue, size: 14),
-                                      ],
-                                    ],
+                                  CircleAvatar(
+                                    radius: 22,
+                                    backgroundColor: AppColors.maroon,
+                                    foregroundColor: Colors.white,
+                                    child: Text(
+                                      (seller['name']?.toString().isNotEmpty == true) ? seller['name'][0] : 'S',
+                                      style: const TextStyle(fontWeight: FontWeight.bold),
+                                    ),
                                   ),
-                                  Text('${seller['followers_count'] ?? 0} متابع', style: const TextStyle(fontSize: 11, color: Colors.grey)),
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Row(
+                                          children: [
+                                            Flexible(
+                                              child: Text(
+                                                seller['name'] ?? '',
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 13.5),
+                                              ),
+                                            ),
+                                            if (seller['is_verified'] == true) ...[
+                                              const SizedBox(width: 4),
+                                              const Icon(Icons.verified, color: Colors.blue, size: 15),
+                                            ],
+                                          ],
+                                        ),
+                                        const SizedBox(height: 2),
+                                        Text(
+                                          '${seller['followers_count'] ?? 0} متابع${seller['governorate'] != null && seller['governorate'].toString().isNotEmpty ? ' • ${seller['governorate']}' : ''}',
+                                          style: const TextStyle(fontSize: 11, color: Colors.grey),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  Icon(Icons.arrow_back_ios_new_rounded, size: 14, color: Colors.grey.shade500),
                                 ],
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+
+                            // Direct Contact Actions (same experience as Website)
+                            if (rawWhatsapp.isNotEmpty) ...[
+                              ElevatedButton.icon(
+                                onPressed: () => _launchWhatsAppWithListingLink(rawWhatsapp),
+                                icon: const Icon(Icons.chat_rounded, size: 18),
+                                label: const Text(
+                                  'مراسلة البائع عبر واتساب (نسخ رابط الإعلان)',
+                                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+                                ),
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: const Color(0xFF059669),
+                                  foregroundColor: Colors.white,
+                                  minimumSize: const Size.fromHeight(42),
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                            ],
+
+                            Row(
+                              children: [
+                                if (rawPhone.isNotEmpty) ...[
+                                  Expanded(
+                                    child: ElevatedButton.icon(
+                                      onPressed: () => _launchPhoneCall(rawPhone),
+                                      icon: const Icon(Icons.phone_rounded, size: 16, color: AppColors.amber),
+                                      label: Text(
+                                        rawPhone,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
+                                      ),
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor: const Color(0xFF0F172A),
+                                        foregroundColor: Colors.white,
+                                        minimumSize: const Size.fromHeight(40),
+                                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                ],
+                                Expanded(
+                                  child: OutlinedButton.icon(
+                                    onPressed: sellerId == null
+                                        ? null
+                                        : () {
+                                            Navigator.push(
+                                              context,
+                                              MaterialPageRoute(
+                                                builder: (_) => SellerProfileScreen(
+                                                  sellerId: sellerId,
+                                                  initialSellerName: seller['name']?.toString(),
+                                                ),
+                                              ),
+                                            );
+                                          },
+                                    icon: Icon(Icons.storefront_rounded, size: 16, color: AppColors.maroon),
+                                    label: const Text(
+                                      'الانتقال إلى متجر البائع',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
+                                    ),
+                                    style: OutlinedButton.styleFrom(
+                                      foregroundColor: AppColors.maroon,
+                                      side: BorderSide(color: AppColors.maroon.withValues(alpha: 0.4)),
+                                      minimumSize: const Size.fromHeight(40),
+                                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+
+                            const SizedBox(height: 8),
+
+                            ElevatedButton.icon(
+                              onPressed: _toggleFollowSeller,
+                              icon: Icon(_isFollowingSeller ? Icons.check : Icons.notification_add, size: 16),
+                              label: Text(
+                                _isFollowingSeller ? 'أنت تتابع هذا الحساب (إلغاء)' : 'متابعة صاحب الإعلان (إشعار بالجديد)',
+                                style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold),
+                              ),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: _isFollowingSeller ? Colors.grey.shade200 : AppColors.maroon,
+                                foregroundColor: _isFollowingSeller ? Colors.black87 : Colors.white,
+                                minimumSize: const Size.fromHeight(38),
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                               ),
                             ),
                           ],
                         ),
-                        const SizedBox(height: 12),
-                        ElevatedButton.icon(
-                          onPressed: _toggleFollowSeller,
-                          icon: Icon(_isFollowingSeller ? Icons.check : Icons.notification_add, size: 16),
-                          label: Text(_isFollowingSeller ? 'أنت تتابع هذا الحساب (إلغاء)' : 'متابعة صاحب الإعلان (إشعار بالجديد)'),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: _isFollowingSeller ? Colors.grey.shade200 : AppColors.maroon,
-                            foregroundColor: _isFollowingSeller ? Colors.black87 : Colors.white,
-                            minimumSize: const Size.fromHeight(40),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                          ),
-                        ),
-                      ],
-                    ),
+                      );
+                    },
                   ),
+                ],
 
                 const SizedBox(height: 24),
 
@@ -2846,7 +3027,294 @@ class CreateListingScreen extends StatelessWidget {
 }
 
 // ---------------------------------------------------------------------------------
-// User Dashboard Screen (المبيعات، المشتريات، المتابعات، تذكر معلوماتك)
+// Seller Storefront Screen (صفحة متجر البائع وعرض كافة إعلاناته)
+// ---------------------------------------------------------------------------------
+class SellerProfileScreen extends StatefulWidget {
+  final int sellerId;
+  final String? initialSellerName;
+
+  const SellerProfileScreen({
+    super.key,
+    required this.sellerId,
+    this.initialSellerName,
+  });
+
+  @override
+  State<SellerProfileScreen> createState() => _SellerProfileScreenState();
+}
+
+class _SellerProfileScreenState extends State<SellerProfileScreen> {
+  Map<String, dynamic>? _seller;
+  List<dynamic> _listings = [];
+  bool _isFollowing = false;
+  bool _isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _fetchSellerStore();
+  }
+
+  Future<void> _fetchSellerStore() async {
+    setState(() => _isLoading = true);
+    try {
+      final res = await ResilientApi.getWithRetry(
+        Uri.parse('${AppConfig.baseUrl}/sellers/${widget.sellerId}'),
+        headers: AppState.authHeaders,
+      );
+      if (res != null && res.statusCode == 200) {
+        final decoded = jsonDecode(res.body);
+        if (mounted) {
+          setState(() {
+            _seller = decoded['seller'] is Map ? Map<String, dynamic>.from(decoded['seller']) : null;
+            _listings = decoded['data'] as List<dynamic>? ?? [];
+            _isFollowing = decoded['is_following'] == true;
+          });
+        }
+      }
+    } catch (e) {
+      debugPrint('Seller store error: $e');
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
+  Future<void> _toggleFollow() async {
+    if (!AppState.isLoggedIn) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('يرجى تسجيل الدخول أولاً لمتابعة هذا المتجر')),
+      );
+      return;
+    }
+
+    try {
+      final res = await http.post(
+        Uri.parse('${AppConfig.baseUrl}/sellers/${widget.sellerId}/toggle-follow'),
+        headers: AppState.authHeaders,
+      );
+      if (res.statusCode == 200) {
+        final data = jsonDecode(res.body);
+        setState(() => _isFollowing = data['is_following'] == true);
+        _fetchSellerStore();
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(data['message'] ?? 'تم تحديث حالة المتابعة')),
+          );
+        }
+      }
+    } catch (e) {
+      debugPrint('Seller follow error: $e');
+    }
+  }
+
+  String _formatWhatsApp(String raw) {
+    var d = raw.replaceAll(RegExp(r'[^0-9]'), '');
+    if (d.startsWith('00')) d = d.substring(2);
+    if (d.startsWith('09') && d.length == 10) d = '963${d.substring(1)}';
+    return d;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final sellerName = _seller?['name']?.toString() ?? widget.initialSellerName ?? 'متجر البائع';
+    final rawPhone = _seller?['phone']?.toString().trim() ?? '';
+    final rawWhatsapp = (_seller?['whatsapp']?.toString().trim().isNotEmpty == true)
+        ? _seller!['whatsapp'].toString().trim()
+        : rawPhone;
+
+    return Container(
+      color: AppColors.slateBg,
+      child: Column(
+        children: [
+          ShellSubHeader(title: 'متجر $sellerName'),
+          Expanded(
+            child: _isLoading
+                ? const ListingsFeedShimmer(itemCount: 4)
+                : ListView(
+                    padding: const EdgeInsets.all(14),
+                    children: [
+                      if (_seller != null)
+                        Container(
+                          padding: const EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(18),
+                            border: Border.all(color: Colors.grey.shade200),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Row(
+                                children: [
+                                  CircleAvatar(
+                                    radius: 28,
+                                    backgroundColor: AppColors.maroon,
+                                    foregroundColor: Colors.white,
+                                    child: Text(
+                                      sellerName.isNotEmpty ? sellerName[0] : 'S',
+                                      style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Row(
+                                          children: [
+                                            Flexible(
+                                              child: Text(
+                                                sellerName,
+                                                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
+                                              ),
+                                            ),
+                                            if (_seller!['is_verified'] == true) ...[
+                                              const SizedBox(width: 5),
+                                              const Icon(Icons.verified, color: Colors.blue, size: 16),
+                                            ],
+                                          ],
+                                        ),
+                                        const SizedBox(height: 4),
+                                        Text(
+                                          '${_seller!['listings_count'] ?? _listings.length} إعلان نشط • ${_seller!['followers_count'] ?? 0} متابع',
+                                          style: const TextStyle(fontSize: 11, color: Colors.grey, fontWeight: FontWeight.w600),
+                                        ),
+                                        if (_seller!['governorate'] != null && _seller!['governorate'].toString().isNotEmpty)
+                                          Text(
+                                            'المحافظة: ${_seller!['governorate']}',
+                                            style: const TextStyle(fontSize: 11, color: Colors.black54),
+                                          ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              if (_seller!['bio'] != null && _seller!['bio'].toString().trim().isNotEmpty) ...[
+                                const SizedBox(height: 10),
+                                Container(
+                                  padding: const EdgeInsets.all(10),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.slateBg,
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                  child: Text(
+                                    _seller!['bio'].toString(),
+                                    style: const TextStyle(fontSize: 12, color: Colors.black87, height: 1.45),
+                                  ),
+                                ),
+                              ],
+                              const SizedBox(height: 12),
+                              Row(
+                                children: [
+                                  if (rawWhatsapp.isNotEmpty) ...[
+                                    Expanded(
+                                      child: ElevatedButton.icon(
+                                        onPressed: () async {
+                                          final digits = _formatWhatsApp(rawWhatsapp);
+                                          if (digits.isEmpty) return;
+                                          final storeUrl = '${AppConfig.host}/sellers/${widget.sellerId}';
+                                          await Clipboard.setData(ClipboardData(text: storeUrl));
+                                          if (context.mounted) {
+                                            ScaffoldMessenger.of(context).showSnackBar(
+                                              const SnackBar(content: Text('تم نسخ رابط المتجر والانتقال إلى واتساب')),
+                                            );
+                                          }
+                                          final msg = 'مرحباً، أتواصل معكم بخصوص متجركم على صفقه Safqah:\n$storeUrl';
+                                          await launchUrl(
+                                            Uri.parse('https://wa.me/$digits?text=${Uri.encodeComponent(msg)}'),
+                                            mode: LaunchMode.externalApplication,
+                                          );
+                                        },
+                                        icon: const Icon(Icons.chat_rounded, size: 16),
+                                        label: const Text('واتساب', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                                        style: ElevatedButton.styleFrom(
+                                          backgroundColor: const Color(0xFF059669),
+                                          foregroundColor: Colors.white,
+                                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                  ],
+                                  if (rawPhone.isNotEmpty) ...[
+                                    Expanded(
+                                      child: ElevatedButton.icon(
+                                        onPressed: () => launchUrl(
+                                          Uri.parse('tel:${rawPhone.replaceAll(RegExp(r'[^0-9+]'), '')}'),
+                                          mode: LaunchMode.externalApplication,
+                                        ),
+                                        icon: const Icon(Icons.phone_rounded, size: 16, color: AppColors.amber),
+                                        label: const Text('اتصال', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                                        style: ElevatedButton.styleFrom(
+                                          backgroundColor: const Color(0xFF0F172A),
+                                          foregroundColor: Colors.white,
+                                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                  ],
+                                  Expanded(
+                                    child: ElevatedButton.icon(
+                                      onPressed: _toggleFollow,
+                                      icon: Icon(_isFollowing ? Icons.check : Icons.notification_add, size: 16),
+                                      label: Text(_isFollowing ? 'متابَع' : 'متابعة', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor: _isFollowing ? Colors.grey.shade200 : AppColors.maroon,
+                                        foregroundColor: _isFollowing ? Colors.black87 : Colors.white,
+                                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                      const SizedBox(height: 16),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text('معروضات $sellerName', style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 14)),
+                          Text('${_listings.length} إعلان', style: const TextStyle(fontSize: 11, color: Colors.grey, fontWeight: FontWeight.bold)),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      if (_listings.isEmpty)
+                        Container(
+                          padding: const EdgeInsets.all(24),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          child: const Text(
+                            'لا توجد إعلانات نشطة لهذا البائع حالياً.',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(color: Colors.grey, fontSize: 12),
+                          ),
+                        )
+                      else
+                        ..._listings.map(
+                          (item) => MazadListingCard(
+                            item: item,
+                            resolveUrl: AppConfig.resolveUrl,
+                            onTap: () => Navigator.push(
+                              context,
+                              MaterialPageRoute(builder: (_) => ListingDetailScreen(listingId: item['id'])),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------------
+// User Dashboard Screen (100% Full-Page Scrollable + Edit & Delete Account)
 // ---------------------------------------------------------------------------------
 class UserDashboardScreen extends StatefulWidget {
   const UserDashboardScreen({super.key});
@@ -2855,62 +3323,81 @@ class UserDashboardScreen extends StatefulWidget {
   State<UserDashboardScreen> createState() => _UserDashboardScreenState();
 }
 
-class _UserDashboardScreenState extends State<UserDashboardScreen> with SingleTickerProviderStateMixin {
-  late TabController _tabController;
+class _UserDashboardScreenState extends State<UserDashboardScreen> {
+  int _selectedSection = 0; // 0: Edit Account, 1: My Listings, 2: Following
   bool _isLoading = true;
+  bool _savingProfile = false;
+  bool _deletingAccount = false;
   Map<String, dynamic>? _dashboardData;
   List<dynamic> _myListings = [];
 
   final _nameCtrl = TextEditingController();
   final _phoneCtrl = TextEditingController();
   final _whatsappCtrl = TextEditingController();
+  final _governorateCtrl = TextEditingController();
   final _bioCtrl = TextEditingController();
+  final _newPasswordCtrl = TextEditingController();
   bool _rememberContactInfo = true;
 
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 3, vsync: this);
     _loadDashboard();
+  }
+
+  @override
+  void dispose() {
+    _nameCtrl.dispose();
+    _phoneCtrl.dispose();
+    _whatsappCtrl.dispose();
+    _governorateCtrl.dispose();
+    _bioCtrl.dispose();
+    _newPasswordCtrl.dispose();
+    super.dispose();
   }
 
   Future<void> _loadDashboard() async {
     setState(() => _isLoading = true);
     try {
-      final res = await http.get(
+      final res = await ResilientApi.getWithRetry(
         Uri.parse('${AppConfig.baseUrl}/user/dashboard'),
         headers: AppState.authHeaders,
       );
-      final listRes = await http.get(
+      final listRes = await ResilientApi.getWithRetry(
         Uri.parse('${AppConfig.baseUrl}/my-listings'),
         headers: AppState.authHeaders,
       );
 
-      if (res.statusCode == 200) {
+      if (res != null && res.statusCode == 200) {
         final data = jsonDecode(res.body)['data'];
-        setState(() {
-          _dashboardData = data;
-          final user = data['user'] ?? {};
-          _nameCtrl.text = user['name'] ?? '';
-          _phoneCtrl.text = user['phone'] ?? '';
-          _whatsappCtrl.text = user['whatsapp'] ?? '';
-          _bioCtrl.text = user['bio'] ?? '';
-          _rememberContactInfo = user['remember_contact_info'] == true || user['remember_contact_info'] == 1;
-        });
+        if (mounted) {
+          setState(() {
+            _dashboardData = data;
+            final user = data['user'] ?? {};
+            _nameCtrl.text = user['name'] ?? '';
+            _phoneCtrl.text = user['phone'] ?? '';
+            _whatsappCtrl.text = user['whatsapp'] ?? '';
+            _governorateCtrl.text = user['governorate'] ?? '';
+            _bioCtrl.text = user['bio'] ?? '';
+            _rememberContactInfo = user['remember_contact_info'] == true || user['remember_contact_info'] == 1;
+          });
+        }
       }
 
-      if (listRes.statusCode == 200) {
+      if (listRes != null && listRes.statusCode == 200) {
         final lData = jsonDecode(listRes.body);
         final dynamic rawList = lData['data'];
-        setState(() {
-          if (rawList is List) {
-            _myListings = rawList;
-          } else if (rawList is Map && rawList['data'] is List) {
-            _myListings = rawList['data'];
-          } else {
-            _myListings = [];
-          }
-        });
+        if (mounted) {
+          setState(() {
+            if (rawList is List) {
+              _myListings = rawList;
+            } else if (rawList is Map && rawList['data'] is List) {
+              _myListings = rawList['data'];
+            } else {
+              _myListings = [];
+            }
+          });
+        }
       }
     } catch (e) {
       debugPrint('Dashboard error: $e');
@@ -2920,30 +3407,126 @@ class _UserDashboardScreenState extends State<UserDashboardScreen> with SingleTi
   }
 
   Future<void> _updateProfile() async {
+    if (_nameCtrl.text.trim().length < 3) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('يرجى إدخال الاسم الكامل (3 أحرف على الأقل)')),
+      );
+      return;
+    }
+
+    setState(() => _savingProfile = true);
     try {
+      final payload = <String, dynamic>{
+        'name': _nameCtrl.text.trim(),
+        'phone': _phoneCtrl.text.trim(),
+        'whatsapp': _whatsappCtrl.text.trim(),
+        'governorate': _governorateCtrl.text.trim(),
+        'bio': _bioCtrl.text.trim(),
+        'remember_contact_info': _rememberContactInfo,
+      };
+      if (_newPasswordCtrl.text.trim().isNotEmpty) {
+        payload['new_password'] = _newPasswordCtrl.text.trim();
+      }
+
       final res = await http.put(
         Uri.parse('${AppConfig.baseUrl}/user/profile'),
         headers: AppState.authHeaders,
-        body: jsonEncode({
-          'name': _nameCtrl.text.trim(),
-          'phone': _phoneCtrl.text.trim(),
-          'whatsapp': _whatsappCtrl.text.trim(),
-          'bio': _bioCtrl.text.trim(),
-          'remember_contact_info': _rememberContactInfo,
-        }),
+        body: jsonEncode(payload),
       );
 
-      if (res.statusCode == 200) {
-        final data = jsonDecode(res.body);
+      final data = jsonDecode(res.body);
+      if (res.statusCode == 200 && data['success'] == true) {
         AppState.user = data['user'];
+        if (AppState.token != null && data['user'] is Map<String, dynamic>) {
+          await AppState.saveSession(AppState.token!, Map<String, dynamic>.from(data['user']));
+        }
+        _newPasswordCtrl.clear();
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('تم حفظ بياناتك وتفضيلات "تذكر معلوماتي" بنجاح')),
+            const SnackBar(content: Text('تم حفظ وتحديث بيانات الحساب بنجاح ✅')),
+          );
+          _loadDashboard();
+        }
+      } else {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(data['message']?.toString() ?? 'تعذر حفظ التعديلات، تحقق من البيانات')),
           );
         }
       }
     } catch (e) {
-      debugPrint('Profile error: $e');
+      debugPrint('Profile update error: $e');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('حدث خطأ في الاتصال أثناء حفظ التعديلات')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _savingProfile = false);
+    }
+  }
+
+  Future<void> _deleteAccount() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Row(
+          children: [
+            Icon(Icons.warning_amber_rounded, color: Colors.red.shade700),
+            const SizedBox(width: 8),
+            const Expanded(
+              child: Text('حذف الحساب نهائياً', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
+            ),
+          ],
+        ),
+        content: const Text(
+          'هل أنت متأكد تماماً من رغبتك في حذف حسابك نهائياً؟ سيتم حذف كافة إعلاناتك وبياناتك الشخصية ولا يمكن التراجع عن هذا الإجراء.',
+          style: TextStyle(fontSize: 13, height: 1.5),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('تراجع')),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.red.shade700, foregroundColor: Colors.white),
+            child: const Text('نعم، احذف حسابي'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true) return;
+
+    setState(() => _deletingAccount = true);
+    try {
+      final res = await http.delete(
+        Uri.parse('${AppConfig.baseUrl}/user'),
+        headers: AppState.authHeaders,
+      );
+      final data = jsonDecode(res.body);
+      if (res.statusCode == 200 && data['success'] == true) {
+        await AppState.logout();
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(data['message']?.toString() ?? 'تم حذف حسابك بنجاح')),
+          );
+          Navigator.of(context).popUntil((route) => route.isFirst);
+        }
+      } else {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(data['message']?.toString() ?? 'تعذر حذف الحساب حالياً')),
+          );
+        }
+      }
+    } catch (e) {
+      debugPrint('Delete account error: $e');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('تعذر الاتصال بالخادم لحذف الحساب')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _deletingAccount = false);
     }
   }
 
@@ -3004,7 +3587,7 @@ class _UserDashboardScreenState extends State<UserDashboardScreen> with SingleTi
       child: Column(
         children: [
           ShellSubHeader(
-            title: 'لوحة تحكم المستخدم',
+            title: 'حسابي وإعدادات المستخدم',
             actions: [
               IconButton(
                 icon: Icon(Icons.logout, color: AppColors.maroon),
@@ -3021,276 +3604,441 @@ class _UserDashboardScreenState extends State<UserDashboardScreen> with SingleTi
           Expanded(
             child: _isLoading
                 ? const ListingsFeedShimmer(itemCount: 4)
-                : Column(
-                    children: [
-                      // User Card Profile Header
-                      Container(
-                        padding: const EdgeInsets.all(16),
-                        color: Colors.white,
-                        child: Row(
-                          children: [
-                            CircleAvatar(
-                              radius: 30,
-                              backgroundColor: AppColors.maroon,
-                              backgroundImage: user['avatar_url'] != null ? NetworkImage(user['avatar_url']) : null,
-                              child: user['avatar_url'] == null
-                                  ? Text(user['name']?[0] ?? 'U', style: const TextStyle(fontSize: 22, color: Colors.white))
-                                  : null,
-                            ),
-                            const SizedBox(width: 14),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Row(
-                                    children: [
-                                      Text(user['name'] ?? '', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
-                                      const SizedBox(width: 6),
-                                      const Icon(Icons.verified, color: Colors.blue, size: 16),
-                                    ],
-                      ),
-                      Text(user['email'] ?? '', style: const TextStyle(fontSize: 11, color: Colors.grey)),
-                      Text(user['phone'] ?? '', style: const TextStyle(fontSize: 11, color: Colors.black87)),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-
-          // Stats Quick Grid
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-            color: Colors.grey.shade100,
-            child: Row(
-              children: [
-                _buildStatItem('إعلاناتي', '${counts['total_listings'] ?? 0}', Icons.inventory_2_outlined),
-                _buildStatItem('تم بيعها', '${counts['sold_listings'] ?? 0}', Icons.check_circle_outline, color: AppColors.emerald),
-                _buildStatItem('طلبات شراء', '${counts['wanted_listings'] ?? 0}', Icons.search_rounded, color: AppColors.purple),
-                _buildStatItem('أتابعهم', '${counts['following_count'] ?? 0}', Icons.people_outline, color: AppColors.blue),
-              ],
-            ),
-          ),
-
-          // Tab Bar
-          TabBar(
-            controller: _tabController,
-            labelColor: AppColors.maroon,
-            indicatorColor: AppColors.maroon,
-            unselectedLabelColor: Colors.grey,
-            tabs: const [
-              Tab(text: 'إعلاناتي ومبيعاتي'),
-              Tab(text: 'الحسابات المتابعة'),
-              Tab(text: 'تذكر معلوماتي'),
-            ],
-          ),
-
-          // Tab Views
-          Expanded(
-            child: TabBarView(
-              controller: _tabController,
-              children: [
-                // Tab 1: My Listings & Sales
-                _myListings.isEmpty
-                    ? const Center(child: Text('لا توجد إعلانات منشورة باسمك حتى الآن'))
-                    : ListView.builder(
-                        padding: const EdgeInsets.all(16),
-                        itemCount: _myListings.length,
-                        itemBuilder: (context, idx) {
-                          final item = _myListings[idx];
-                          final isSold = item['is_sold'] == true;
-                          return Container(
-                            margin: const EdgeInsets.only(bottom: 12),
-                            padding: const EdgeInsets.all(12),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: Colors.grey.shade200),
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Row(
+                : RefreshIndicator(
+                    onRefresh: _loadDashboard,
+                    color: AppColors.maroon,
+                    child: ListView(
+                      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+                      padding: const EdgeInsets.only(bottom: 28),
+                      children: [
+                        // Scrollable Profile Header Card (scrolls smoothly with entire page!)
+                        Container(
+                          padding: const EdgeInsets.all(16),
+                          color: Colors.white,
+                          child: Row(
+                            children: [
+                              CircleAvatar(
+                                radius: 28,
+                                backgroundColor: AppColors.maroon,
+                                backgroundImage: user['avatar_url'] != null ? NetworkImage(user['avatar_url']) : null,
+                                child: user['avatar_url'] == null
+                                    ? Text(user['name']?[0] ?? 'U', style: const TextStyle(fontSize: 20, color: Colors.white))
+                                    : null,
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                    Row(
+                                      children: [
+                                        Flexible(
+                                          child: Text(
+                                            user['name'] ?? '',
+                                            style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w900),
+                                          ),
+                                        ),
+                                        const SizedBox(width: 5),
+                                        const Icon(Icons.verified, color: Colors.blue, size: 16),
+                                      ],
+                                    ),
+                                    if (user['email'] != null)
+                                      Text(user['email'], style: const TextStyle(fontSize: 11, color: Colors.grey)),
+                                    if (user['phone'] != null && user['phone'].toString().isNotEmpty)
+                                      Text(user['phone'], style: const TextStyle(fontSize: 11, color: Colors.black87)),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+
+                        // Scrollable Stats Row
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                          color: Colors.grey.shade100,
+                          child: Row(
+                            children: [
+                              _buildStatItem('إعلاناتي', '${counts['total_listings'] ?? 0}', Icons.inventory_2_outlined),
+                              _buildStatItem('تم بيعها', '${counts['sold_listings'] ?? 0}', Icons.check_circle_outline, color: AppColors.emerald),
+                              _buildStatItem('طلبات شراء', '${counts['wanted_listings'] ?? 0}', Icons.search_rounded, color: AppColors.purple),
+                              _buildStatItem('أتابعهم', '${counts['following_count'] ?? 0}', Icons.people_outline, color: AppColors.blue),
+                            ],
+                          ),
+                        ),
+
+                        // Section Selector Pills (inside ListView so 100% of page scrolls smoothly!)
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(14, 12, 14, 6),
+                          child: Row(
+                            children: [
+                              _buildSectionPill(0, 'تعديل الحساب', Icons.manage_accounts_rounded),
+                              const SizedBox(width: 6),
+                              _buildSectionPill(1, 'إعلاناتي (${_myListings.length})', Icons.inventory_2_outlined),
+                              const SizedBox(width: 6),
+                              _buildSectionPill(2, 'المتابَعون (${followingSellers.length})', Icons.people_outline),
+                            ],
+                          ),
+                        ),
+
+                        // Section 0: Edit Account & Delete Account
+                        if (_selectedSection == 0)
+                          Padding(
+                            padding: const EdgeInsets.all(14),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.all(12),
+                                  decoration: BoxDecoration(
+                                    color: Colors.blue.shade50,
+                                    borderRadius: BorderRadius.circular(12),
+                                    border: Border.all(color: Colors.blue.shade200),
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      const Icon(Icons.bolt_rounded, color: Colors.blue, size: 26),
+                                      const SizedBox(width: 10),
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            const Text('خاصية "تذكر معلوماتي"', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                                            Text(
+                                              'عند تفعيلها، يتم تعبئة هاتفك وواتسابك ومحافظتك تلقائياً عند إضافة أي إعلان جديد!',
+                                              style: TextStyle(fontSize: 11, color: Colors.grey.shade800),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                      Switch(
+                                        value: _rememberContactInfo,
+                                        activeThumbColor: AppColors.maroon,
+                                        onChanged: (val) => setState(() => _rememberContactInfo = val),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(height: 14),
+                                TextField(
+                                  controller: _nameCtrl,
+                                  decoration: InputDecoration(
+                                    filled: true,
+                                    fillColor: Colors.white,
+                                    labelText: 'الاسم الكامل *',
+                                    prefixIcon: const Icon(Icons.person_outline_rounded),
+                                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                                  ),
+                                ),
+                                const SizedBox(height: 12),
+                                TextField(
+                                  controller: _phoneCtrl,
+                                  keyboardType: TextInputType.phone,
+                                  decoration: InputDecoration(
+                                    filled: true,
+                                    fillColor: Colors.white,
+                                    labelText: 'رقم الهاتف للتواصل المباشر',
+                                    prefixIcon: const Icon(Icons.phone_outlined),
+                                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                                  ),
+                                ),
+                                const SizedBox(height: 12),
+                                TextField(
+                                  controller: _whatsappCtrl,
+                                  keyboardType: TextInputType.phone,
+                                  decoration: InputDecoration(
+                                    filled: true,
+                                    fillColor: Colors.white,
+                                    labelText: 'رقم الواتساب (مثال: 09xxxxxxxx)',
+                                    prefixIcon: const Icon(Icons.chat_outlined),
+                                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                                  ),
+                                ),
+                                const SizedBox(height: 12),
+                                TextField(
+                                  controller: _governorateCtrl,
+                                  decoration: InputDecoration(
+                                    filled: true,
+                                    fillColor: Colors.white,
+                                    labelText: 'المحافظة / المدينة',
+                                    prefixIcon: const Icon(Icons.location_city_outlined),
+                                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                                  ),
+                                ),
+                                const SizedBox(height: 12),
+                                TextField(
+                                  controller: _bioCtrl,
+                                  maxLines: 3,
+                                  decoration: InputDecoration(
+                                    filled: true,
+                                    fillColor: Colors.white,
+                                    labelText: 'نبذة عنك / اسم متجرك أو معرضك',
+                                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                                  ),
+                                ),
+                                const SizedBox(height: 12),
+                                TextField(
+                                  controller: _newPasswordCtrl,
+                                  obscureText: true,
+                                  decoration: InputDecoration(
+                                    filled: true,
+                                    fillColor: Colors.white,
+                                    labelText: 'كلمة مرور جديدة (اختياري)',
+                                    prefixIcon: const Icon(Icons.lock_outline_rounded),
+                                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                                  ),
+                                ),
+                                const SizedBox(height: 18),
+                                ElevatedButton.icon(
+                                  onPressed: _savingProfile ? null : _updateProfile,
+                                  icon: _savingProfile
+                                      ? const SizedBox(
+                                          width: 16,
+                                          height: 16,
+                                          child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                                        )
+                                      : const Icon(Icons.save_rounded),
+                                  label: const Text('حفظ وتحديث بيانات الحساب', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5)),
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: AppColors.maroon,
+                                    foregroundColor: Colors.white,
+                                    padding: const EdgeInsets.symmetric(vertical: 14),
+                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                  ),
+                                ),
+                                const SizedBox(height: 22),
+
+                                // Danger Zone: Delete Account
+                                Container(
+                                  padding: const EdgeInsets.all(14),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFFFFF1F2),
+                                    borderRadius: BorderRadius.circular(14),
+                                    border: Border.all(color: const Color(0xFFFECDD3)),
+                                  ),
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                                    children: [
+                                      Row(
                                         children: [
-                                          Text(item['title'] ?? '', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-                                          Text('${item['price']} ${item['currency'] == 'USD' ? '\$' : 'ل.س'}', style: TextStyle(color: AppColors.maroon, fontWeight: FontWeight.bold)),
-                                          const SizedBox(height: 4),
+                                          Icon(Icons.delete_forever_rounded, color: Colors.red.shade700, size: 20),
+                                          const SizedBox(width: 8),
                                           Text(
-                                            isSold ? 'الحالة: تم البيع وإغلاق العرض ✅' : 'الحالة: معروض نشط 🟢',
-                                            style: TextStyle(fontSize: 11, color: isSold ? Colors.red : Colors.green),
+                                            'حذف الحساب نهائياً',
+                                            style: TextStyle(fontWeight: FontWeight.w900, fontSize: 13, color: Colors.red.shade900),
                                           ),
                                         ],
                                       ),
-                                    ),
-                                  ],
-                                ),
-                                const Divider(height: 16),
-                                Row(
-                                  children: [
-                                    Expanded(
-                                      child: ElevatedButton(
-                                        onPressed: () => _toggleSold(item['id']),
-                                        style: ElevatedButton.styleFrom(
-                                          backgroundColor: isSold ? AppColors.emerald : Colors.brown,
-                                          foregroundColor: Colors.white,
-                                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-                                        ),
-                                        child: Text(isSold ? 'إعادة العرض' : 'تمييز تم البيع', style: const TextStyle(fontSize: 10)),
+                                      const SizedBox(height: 6),
+                                      Text(
+                                        'عند حذف الحساب سيتم إزالة بياناتك وجميع إعلاناتك بشكل نهائي ولا يمكن استرجاعها.',
+                                        style: TextStyle(fontSize: 11, color: Colors.red.shade800, height: 1.45),
                                       ),
-                                    ),
-                                    const SizedBox(width: 6),
-                                    Expanded(
-                                      child: ElevatedButton(
-                                        onPressed: () {
-                                          Navigator.push(
-                                            context,
-                                            MaterialPageRoute(builder: (_) => EditListingScreen(listing: item)),
-                                          ).then((_) => _loadDashboard());
-                                        },
-                                        style: ElevatedButton.styleFrom(
-                                          backgroundColor: AppColors.blue,
-                                          foregroundColor: Colors.white,
-                                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                                      const SizedBox(height: 10),
+                                      OutlinedButton.icon(
+                                        onPressed: _deletingAccount ? null : _deleteAccount,
+                                        icon: _deletingAccount
+                                            ? SizedBox(
+                                                width: 15,
+                                                height: 15,
+                                                child: CircularProgressIndicator(strokeWidth: 2, color: Colors.red.shade700),
+                                              )
+                                            : Icon(Icons.person_remove_rounded, size: 17, color: Colors.red.shade700),
+                                        label: Text(
+                                          'حذف حسابي نهائياً',
+                                          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: Colors.red.shade700),
                                         ),
-                                        child: const Text('تعديل الإعلان', style: TextStyle(fontSize: 10)),
+                                        style: OutlinedButton.styleFrom(
+                                          side: BorderSide(color: Colors.red.shade300),
+                                          backgroundColor: Colors.white,
+                                          padding: const EdgeInsets.symmetric(vertical: 11),
+                                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                                        ),
                                       ),
-                                    ),
-                                    const SizedBox(width: 6),
-                                    IconButton(
-                                      icon: const Icon(Icons.delete_outline_rounded, color: Colors.red, size: 18),
-                                      tooltip: 'حذف الإعلان',
-                                      onPressed: () => _deleteListing(item['id']),
-                                    ),
-                                  ],
-                                ),
-                              ],
-                            ),
-                          );
-                        },
-                      ),
-
-                // Tab 2: Following Sellers
-                followingSellers.isEmpty
-                    ? const Center(child: Text('أنت لا تتابع أي حسابات حالياً'))
-                    : ListView.builder(
-                        padding: const EdgeInsets.all(16),
-                        itemCount: followingSellers.length,
-                        itemBuilder: (context, idx) {
-                          final s = followingSellers[idx];
-                          return ListTile(
-                            leading: CircleAvatar(
-                              backgroundColor: AppColors.maroon,
-                              foregroundColor: Colors.white,
-                              child: Text(s['name']?[0] ?? 'S'),
-                            ),
-                            title: Text(s['name'] ?? '', style: const TextStyle(fontWeight: FontWeight.bold)),
-                            subtitle: Text('${s['listings_count'] ?? 0} إعلان منشور'),
-                            trailing: TextButton(
-                              onPressed: () async {
-                                await http.post(
-                                  Uri.parse('${AppConfig.baseUrl}/sellers/${s['id']}/toggle-follow'),
-                                  headers: AppState.authHeaders,
-                                );
-                                _loadDashboard();
-                              },
-                              child: const Text('إلغاء المتابعة', style: TextStyle(color: Colors.red, fontSize: 11)),
-                            ),
-                          );
-                        },
-                      ),
-
-                // Tab 3: Remember Contact Info Settings
-                ListView(
-                  padding: const EdgeInsets.all(16),
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: Colors.blue.shade50,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: Colors.blue.shade200),
-                      ),
-                      child: Row(
-                        children: [
-                          const Icon(Icons.bolt_rounded, color: Colors.blue, size: 28),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                const Text('خاصية "تذكر معلوماتي"', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-                                Text(
-                                  'عند تفعيلها، يتم تعبئة رقم هاتفك وعنوانك السوري تلقائياً عند إضافة أي إعلان جديد لتوفير وقتك!',
-                                  style: TextStyle(fontSize: 11, color: Colors.grey.shade800),
+                                    ],
+                                  ),
                                 ),
                               ],
                             ),
                           ),
-                          Switch(
-                            value: _rememberContactInfo,
-                            activeThumbColor: AppColors.maroon,
-                            onChanged: (val) => setState(() => _rememberContactInfo = val),
+
+                        // Section 1: My Listings
+                        if (_selectedSection == 1)
+                          Padding(
+                            padding: const EdgeInsets.all(14),
+                            child: _myListings.isEmpty
+                                ? const Padding(
+                                    padding: EdgeInsets.symmetric(vertical: 32),
+                                    child: Center(child: Text('لا توجد إعلانات منشورة باسمك حتى الآن')),
+                                  )
+                                : Column(
+                                    children: _myListings.map((item) {
+                                      final isSold = item['is_sold'] == true;
+                                      return Container(
+                                        margin: const EdgeInsets.only(bottom: 12),
+                                        padding: const EdgeInsets.all(12),
+                                        decoration: BoxDecoration(
+                                          color: Colors.white,
+                                          borderRadius: BorderRadius.circular(12),
+                                          border: Border.all(color: Colors.grey.shade200),
+                                        ),
+                                        child: Column(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            Text(item['title'] ?? '', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                                            const SizedBox(height: 3),
+                                            Text(
+                                              '${item['price']} ${item['currency'] == 'USD' ? '\$' : 'ل.س'}',
+                                              style: TextStyle(color: AppColors.maroon, fontWeight: FontWeight.bold),
+                                            ),
+                                            const SizedBox(height: 4),
+                                            Text(
+                                              isSold ? 'الحالة: تم البيع وإغلاق العرض ✅' : 'الحالة: معروض نشط 🟢',
+                                              style: TextStyle(fontSize: 11, color: isSold ? Colors.red : Colors.green),
+                                            ),
+                                            const Divider(height: 16),
+                                            Row(
+                                              children: [
+                                                Expanded(
+                                                  child: ElevatedButton(
+                                                    onPressed: () => _toggleSold(item['id']),
+                                                    style: ElevatedButton.styleFrom(
+                                                      backgroundColor: isSold ? AppColors.emerald : Colors.brown,
+                                                      foregroundColor: Colors.white,
+                                                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                                                    ),
+                                                    child: Text(isSold ? 'إعادة العرض' : 'تمييز تم البيع', style: const TextStyle(fontSize: 10)),
+                                                  ),
+                                                ),
+                                                const SizedBox(width: 6),
+                                                Expanded(
+                                                  child: ElevatedButton(
+                                                    onPressed: () {
+                                                      Navigator.push(
+                                                        context,
+                                                        MaterialPageRoute(builder: (_) => EditListingScreen(listing: item)),
+                                                      ).then((_) => _loadDashboard());
+                                                    },
+                                                    style: ElevatedButton.styleFrom(
+                                                      backgroundColor: AppColors.blue,
+                                                      foregroundColor: Colors.white,
+                                                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                                                    ),
+                                                    child: const Text('تعديل الإعلان', style: TextStyle(fontSize: 10)),
+                                                  ),
+                                                ),
+                                                const SizedBox(width: 6),
+                                                IconButton(
+                                                  icon: const Icon(Icons.delete_outline_rounded, color: Colors.red, size: 18),
+                                                  tooltip: 'حذف الإعلان',
+                                                  onPressed: () => _deleteListing(item['id']),
+                                                ),
+                                              ],
+                                            ),
+                                          ],
+                                        ),
+                                      );
+                                    }).toList(),
+                                  ),
                           ),
-                        ],
-                      ),
+
+                        // Section 2: Following Sellers
+                        if (_selectedSection == 2)
+                          Padding(
+                            padding: const EdgeInsets.all(14),
+                            child: followingSellers.isEmpty
+                                ? const Padding(
+                                    padding: EdgeInsets.symmetric(vertical: 32),
+                                    child: Center(child: Text('أنت لا تتابع أي حسابات حالياً')),
+                                  )
+                                : Column(
+                                    children: followingSellers.map((s) {
+                                      return Container(
+                                        margin: const EdgeInsets.only(bottom: 10),
+                                        decoration: BoxDecoration(
+                                          color: Colors.white,
+                                          borderRadius: BorderRadius.circular(12),
+                                          border: Border.all(color: Colors.grey.shade200),
+                                        ),
+                                        child: ListTile(
+                                          onTap: () {
+                                            final sid = (s['id'] as num?)?.toInt();
+                                            if (sid != null) {
+                                              Navigator.push(
+                                                context,
+                                                MaterialPageRoute(
+                                                  builder: (_) => SellerProfileScreen(
+                                                    sellerId: sid,
+                                                    initialSellerName: s['name']?.toString(),
+                                                  ),
+                                                ),
+                                              );
+                                            }
+                                          },
+                                          leading: CircleAvatar(
+                                            backgroundColor: AppColors.maroon,
+                                            foregroundColor: Colors.white,
+                                            child: Text(s['name']?[0] ?? 'S'),
+                                          ),
+                                          title: Text(s['name'] ?? '', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                                          subtitle: Text('${s['listings_count'] ?? 0} إعلان منشور', style: const TextStyle(fontSize: 11)),
+                                          trailing: TextButton(
+                                            onPressed: () async {
+                                              await http.post(
+                                                Uri.parse('${AppConfig.baseUrl}/sellers/${s['id']}/toggle-follow'),
+                                                headers: AppState.authHeaders,
+                                              );
+                                              _loadDashboard();
+                                            },
+                                            child: const Text('إلغاء المتابعة', style: TextStyle(color: Colors.red, fontSize: 11)),
+                                          ),
+                                        ),
+                                      );
+                                    }).toList(),
+                                  ),
+                          ),
+                      ],
                     ),
-                    const SizedBox(height: 16),
-                    TextField(
-                      controller: _nameCtrl,
-                      decoration: InputDecoration(
-                        labelText: 'الاسم الكامل',
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    TextField(
-                      controller: _phoneCtrl,
-                      decoration: InputDecoration(
-                        labelText: 'رقم الهاتف للتواصل السريع',
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    TextField(
-                      controller: _whatsappCtrl,
-                      decoration: InputDecoration(
-                        labelText: 'رقم الواتساب',
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    TextField(
-                      controller: _bioCtrl,
-                      maxLines: 2,
-                      decoration: InputDecoration(
-                        labelText: 'نبذة عنك / اسم معرضك أو شركتك',
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-                    ElevatedButton(
-                      onPressed: _updateProfile,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.maroon,
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                      ),
-                      child: const Text('حفظ التعديلات والتفضيلات', style: TextStyle(fontWeight: FontWeight.bold)),
-                    ),
-                  ],
-                ),
-              ],
-            ),
+                  ),
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildSectionPill(int index, String label, IconData icon) {
+    final active = _selectedSection == index;
+    return Expanded(
+      child: InkWell(
+        onTap: () => setState(() => _selectedSection = index),
+        borderRadius: BorderRadius.circular(10),
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 6),
+          decoration: BoxDecoration(
+            color: active ? AppColors.maroon : Colors.white,
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: active ? AppColors.maroon : Colors.grey.shade300),
           ),
-        ],
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, size: 14, color: active ? Colors.white : Colors.black87),
+              const SizedBox(width: 4),
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.bold,
+                    color: active ? Colors.white : Colors.black87,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

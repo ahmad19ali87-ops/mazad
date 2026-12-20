@@ -50,6 +50,7 @@ Route::get('/categories', [ApiController::class, 'categories']);
 Route::get('/locations', [ApiController::class, 'locations']);
 Route::get('/listings', [ApiController::class, 'listings']);
 Route::get('/listings/{idOrSlug}', [ApiController::class, 'showListing']);
+Route::get('/sellers/{id}', [ApiController::class, 'sellerProfile']);
 Route::get('/notifications/feed', [ApiController::class, 'notificationFeed']);
 
 // Authenticated Endpoints (Sanctum)
@@ -57,6 +58,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [ApiController::class, 'logout']);
     Route::get('/user', [ApiController::class, 'profile']);
     Route::put('/user/profile', [ApiController::class, 'updateProfile']);
+    Route::delete('/user', [ApiController::class, 'deleteAccount']);
     Route::get('/user/dashboard', [ApiController::class, 'dashboard']);
 
     // Post, Edit, and Manage Listings

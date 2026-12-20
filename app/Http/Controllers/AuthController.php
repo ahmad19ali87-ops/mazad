@@ -11,6 +11,8 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -591,6 +593,37 @@ class AuthController extends Controller
         $user->update($updateData);
 
         return back()->with('success', 'تم حفظ وتحديث بيانات حسابك ومعلومات التواصل بنجاح.');
+    }
+
+    public function deleteAccount(Request $request): RedirectResponse
+    {
+        if (!Auth::check()) {
+            return redirect()->route('login');
+        }
+
+        $user = Auth::user();
+        if ($user->isAdmin()) {
+            return back()->with('error', 'لا يمكن حذف حساب المدير من هنا حمايةً للنظام.');
+        }
+
+        DB::transaction(function () use ($user) {
+            $user->tokens()->delete();
+            Listing::where('user_id', $user->id)->delete();
+            \App\Models\Follow::where('follower_id', $user->id)->orWhere('seller_id', $user->id)->delete();
+            \App\Models\Comment::where('user_id', $user->id)->delete();
+            \App\Models\InAppNotification::where('user_id', $user->id)->delete();
+            $user->savedListings()->detach();
+            $user->delete();
+        });
+
+        Cache::forget('web_persistent_vip_v1');
+        Cache::forget('seo_sitemap_xml_v1');
+
+        Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect()->route('home')->with('info', 'تم حذف حسابك وجميع بياناتك وإعلاناتك نهائياً.');
     }
 
     public function logout(Request $request): RedirectResponse

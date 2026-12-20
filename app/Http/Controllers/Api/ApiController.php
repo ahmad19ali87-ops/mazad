@@ -20,6 +20,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
@@ -499,7 +500,7 @@ class ApiController extends Controller
             'district',
             'images',
             'user' => function ($q) {
-                $q->select('id', 'name', 'phone', 'whatsapp', 'avatar', 'role', 'is_verified', 'created_at')
+                $q->select('id', 'name', 'phone', 'whatsapp', 'bio', 'governorate', 'avatar', 'role', 'is_verified', 'created_at')
                   ->withCount('followers');
             },
             'comments.user:id,name,avatar',
@@ -524,6 +525,38 @@ class ApiController extends Controller
             'data' => $listing,
             'is_following_seller' => $isFollowing,
             'is_favorited' => $isFavorited,
+        ]);
+    }
+
+    // Seller Storefront & Active Listings (Public)
+    public function sellerProfile(Request $request, int $id): JsonResponse
+    {
+        $seller = User::select(['id', 'name', 'phone', 'whatsapp', 'bio', 'governorate', 'avatar', 'role', 'is_verified', 'created_at'])
+            ->withCount([
+                'listings' => fn ($q) => $q->where('status', 'active'),
+                'followers',
+            ])
+            ->findOrFail($id);
+
+        $listings = Listing::with(['category', 'subcategory', 'governorate', 'region', 'images', 'user'])
+            ->where('user_id', $seller->id)
+            ->where('status', 'active')
+            ->orderByDesc('is_pinned')
+            ->orderByDesc('is_featured')
+            ->latest()
+            ->take(40)
+            ->get();
+
+        $isFollowing = false;
+        if ($request->user('sanctum')) {
+            $isFollowing = $request->user('sanctum')->isFollowing($seller->id);
+        }
+
+        return response()->json([
+            'success' => true,
+            'seller' => $seller,
+            'is_following' => $isFollowing,
+            'data' => $listings,
         ]);
     }
 
@@ -1132,19 +1165,72 @@ if (!$user && $googleId) {
 
         $validated = $request->validate([
             'name' => 'required|string|min:3|max:100',
-            'phone' => 'required|string|min:9|max:25|unique:users,phone,' . $user->id,
+            'phone' => 'nullable|string|min:9|max:25|unique:users,phone,' . $user->id,
             'whatsapp' => 'nullable|string|max:30',
             'governorate' => 'nullable|string|max:100',
             'bio' => 'nullable|string|max:500',
             'remember_contact_info' => 'nullable|boolean',
+            'new_password' => 'nullable|string|min:6|max:100',
+        ], [
+            'name.required' => 'يرجى إدخال الاسم الكامل',
+            'name.min' => 'الاسم يجب أن يتكون من 3 أحرف على الأقل',
+            'phone.min' => 'رقم الهاتف غير مكتمل',
+            'phone.unique' => 'رقم الهاتف مستخدم في حساب آخر',
+            'new_password.min' => 'كلمة المرور الجديدة يجب ألا تقل عن 6 أحرف',
         ]);
 
-        $user->update($validated);
+        $updateData = [
+            'name' => $validated['name'],
+            'phone' => array_key_exists('phone', $validated) && $validated['phone'] !== '' ? $validated['phone'] : $user->phone,
+            'whatsapp' => $validated['whatsapp'] ?? $user->whatsapp,
+            'governorate' => $validated['governorate'] ?? $user->governorate,
+            'bio' => $validated['bio'] ?? $user->bio,
+            'remember_contact_info' => array_key_exists('remember_contact_info', $validated)
+                ? (bool) $validated['remember_contact_info']
+                : $user->remember_contact_info,
+        ];
+
+        if (!empty($validated['new_password'])) {
+            $updateData['password'] = Hash::make($validated['new_password']);
+        }
+
+        $user->update($updateData);
 
         return response()->json([
             'success' => true,
             'message' => 'تم تحديث الملف الشخصي بنجاح',
-            'user' => $user,
+            'user' => $user->fresh(),
+        ]);
+    }
+
+    // Delete Own Account permanently via API
+    public function deleteAccount(Request $request): JsonResponse
+    {
+        $user = $request->user();
+
+        if ($user->isAdmin()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'لا يمكن حذف حساب المدير الرئيسي من تطبيق الجوال لحماية النظام.',
+            ], 403);
+        }
+
+        DB::transaction(function () use ($user) {
+            $user->tokens()->delete();
+            Listing::where('user_id', $user->id)->delete();
+            Follow::where('follower_id', $user->id)->orWhere('seller_id', $user->id)->delete();
+            Comment::where('user_id', $user->id)->delete();
+            InAppNotification::where('user_id', $user->id)->delete();
+            $user->savedListings()->detach();
+            $user->delete();
+        });
+
+        Cache::forget('web_persistent_vip_v1');
+        Cache::forget('seo_sitemap_xml_v1');
+
+        return response()->json([
+            'success' => true,
+            'message' => 'تم حذف حسابك وجميع بياناتك وإعلاناتك بنجاح.',
         ]);
     }
 }

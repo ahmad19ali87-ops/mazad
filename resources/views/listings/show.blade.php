@@ -557,11 +557,20 @@
                     @endif
 
                     @if($whatsapp)
-                        <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $whatsapp) }}?text={{ urlencode('مرحباً، أستفسر بخصوص إعلانكم على صفقه Safqah: ' . $listing->title) }}" 
-                           target="_blank" 
+                        @php
+                            $waDigits = preg_replace('/[^0-9]/', '', $whatsapp);
+                            if (str_starts_with($waDigits, '09') && strlen($waDigits) === 10) {
+                                $waDigits = '963' . substr($waDigits, 1);
+                            }
+                            $listingUrl = route('listings.show', $listing->slug);
+                            $waMsg = "مرحباً، أستفسر بخصوص إعلانكم على صفقه Safqah:\n" . $listing->title . "\nرابط الإعلان: " . $listingUrl;
+                        @endphp
+                        <a href="https://wa.me/{{ $waDigits }}?text={{ urlencode($waMsg) }}" 
+                           target="_blank"
+                           onclick="if(navigator.clipboard){navigator.clipboard.writeText(@json($listingUrl)).catch(()=>{});}"
                            class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs py-3 rounded-xl transition shadow flex items-center justify-center gap-2">
                             <i class="fa-brands fa-whatsapp text-lg"></i>
-                            <span>مراسلة عبر واتساب</span>
+                            <span>مراسلة عبر واتساب (مع رابط الإعلان)</span>
                         </a>
                     @endif
 

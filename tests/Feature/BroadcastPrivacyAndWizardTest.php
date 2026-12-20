@@ -259,4 +259,56 @@ class BroadcastPrivacyAndWizardTest extends TestCase
         $sitemapRes->assertSee('/category/' . urlencode($category->slug), false);
         $sitemapRes->assertSee('/listings/' . urlencode($activeListing->slug), false);
     }
+
+    public function test_seller_storefront_api_and_account_edit_delete(): void
+    {
+        $category = Category::first();
+        $gov = Governorate::first();
+
+        $seller = User::create([
+            'name' => 'بائع متجر اختباري',
+            'email' => 'seller.store.test@example.com',
+            'phone' => '0991112233',
+            'whatsapp' => '0991112233',
+            'password' => bcrypt('password123'),
+            'role' => 'user',
+            'is_verified' => true,
+        ]);
+
+        $listing = Listing::create([
+            'user_id' => $seller->id,
+            'category_id' => $category->id,
+            'governorate_id' => $gov->id,
+            'title' => 'سلعة في متجر البائع',
+            'description' => 'وصف سلعة داخل متجر البائع للتجربة.',
+            'price' => 300,
+            'currency' => 'USD',
+            'condition' => 'new',
+            'listing_type' => 'sale',
+            'status' => 'active',
+        ]);
+
+        // Public Seller Storefront API
+        $storeRes = $this->getJson("/api/sellers/{$seller->id}");
+        $storeRes->assertStatus(200)
+            ->assertJsonPath('seller.name', 'بائع متجر اختباري')
+            ->assertJsonFragment(['id' => $listing->id]);
+
+        // Update profile via API
+        $updateRes = $this->actingAs($seller, 'sanctum')->putJson('/api/user/profile', [
+            'name' => 'اسم جديد للمستخدم',
+            'phone' => '0994445566',
+            'whatsapp' => '0994445566',
+            'governorate' => 'دمشق',
+            'bio' => 'متجر إلكترونيات موثوق',
+            'remember_contact_info' => true,
+        ]);
+        $updateRes->assertStatus(200)
+            ->assertJsonPath('user.name', 'اسم جديد للمستخدم');
+
+        // Delete account via API
+        $deleteRes = $this->actingAs($seller, 'sanctum')->deleteJson('/api/user');
+        $deleteRes->assertStatus(200)->assertJson(['success' => true]);
+        $this->assertDatabaseMissing('users', ['id' => $seller->id]);
+    }
 }

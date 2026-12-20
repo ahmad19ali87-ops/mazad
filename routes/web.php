@@ -105,6 +105,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/dashboard', [AuthController::class, 'dashboard'])->name('dashboard');
     Route::get('/my-listings', [AuthController::class, 'dashboard'])->name('my-listings');
     Route::put('/profile', [AuthController::class, 'updateProfile'])->name('profile.update');
+    Route::delete('/profile', [AuthController::class, 'deleteAccount'])->name('profile.destroy');
     Route::get('/notifications', [AuthController::class, 'notifications'])->name('notifications');
 });
 

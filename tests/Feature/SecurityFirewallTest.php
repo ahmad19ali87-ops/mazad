@@ -3,8 +3,8 @@
 namespace Tests\Feature;
 
 use App\Models\BlockedIp;
-use App\Models\SecurityLog;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
@@ -24,6 +24,13 @@ class SecurityFirewallTest extends TestCase
             fn () => response()->json([
                 'success' => true,
                 'controller_reached' => true,
+            ])
+        );
+
+        Route::middleware('web')->get(
+            '/security-test/client-ip',
+            fn (Request $request) => response()->json([
+                'client_ip' => $request->ip(),
             ])
         );
     }
@@ -110,58 +117,73 @@ class SecurityFirewallTest extends TestCase
             'SAMEORIGIN'
         );
     }
-    public function test_legitimate_content_is_not_blocked(): void
-{
-    $normalInputs = [
-        'سيارة للبيع بحالة ممتازة',
-        'لدي كتاب لتعليم SQL و JavaScript',
-        'السعر 1500000 ليرة سورية',
-        'هل المنتج متوفر؟ شكراً لك!',
-        'https://example.com/product/123',
-        'هاتف جديد مع ضمان لمدة سنة',
-    ];
 
-    foreach ($normalInputs as $index => $text) {
+    public function test_legitimate_content_is_not_blocked(): void
+    {
+        $normalInputs = [
+            'سيارة للبيع بحالة ممتازة',
+            'لدي كتاب لتعليم SQL و JavaScript',
+            'السعر 1500000 ليرة سورية',
+            'هل المنتج متوفر؟ شكراً لك!',
+            'https://example.com/product/123',
+            'هاتف جديد مع ضمان لمدة سنة',
+        ];
+
+        foreach ($normalInputs as $index => $text) {
+            $response = $this
+                ->withServerVariables([
+                    'REMOTE_ADDR' => '198.51.100.' . (100 + $index),
+                ])
+                ->get('/security-test/health?' . http_build_query([
+                    'description' => $text,
+                ]));
+
+            $response->assertOk();
+        }
+    }
+
+    public function test_expired_ip_block_is_not_enforced(): void
+    {
+        $ip = '198.51.100.60';
+
+        BlockedIp::create([
+            'ip_address' => $ip,
+            'reason' => 'Expired security test',
+            'blocked_until' => now()->subMinute(),
+            'is_permanent' => false,
+            'blocked_by' => 'Automated Test',
+            'attempts_count' => 1,
+        ]);
+
+        Cache::put("ip_blocked_{$ip}", true, 3600);
+
         $response = $this
             ->withServerVariables([
-                'REMOTE_ADDR' => '198.51.100.' . (100 + $index),
+                'REMOTE_ADDR' => $ip,
             ])
-            ->get('/security-test/health?' . http_build_query([
-                'description' => $text,
-            ]));
+            ->get('/security-test/health');
 
         $response->assertOk();
+
+        $this->assertDatabaseMissing('blocked_ips', [
+            'ip_address' => $ip,
+        ]);
     }
-}  
-// جديد
-public function test_expired_ip_block_is_not_enforced(): void
-{
-    $ip = '198.51.100.60';
 
-    BlockedIp::create([
-        'ip_address' => $ip,
-        'reason' => 'Expired security test',
-        'blocked_until' => now()->subMinute(),
-        'is_permanent' => false,
-        'blocked_by' => 'Automated Test',
-        'attempts_count' => 1,
-    ]);
+    public function test_request_ip_is_not_spoofed_by_untrusted_headers(): void
+    {
+        $response = $this
+            ->withServerVariables([
+                'REMOTE_ADDR' => '198.51.100.10',
+                'HTTP_X_FORWARDED_FOR' => '203.0.113.99',
+            ])
+            ->get('/security-test/client-ip');
 
-    Cache::put("ip_blocked_{$ip}", true, 3600);
+        $response->assertOk();
 
-    $response = $this
-        ->withServerVariables([
-            'REMOTE_ADDR' => $ip,
-        ])
-        ->get('/security-test/health');
-
-    $response->assertOk();
-
-    $this->assertDatabaseMissing('blocked_ips', [
-        'ip_address' => $ip,
-    ]);
-}
-
-//ip block test
-
+        $response->assertJsonPath(
+            'client_ip',
+            '198.51.100.10'
+        );
+    }
 }

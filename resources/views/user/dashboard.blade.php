@@ -384,6 +384,27 @@
                     </button>
                 </div>
             </form>
+
+            @if(!$user->isAdmin())
+                <div class="mt-8 pt-6 border-t border-rose-200 max-w-2xl">
+                    <div class="bg-rose-50 border border-rose-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h4 class="text-xs font-black text-rose-800 flex items-center gap-1.5">
+                                <i class="fa-solid fa-triangle-exclamation"></i>
+                                <span>منطقة الخطر: حذف الحساب نهائياً</span>
+                            </h4>
+                            <p class="text-[11px] text-rose-700 mt-1">سيتم حذف حسابك وإعلاناتك وبياناتك الشخصية نهائياً ولا يمكن التراجع عن هذا الإجراء.</p>
+                        </div>
+                        <form action="{{ route('profile.destroy') }}" method="POST" onsubmit="return confirm('هل أنت متأكد تماماً من حذف حسابك وجميع إعلاناتك نهائياً؟');">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-4 py-2 rounded-xl transition shadow-sm whitespace-nowrap">
+                                <i class="fa-solid fa-user-xmark ml-1"></i> حذف حسابي نهائياً
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            @endif
         </div>
 
     </div>
