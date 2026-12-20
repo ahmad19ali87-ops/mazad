@@ -223,6 +223,17 @@ class _NotificationsViewState extends State<NotificationsView> {
 
   Future<void> _loadNotifications() async {
     setState(() => _loading = true);
+    //جديد الاشعارات
+    try {
+    await http.get(
+      Uri.parse('${widget.baseUrl}/notifications'),
+      headers: {
+        'Accept': 'application/json',
+        if (widget.authToken != null)
+          'Authorization': 'Bearer ${widget.authToken}',
+      },
+    );
+  } catch (_) {}
     final data = await AppNotificationService.checkFeedNow(
       baseUrl: widget.baseUrl,
       token: widget.authToken,
@@ -233,6 +244,8 @@ class _NotificationsViewState extends State<NotificationsView> {
         _items = data;
         _loading = false;
       });
+      //تصفير الاشعــــــارات
+        AppNotificationService.unreadCount.value = 0;
     }
   }
 

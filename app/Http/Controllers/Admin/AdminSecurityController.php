@@ -28,7 +28,7 @@ class AdminSecurityController extends Controller
     public function blockIp(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'ip_address' => 'required|string|max:45',
+            'ip_address' => 'required|ip',
             'reason' => 'required|string|max:255',
             'hours' => 'nullable|integer|min:1|max:8760',
             'is_permanent' => 'nullable|boolean',

@@ -333,5 +333,35 @@ class MazadPlatformTest extends TestCase
         $this->actingAs($admin)->post('/admin/listings/toggle-moderation');
         $this->assertEquals('0', \App\Models\SiteSetting::get('listings_require_approval'));
     }
+         // فحص جديد
+
+         public function test_admin_cannot_block_invalid_ip(): void
+{
+    $admin = \App\Models\User::where('email', 'admin@mazad.sy')->firstOrFail();
+
+    $invalidIps = [
+        'not-an-ip',
+        '999.999.999.999',
+        '192.168.1',
+        '127.0.0.1<script>',
+    ];
+
+    foreach ($invalidIps as $invalidIp) {
+        $response = $this->actingAs($admin)
+            ->from('/admin/security')
+            ->post('/admin/security/block', [
+                'ip_address' => $invalidIp,
+                'reason' => 'Security validation test',
+                'hours' => 24,
+            ]);
+
+        $response->assertSessionHasErrors('ip_address');
+
+        $this->assertDatabaseMissing('blocked_ips', [
+            'ip_address' => $invalidIp,
+        ]);
+    }
+}
+
 }
 

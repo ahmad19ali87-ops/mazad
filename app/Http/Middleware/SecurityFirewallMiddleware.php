@@ -50,7 +50,7 @@ class SecurityFirewallMiddleware
         // Skip inspection on safe admin, login, Google OAuth callback, and asset routes
         if (!$isAdminRoute && !$request->is('build/*') && !$request->is('storage/*') && !$request->is('auth/google*')) {
             $attack = $this->securityMonitor->inspectRequest($request);
-            if ($attack && $this->securityMonitor->isIpBlocked($ip)) {
+            if ($attack) {
                 if ($request->expectsJson() || $request->is('api/*')) {
                     return response()->json([
                         'success' => false,

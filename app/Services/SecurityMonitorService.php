@@ -16,31 +16,33 @@ class SecurityMonitorService
      * Check whether an IP address is currently blocked
      */
     public function isIpBlocked(string $ip): bool
-    {
-        // Short cache to avoid querying database on every static asset
-        $cacheKey = "ip_blocked_{$ip}";
-        if (Cache::has($cacheKey)) {
-            return (bool) Cache::get($cacheKey);
-        }
+{
+    $cacheKey = "ip_blocked_{$ip}";
 
-        $blocked = BlockedIp::where('ip_address', $ip)->first();
-        if (!$blocked) {
-            Cache::put($cacheKey, false, 60);
-            return false;
-        }
-
-        $isBlocked = $blocked->isBlockedNow();
-        if (!$isBlocked) {
-            // Expired block
-            $blocked->delete();
-            Cache::put($cacheKey, false, 60);
-            return false;
-        }
-
-        Cache::put($cacheKey, true, 60);
-        return true;
+    // Cache negative results briefly.
+    // Never trust a cached TRUE without checking the database expiry.
+    if (Cache::get($cacheKey) === false) {
+        return false;
     }
 
+    $blocked = BlockedIp::where('ip_address', $ip)->first();
+
+    if (!$blocked) {
+        Cache::put($cacheKey, false, 60);
+        return false;
+    }
+
+    if (!$blocked->isBlockedNow()) {
+        $blocked->delete();
+        Cache::forget($cacheKey);
+        return false;
+    }
+
+    // Cache positive result, but always verify expiry from database.
+    Cache::put($cacheKey, true, 60);
+
+    return true;
+}
     /**
      * Record a login attempt and auto-ban if brute-forcing detected
      */

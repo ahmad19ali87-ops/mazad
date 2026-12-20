@@ -487,7 +487,7 @@ class AuthController extends Controller
             $user = User::create([
                 'name' => $googleName,
                 'email' => $googleEmail,
-                'phone' => '09' . random_int(11111111, 99999999),
+                'phone' => null,
                 'password' => Hash::make(Str::random(24)),
                 'google_id' => $googleId,
                 'avatar_url' => $avatarUrl,
