@@ -172,4 +172,91 @@ class BroadcastPrivacyAndWizardTest extends TestCase
         ]);
         $okApi->assertStatus(201)->assertJsonPath('data.listing_type', 'job_seek');
     }
+
+    public function test_admin_can_pin_non_featured_listing_to_top_of_category(): void
+    {
+        $admin = User::where('role', 'admin')->first();
+        $user = User::where('email', 'ahmad.buyer@mazad.sy')->first();
+        $category = Category::first();
+        $gov = Governorate::first();
+
+        $olderPinned = Listing::create([
+            'user_id' => $user->id,
+            'category_id' => $category->id,
+            'governorate_id' => $gov->id,
+            'title' => 'إعلان مثبت يدوياً غير مميز في أعلى القسم',
+            'description' => 'وصف لإعلان مثبت في أعلى القسم بدون VIP.',
+            'price' => 100,
+            'currency' => 'USD',
+            'condition' => 'used',
+            'listing_type' => 'sale',
+            'status' => 'active',
+            'is_featured' => false,
+            'is_pinned' => false,
+            'created_at' => now()->subDays(5),
+        ]);
+
+        $newerRegular = Listing::create([
+            'user_id' => $user->id,
+            'category_id' => $category->id,
+            'governorate_id' => $gov->id,
+            'title' => 'إعلان أحدث غير مثبت',
+            'description' => 'وصف لإعلان جديد.',
+            'price' => 200,
+            'currency' => 'USD',
+            'condition' => 'new',
+            'listing_type' => 'sale',
+            'status' => 'active',
+            'is_featured' => true,
+            'is_pinned' => false,
+            'created_at' => now(),
+        ]);
+
+        $this->actingAs($admin)->post("/admin/listings/{$olderPinned->id}/pinned")->assertRedirect();
+        $olderPinned->refresh();
+        $this->assertTrue((bool)$olderPinned->is_pinned);
+        $this->assertFalse((bool)$olderPinned->is_featured);
+
+        $apiRes = $this->getJson("/api/listings?category_id={$category->id}");
+        $apiRes->assertStatus(200);
+        $ids = collect($apiRes->json('data'))->pluck('id')->all();
+        $this->assertSame($olderPinned->id, $ids[0]);
+        $this->assertContains($newerRegular->id, $ids);
+    }
+
+    public function test_app_version_exposed_and_editable_and_seo_sitemap_valid(): void
+    {
+        $admin = User::where('role', 'admin')->first();
+        $user = User::where('email', 'ahmad.buyer@mazad.sy')->first();
+        $category = Category::first();
+        $gov = Governorate::first();
+
+        $activeListing = Listing::create([
+            'user_id' => $user->id,
+            'category_id' => $category->id,
+            'governorate_id' => $gov->id,
+            'title' => 'سيارة فخمة في خريطة الموقع',
+            'description' => 'وصف شامل للسيارة المعروضة.',
+            'price' => 15000,
+            'currency' => 'USD',
+            'condition' => 'used',
+            'listing_type' => 'sale',
+            'status' => 'active',
+        ]);
+
+        $this->actingAs($admin)->post('/admin/appearance', [
+            'mobile_app_version' => '2.4.0+12',
+        ])->assertRedirect();
+
+        $this->getJson('/api/settings')
+            ->assertStatus(200)
+            ->assertJsonPath('data.mobile_app_version', '2.4.0+12');
+
+        $sitemapRes = $this->get('/sitemap.xml');
+        $sitemapRes->assertStatus(200);
+        $this->assertStringContainsString('xml', strtolower($sitemapRes->headers->get('Content-Type', '')));
+        $sitemapRes->assertSee('<urlset', false);
+        $sitemapRes->assertSee('/category/' . urlencode($category->slug), false);
+        $sitemapRes->assertSee('/listings/' . urlencode($activeListing->slug), false);
+    }
 }

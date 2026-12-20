@@ -116,7 +116,7 @@ class ListingController extends Controller
                 $query->orderBy('views_count', 'desc');
                 break;
             default:
-                $query->orderByDesc('is_featured')->latest();
+                $query->orderByDesc('is_pinned')->orderByDesc('is_featured')->latest();
                 break;
         }
 

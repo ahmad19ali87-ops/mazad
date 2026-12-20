@@ -79,6 +79,8 @@ class AppConfig {
   static String heroSubtitle = 'السوق السوري المفتوح لبيع وشراء كافة السلع والسيارات والعقارات والوظائف';
   static String developerName = 'أحمد محسن العلي';
   static String developerUrl = 'https://ahmadinsights.online';
+  static const String localAppVersion = '1.0.0+1';
+  static String appVersion = localAppVersion;
   static String termsOfUseText =
       'تعليمات وشروط استخدام منصة صفقه Safqah:\n\n'
       '1. يُمنع منعاً باتاً نشر أي إعلانات مخالفة للقوانين، أو سلع مسروقة أو وهمية، أو محتوى مسيء.\n'
@@ -648,6 +650,7 @@ class _MainHomeScreenState extends State<MainHomeScreen> with WidgetsBindingObse
   int _currentBottomNavIndex = 0;
   List<dynamic> _categories = [];
   List<dynamic> _governorates = [];
+  List<dynamic> _featuredListings = [];
   List<BannerItem> _banners = [];
   bool _isLoading = true;
   bool _hasConnectionWarning = false;
@@ -750,6 +753,9 @@ void dispose() {
     if (sData['developer_url'] != null && sData['developer_url'].toString().trim().isNotEmpty) {
       AppConfig.developerUrl = sData['developer_url'].toString();
     }
+    if (sData['mobile_app_version'] != null && sData['mobile_app_version'].toString().trim().isNotEmpty) {
+      AppConfig.appVersion = sData['mobile_app_version'].toString().trim();
+    }
   }
 
   Future<void> _fetchInitialData() async {
@@ -758,6 +764,7 @@ void dispose() {
     final cachedBanners = await ResilientApi.readCache('banners');
     final cachedLocs = await ResilientApi.readCache('locations');
     final cachedSettings = await ResilientApi.readCache('settings');
+    final cachedFeatured = await ResilientApi.readCache('featured_listings');
 
     if (mounted) {
       setState(() {
@@ -773,6 +780,9 @@ void dispose() {
         if (cachedLocs is List && cachedLocs.isNotEmpty) {
           _governorates = cachedLocs;
         }
+        if (cachedFeatured is List && cachedFeatured.isNotEmpty) {
+          _featuredListings = cachedFeatured;
+        }
         // Keep shimmer visible only when there are no cached categories yet
         _isLoading = _categories.isEmpty;
         _hasConnectionWarning = false;
@@ -787,6 +797,7 @@ void dispose() {
         ResilientApi.getWithRetry(Uri.parse('${AppConfig.baseUrl}/banners')),
         ResilientApi.getWithRetry(Uri.parse('${AppConfig.baseUrl}/categories')),
         ResilientApi.getWithRetry(Uri.parse('${AppConfig.baseUrl}/locations')),
+        ResilientApi.getWithRetry(Uri.parse('${AppConfig.baseUrl}/listings?featured=1&per_page=10')),
       ]);
 
       final setRes = results[0];
@@ -821,6 +832,13 @@ void dispose() {
         final lData = jsonDecode(locRes.body)['data'] as List<dynamic>? ?? [];
         _governorates = lData;
         await ResilientApi.saveCache('locations', lData);
+      }
+
+      final featRes = results[4];
+      if (featRes != null && featRes.statusCode == 200) {
+        final fData = jsonDecode(featRes.body)['data'] as List<dynamic>? ?? [];
+        _featuredListings = fData;
+        await ResilientApi.saveCache('featured_listings', fData);
       }
     } catch (e) {
       debugPrint('Resilient initial fetch error: $e');
@@ -970,6 +988,7 @@ Future<void> _handleListingDeepLink(Uri uri) async {
         termsText: AppConfig.termsOfUseText,
         developerName: AppConfig.developerName,
         developerUrl: AppConfig.developerUrl,
+        appVersion: AppConfig.appVersion,
         onBack: () => _innerNavKey.currentState?.maybePop(),
       ),
     );
@@ -1151,7 +1170,11 @@ Future<void> _handleListingDeepLink(Uri uri) async {
                 onListingTap: _openListingDetail,
               ),
 
-            // Inner Nested Navigator keeping TopBar, Drawer, Banner & BottomBar 100% FIXED!
+            // Persistent Featured VIP Section right below Sponsored Banners across ALL pages!
+            if (_featuredListings.isNotEmpty)
+              _buildPersistentVipStrip(),
+
+            // Inner Nested Navigator keeping TopBar, Drawer, Banner, VIP Strip & BottomBar 100% FIXED!
             Expanded(
               child: Navigator(
                 key: _innerNavKey,
@@ -1215,6 +1238,149 @@ Future<void> _handleListingDeepLink(Uri uri) async {
   }
 
   /// Home Screen View: Search Bar + 3-Column Category Cards ONLY (No Listings on Home Page)
+  Widget _buildPersistentVipStrip() {
+    final formatter = intl.NumberFormat('#,###');
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.only(top: 6, bottom: 8),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [Color(0xFFFFFBEB), Color(0xFFFFFFFF)],
+          begin: Alignment.topRight,
+          end: Alignment.bottomLeft,
+        ),
+        border: Border(
+          bottom: BorderSide(color: AppColors.amber.withValues(alpha: 0.45)),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: AppColors.amber,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: const Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.workspace_premium_rounded, size: 12, color: Colors.black87),
+                          SizedBox(width: 3),
+                          Text('VIP', style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.w900, color: Colors.black87)),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    const Text(
+                      'الإعلانات المميزة',
+                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: Colors.black87),
+                    ),
+                  ],
+                ),
+                InkWell(
+                  onTap: () => _pushInner(const FeaturedListingsScreen()),
+                  borderRadius: BorderRadius.circular(8),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                    child: Text(
+                      'عرض الكل ←',
+                      style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.bold, color: AppColors.maroon),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 6),
+          SizedBox(
+            height: 62,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              itemCount: _featuredListings.length,
+              separatorBuilder: (_, _) => const SizedBox(width: 8),
+              itemBuilder: (context, index) {
+                final vip = _featuredListings[index];
+                final images = vip['images'] as List<dynamic>? ?? [];
+                String imgUrl = 'https://images.unsplash.com/photo-1584438784894-089d6a62b8fa?auto=format&fit=crop&w=300&q=80';
+                if (images.isNotEmpty && images[0]['image_path'] != null) {
+                  imgUrl = AppConfig.resolveUrl(images[0]['image_path'].toString());
+                }
+                final double price = double.tryParse(vip['price']?.toString() ?? '0') ?? 0;
+                final String currency = vip['currency'] == 'USD' ? '\$' : 'ل.س';
+
+                return InkWell(
+                  onTap: () {
+                    final id = (vip['id'] as num?)?.toInt();
+                    if (id != null) _openListingDetail(id);
+                  },
+                  borderRadius: BorderRadius.circular(12),
+                  child: Container(
+                    width: 190,
+                    padding: const EdgeInsets.all(6),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: AppColors.amber.withValues(alpha: 0.65)),
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppColors.amber.withValues(alpha: 0.08),
+                          blurRadius: 4,
+                          offset: const Offset(0, 1),
+                        ),
+                      ],
+                    ),
+                    child: Row(
+                      children: [
+                        MazadCachedImage(
+                          imageUrl: imgUrl,
+                          width: 48,
+                          height: 48,
+                          borderRadius: BorderRadius.circular(9),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                vip['title']?.toString() ?? '',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 11),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                '${formatter.format(price)} $currency',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(color: AppColors.maroon, fontWeight: FontWeight.w900, fontSize: 11),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildHomeCategoriesView() {
     return RefreshIndicator(
       onRefresh: _fetchInitialData,
@@ -4637,6 +4803,50 @@ class MoreMenuSheet extends StatelessWidget {
                     Icon(Icons.open_in_new_rounded, size: 16, color: Colors.grey.shade600),
                   ],
                 ),
+              ),
+            ),
+
+            const SizedBox(height: 8),
+
+            // App Version Pill inside Settings
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+              decoration: BoxDecoration(
+                color: Colors.grey.shade100,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: Colors.grey.shade200),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Row(
+                    children: [
+                      Icon(Icons.verified_outlined, color: AppColors.emerald, size: 18),
+                      const SizedBox(width: 8),
+                      const Text(
+                        'إصدار التطبيق',
+                        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+                      ),
+                    ],
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: Colors.grey.shade300),
+                    ),
+                    child: Text(
+                      'v${AppConfig.appVersion}',
+                      style: TextStyle(
+                        color: AppColors.maroon,
+                        fontWeight: FontWeight.w900,
+                        fontSize: 11,
+                      ),
+                      textDirection: TextDirection.ltr,
+                    ),
+                  ),
+                ],
               ),
             ),
 

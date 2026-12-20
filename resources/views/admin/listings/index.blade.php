@@ -76,6 +76,12 @@
             <span>تم البيع</span>
             <span class="bg-slate-700 text-slate-300 text-[10px] px-2 py-0.5 rounded-full font-mono">{{ $counts['sold'] }}</span>
         </a>
+
+        <a href="{{ route('admin.listings.index', ['status' => 'pinned']) }}" 
+           class="px-4 py-2 rounded-xl border transition flex items-center gap-2 whitespace-nowrap {{ request('status') === 'pinned' ? 'bg-rose-700 text-white border-rose-500 shadow' : 'bg-slate-800 text-rose-300 border-slate-700 hover:bg-slate-700' }}">
+            <i class="fa-solid fa-thumbtack"></i>
+            <span>مثبت بأعلى القسم</span>
+        </a>
     </div>
 
     <!-- Filters Bar -->
@@ -125,7 +131,7 @@
                         <th class="p-3.5">البائع</th>
                         <th class="p-3.5">الموقع</th>
                         <th class="p-3.5">حالة النشر والاعتماد</th>
-                        <th class="p-3.5">التمييز (VIP)</th>
+                        <th class="p-3.5">التمييز والتثبيت</th>
                         <th class="p-3.5 text-center">إجراءات المراجعة والتحكم</th>
                     </tr>
                 </thead>
@@ -194,14 +200,22 @@
                                     <span class="text-slate-400 font-mono">{{ $item->status }}</span>
                                 @endif
                             </td>
-                            <!-- VIP Toggle -->
+                            <!-- VIP & Pin Toggles -->
                             <td class="p-3.5">
-                                <form action="{{ route('admin.listings.featured', $item->id) }}" method="POST">
-                                    @csrf
-                                    <button type="submit" class="px-2 py-1 rounded text-[10px] font-bold transition {{ $item->is_featured ? 'bg-amber-400 text-slate-950 shadow' : 'bg-slate-700 text-slate-400 hover:text-white' }}">
-                                        {{ $item->is_featured ? '★ مميز (VIP)' : 'عادي' }}
-                                    </button>
-                                </form>
+                                <div class="flex flex-col gap-1.5 items-start">
+                                    <form action="{{ route('admin.listings.featured', $item->id) }}" method="POST">
+                                        @csrf
+                                        <button type="submit" class="px-2 py-1 rounded text-[10px] font-bold transition {{ $item->is_featured ? 'bg-amber-400 text-slate-950 shadow' : 'bg-slate-700 text-slate-400 hover:text-white' }}">
+                                            {{ $item->is_featured ? '★ مميز (VIP)' : 'تمييز VIP' }}
+                                        </button>
+                                    </form>
+                                    <form action="{{ route('admin.listings.pinned', $item->id) }}" method="POST">
+                                        @csrf
+                                        <button type="submit" class="px-2 py-1 rounded text-[10px] font-bold transition {{ $item->is_pinned ? 'bg-rose-600 text-white shadow' : 'bg-slate-700 text-slate-400 hover:text-white' }}" title="تثبيت في أعلى القسم دائماً بدون تمييز VIP">
+                                            {{ $item->is_pinned ? '📌 مثبت بالأعلى' : 'تثبيت بأعلى القسم' }}
+                                        </button>
+                                    </form>
+                                </div>
                             </td>
                             <!-- Action Buttons -->
                             <td class="p-3.5 text-center">

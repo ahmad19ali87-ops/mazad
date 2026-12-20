@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
 import 'package:url_launcher/url_launcher.dart';
 import '../services/resilient_api.dart';
 import 'shimmer_cards.dart';
@@ -9,6 +10,7 @@ class PrivacyPolicyView extends StatelessWidget {
   final String termsText;
   final String developerName;
   final String developerUrl;
+  final String appVersion;
   final VoidCallback onBack;
 
   const PrivacyPolicyView({
@@ -17,6 +19,7 @@ class PrivacyPolicyView extends StatelessWidget {
     required this.termsText,
     required this.developerName,
     required this.developerUrl,
+    this.appVersion = '1.0.0+1',
     required this.onBack,
   });
 
@@ -154,8 +157,8 @@ class PrivacyPolicyView extends StatelessWidget {
                         children: [
                           const Text('تطوير وهندسة البرمجيات', style: TextStyle(color: Colors.white54, fontSize: 10)),
                           Text(
-                            'المطور: $developerName',
-                            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 13),
+                            'المطور: $developerName • الإصدار v$appVersion',
+                            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 12.5),
                           ),
                           InkWell(
                             onTap: _openDevSite,

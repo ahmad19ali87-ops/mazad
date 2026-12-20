@@ -41,6 +41,7 @@ class Listing extends Model
         'terms_accepted',
         'status', // active, pending, sold, rejected
         'is_featured',
+        'is_pinned',
         'views_count',
         'likes_count',
     ];
@@ -52,6 +53,7 @@ class Listing extends Model
         'allow_comments' => 'boolean',
         'terms_accepted' => 'boolean',
         'is_featured' => 'boolean',
+        'is_pinned' => 'boolean',
         'specs' => 'array',
         'views_count' => 'integer',
         'likes_count' => 'integer',

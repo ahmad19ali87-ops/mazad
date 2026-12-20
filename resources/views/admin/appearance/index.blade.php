@@ -260,6 +260,12 @@
                     <input type="text" name="mobile_app_name" value="{{ $settings['mobile_app_name'] ?? 'صفقه Safqah' }}" 
                            class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:ring-2 focus:ring-brand-500">
                 </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-400 mb-1">رقم إصدار التطبيق (App Version)</label>
+                    <input type="text" name="mobile_app_version" value="{{ $settings['mobile_app_version'] ?? '1.0.0+1' }}" 
+                           placeholder="مثال: 1.0.0+1"
+                           class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white font-mono focus:outline-none focus:ring-2 focus:ring-brand-500" dir="ltr">
+                </div>
             </div>
 
             <div class="space-y-3 pt-2">

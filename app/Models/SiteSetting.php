@@ -61,6 +61,11 @@ class SiteSetting extends Model
         return 'https://ahmadinsights.online';
     }
 
+    public static function defaultAppVersion(): string
+    {
+        return '1.0.0+1';
+    }
+
     public static function get(string $key, $default = null)
     {
         return Cache::remember("site_setting_{$key}", 3600, function () use ($key, $default) {

@@ -33,6 +33,7 @@ class MazadListingCard extends StatelessWidget {
     final bool isNew = item['condition'] == 'new';
     final bool isSold = item['is_sold'] == true;
     final bool isFeatured = item['is_featured'] == true;
+    final bool isPinned = item['is_pinned'] == true;
     final String? jobType = item['job_type']?.toString();
 
     final double price = double.tryParse(item['price']?.toString() ?? '0') ?? 0;
@@ -44,6 +45,9 @@ class MazadListingCard extends StatelessWidget {
     if (isSold) {
       badgeColor = Colors.black87;
       badgeLabel = 'تم البيع';
+    } else if (isPinned) {
+      badgeColor = maroon;
+      badgeLabel = '📌 مثبت بالأعلى';
     } else if (isFeatured) {
       badgeColor = amber;
       badgeLabel = 'VIP ⭐';
@@ -128,7 +132,7 @@ class MazadListingCard extends StatelessWidget {
                       child: Text(
                         badgeLabel,
                         style: TextStyle(
-                          color: isFeatured && !isSold ? Colors.black87 : Colors.white,
+                          color: isFeatured && !isPinned && !isSold ? Colors.black87 : Colors.white,
                           fontSize: 9,
                           fontWeight: FontWeight.bold,
                         ),

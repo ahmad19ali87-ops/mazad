@@ -43,6 +43,12 @@
                 </span>
             @endif
 
+            @if($listing->is_pinned)
+                <span class="bg-rose-600 text-white text-[10px] font-black px-2 py-0.5 rounded-lg shadow-sm flex items-center gap-1">
+                    <i class="fa-solid fa-thumbtack text-[9px]"></i> مثبت بالأعلى
+                </span>
+            @endif
+
             @if($listing->is_featured)
                 <span class="bg-amber-400 text-slate-950 text-[10px] font-black px-2 py-0.5 rounded-lg shadow-sm flex items-center gap-1">
                     <i class="fa-solid fa-crown text-[9px]"></i> مميز

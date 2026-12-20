@@ -20,6 +20,7 @@ class AdminAppearanceController extends Controller
         $settings['terms_of_use_text'] = $settings['terms_of_use_text'] ?? SiteSetting::defaultTermsOfUse();
         $settings['developer_name'] = $settings['developer_name'] ?? SiteSetting::defaultDeveloperName();
         $settings['developer_url'] = $settings['developer_url'] ?? SiteSetting::defaultDeveloperUrl();
+        $settings['mobile_app_version'] = $settings['mobile_app_version'] ?? SiteSetting::defaultAppVersion();
 
         return view('admin.appearance.index', compact('settings'));
     }
@@ -56,7 +57,7 @@ class AdminAppearanceController extends Controller
                 $group = 'hero';
             } elseif (str_starts_with($key, 'mobile_')) {
                 $group = 'mobile';
-                $type = is_numeric($value) || $value === '1' || $value === '0' ? 'boolean' : 'text';
+                $type = ($value === '1' || $value === '0') && $key !== 'mobile_app_version' ? 'boolean' : 'text';
             } elseif (str_starts_with($key, 'contact_')) {
                 $group = 'contact';
             } elseif (str_starts_with($key, 'social_')) {

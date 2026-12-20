@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <link rel="sitemap" type="application/xml" title="Sitemap" href="{{ route('sitemap') }}">
     <title>@yield('title', \App\Models\SiteSetting::get('site_name', 'صفقه Safqah') . ' | ' . \App\Models\SiteSetting::get('site_slogan', 'سوق بيع وشراء السلع الجديدة والمستعملة في سوريا'))</title>
 
     <!-- Browser Favicon -->
@@ -298,6 +299,55 @@
         </div>
     @endif
 
+    <!-- Persistent VIP Featured Bar across all pages -->
+    @php
+        $globalVipListings = collect();
+        try {
+            $globalVipListings = \Illuminate\Support\Facades\Cache::remember('web_persistent_vip_v1', 120, function () {
+                return \App\Models\Listing::with(['images', 'category'])
+                    ->where('status', 'active')
+                    ->where('is_featured', true)
+                    ->latest()
+                    ->take(10)
+                    ->get();
+            });
+        } catch (\Throwable $e) {
+            $globalVipListings = collect();
+        }
+    @endphp
+    @if($globalVipListings->count() > 0)
+        <section class="bg-gradient-to-l from-amber-50 via-white to-amber-50 border-b border-amber-200/80 py-2.5">
+            <div class="max-w-7xl mx-auto px-4">
+                <div class="flex items-center justify-between mb-2">
+                    <div class="flex items-center gap-2 text-xs font-black text-slate-900">
+                        <span class="bg-amber-400 text-slate-950 px-2 py-0.5 rounded-full text-[10px] font-black shadow-sm flex items-center gap-1">
+                            <i class="fa-solid fa-crown text-[9px]"></i> VIP
+                        </span>
+                        <span>الإعلانات المميزة</span>
+                    </div>
+                    <a href="{{ route('featured.index') }}" class="text-[11px] font-bold text-brand-600 hover:underline">
+                        عرض الكل <i class="fa-solid fa-arrow-left text-[10px] mr-0.5"></i>
+                    </a>
+                </div>
+                <div class="flex gap-2.5 overflow-x-auto pb-1">
+                    @foreach($globalVipListings as $vip)
+                        @php
+                            $vipImg = $vip->images->first();
+                            $vipImgUrl = $vipImg ? $vipImg->url : 'https://images.unsplash.com/photo-1584438784894-089d6a62b8fa?auto=format&fit=crop&w=300&q=80';
+                        @endphp
+                        <a href="{{ route('listings.show', $vip->slug) }}" class="flex-shrink-0 w-56 bg-white rounded-xl border border-amber-300/80 hover:border-brand-500 p-2 flex items-center gap-2.5 shadow-sm transition">
+                            <img src="{{ $vipImgUrl }}" alt="{{ $vip->title }}" class="w-12 h-12 rounded-lg object-cover flex-shrink-0 border border-slate-100">
+                            <div class="min-w-0 flex-1">
+                                <p class="text-[11px] font-bold text-slate-900 truncate">{{ $vip->title }}</p>
+                                <p class="text-xs font-black text-brand-600 mt-0.5">{{ number_format($vip->price, 0) }} {{ $vip->currency === 'USD' ? '$' : 'ل.س' }}</p>
+                            </div>
+                        </a>
+                    @endforeach
+                </div>
+            </div>
+        </section>
+    @endif
+
     <!-- Content Block -->
     <main class="flex-1">
         @yield('content')
@@ -402,6 +452,8 @@
                 <p>{{ \App\Models\SiteSetting::get('footer_copyright', '© ' . date('Y') . ' منصة صفقه Safqah. جميع الحقوق محفوظة.') }}</p>
                 <div class="flex flex-wrap items-center gap-4">
                     <a href="{{ route('privacy') }}" class="hover:text-amber-400 transition font-bold">سياسة الخصوصية وشروط الاستخدام</a>
+                    <span>•</span>
+                    <a href="{{ route('sitemap') }}" class="hover:text-amber-400 transition">خريطة الموقع (Sitemap XML)</a>
                     <span>•</span>
                     <a href="{{ $devUrl }}" target="_blank" rel="noopener noreferrer" class="hover:text-amber-400 transition">
                         المطور: <strong class="text-white">{{ $devName }}</strong> ({{ str_replace(['https://', 'http://'], '', $devUrl) }})

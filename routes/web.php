@@ -15,11 +15,13 @@ use App\Http\Controllers\ListingController;
 use App\Http\Controllers\LocationController;
 use App\Http\Controllers\MediaController;
 use App\Http\Controllers\SellerController;
+use App\Http\Controllers\SitemapController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-// Public Home
+// Public Home & SEO Sitemap
 Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
 
 // Locations AJAX
 Route::get('/locations/regions/{governorateId}', [LocationController::class, 'getRegions'])->name('locations.regions');
@@ -154,6 +156,7 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->name('admin.')->group(fun
     Route::get('/listings', [AdminListingController::class, 'index'])->name('listings.index');
     Route::post('/listings/toggle-moderation', [AdminListingController::class, 'toggleModeration'])->name('listings.toggle-moderation');
     Route::post('/listings/{id}/featured', [AdminListingController::class, 'toggleFeatured'])->name('listings.featured');
+    Route::post('/listings/{id}/pinned', [AdminListingController::class, 'togglePinned'])->name('listings.pinned');
     Route::post('/listings/{id}/status', [AdminListingController::class, 'updateStatus'])->name('listings.status');
     Route::delete('/listings/{id}', [AdminListingController::class, 'destroy'])->name('listings.destroy');
 

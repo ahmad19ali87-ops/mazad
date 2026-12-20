@@ -11,6 +11,7 @@ use App\Models\SiteSetting;
 use App\Services\ListingService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\View\View;
 
 class AdminListingController extends Controller
@@ -29,6 +30,10 @@ class AdminListingController extends Controller
         if ($request->filled('status')) {
             if ($request->status === 'rejected') {
                 $query->whereIn('status', ['rejected', 'hidden']);
+            } elseif ($request->status === 'pinned') {
+                $query->where('is_pinned', true);
+            } elseif ($request->status === 'featured') {
+                $query->where('is_featured', true);
             } else {
                 $query->where('status', $request->status);
             }
@@ -77,7 +82,24 @@ class AdminListingController extends Controller
         $listing->is_featured = !$listing->is_featured;
         $listing->save();
 
+        Cache::forget('web_persistent_vip_v1');
+        Cache::forget('seo_sitemap_xml_v1');
+
         $status = $listing->is_featured ? 'تم تمييز الإعلان بنجاح (VIP)' : 'تمت إزالة التمييز عن الإعلان';
+        return back()->with('success', $status);
+    }
+
+    public function togglePinned(int $id): RedirectResponse
+    {
+        $listing = Listing::findOrFail($id);
+        $listing->is_pinned = !$listing->is_pinned;
+        $listing->save();
+
+        Cache::forget('seo_sitemap_xml_v1');
+
+        $status = $listing->is_pinned
+            ? 'تم تثبيت الإعلان في أعلى قسمه دائماً (تثبيت يدوي)'
+            : 'تم إلغاء تثبيت الإعلان من أعلى القسم';
         return back()->with('success', $status);
     }
 
@@ -95,6 +117,8 @@ class AdminListingController extends Controller
             $listing->is_sold = false;
         }
         $listing->save();
+        Cache::forget('web_persistent_vip_v1');
+        Cache::forget('seo_sitemap_xml_v1');
 
         // 1. If approved and published
         if ($newStatus === 'active') {
@@ -163,6 +187,8 @@ class AdminListingController extends Controller
         ]);
 
         $listing->delete();
+        Cache::forget('web_persistent_vip_v1');
+        Cache::forget('seo_sitemap_xml_v1');
 
         return back()->with('success', 'تم حذف الإعلان بنجاح وإرسال إشعار للبائع.');
     }

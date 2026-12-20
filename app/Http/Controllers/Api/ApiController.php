@@ -470,7 +470,7 @@ class ApiController extends Controller
         } elseif ($sort === 'popular') {
             $query->orderBy('views_count', 'desc');
         } else {
-            $query->orderByDesc('is_featured')->latest();
+            $query->orderByDesc('is_pinned')->orderByDesc('is_featured')->latest();
         }
 
         $perPage = min((int)$request->get('per_page', 15), 50);
@@ -895,6 +895,9 @@ class ApiController extends Controller
             $raw['developer_url'] = !empty($raw['developer_url'])
                 ? $raw['developer_url']
                 : SiteSetting::defaultDeveloperUrl();
+            $raw['mobile_app_version'] = !empty($raw['mobile_app_version'])
+                ? $raw['mobile_app_version']
+                : SiteSetting::defaultAppVersion();
 
             return $raw;
         });
