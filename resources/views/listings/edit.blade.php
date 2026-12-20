@@ -147,7 +147,7 @@
                         <div class="flex flex-wrap gap-3">
                             @foreach($listing->images as $img)
                                 <div class="w-20 h-20 rounded-xl overflow-hidden border border-slate-200 relative bg-slate-100 shadow-sm">
-                                    <img src="{{ $img->url }}" class="w-full h-full object-cover">
+                                    <img src="{{ $img->url }}" alt="صورة السلعة {{ $loop->iteration }}" class="w-full h-full object-cover">
                                 </div>
                             @endforeach
                         </div>
@@ -209,7 +209,7 @@
                 const div = document.createElement('div');
                 div.className = 'w-20 h-20 rounded-xl overflow-hidden border border-slate-200 relative bg-slate-100 shadow-sm';
                 div.innerHTML = `
-                    <img src="${e.target.result}" class="w-full h-full object-cover">
+                    <img src="${e.target.result}" alt="معاينة الصورة المرفوعة" class="w-full h-full object-cover">
                     <button type="button" onclick="removeEditImage(${index})" 
                             class="absolute top-1 left-1 w-5 h-5 rounded-full bg-rose-600 hover:bg-rose-700 text-white flex items-center justify-center text-[10px] shadow transition" 
                             title="إزالة هذه الصورة">

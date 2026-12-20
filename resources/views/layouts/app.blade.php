@@ -7,6 +7,42 @@
     <link rel="sitemap" type="application/xml" title="Sitemap" href="{{ route('sitemap') }}">
     <title>@yield('title', \App\Models\SiteSetting::get('site_name', 'صفقه Safqah') . ' | ' . \App\Models\SiteSetting::get('site_slogan', 'سوق بيع وشراء السلع الجديدة والمستعملة في سوريا'))</title>
 
+    {{-- SEO & Social meta --}}
+    @php
+        $__dec = fn ($v) => trim(html_entity_decode(strip_tags((string) $v), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+        $__siteName = \App\Models\SiteSetting::get('site_name', 'صفقه Safqah');
+        $__pageTitle = $__dec($__env->yieldContent('title')) ?: ($__siteName . ' | ' . \App\Models\SiteSetting::get('site_slogan', 'سوق بيع وشراء السلع الجديدة والمستعملة في سوريا'));
+        $__desc = $__dec($__env->yieldContent('meta_description'))
+            ?: 'صفقه Safqah: سوق سوري لبيع وشراء السلع الجديدة والمستعملة، من سيارات وعقارات ووظائف وخدمات. أضف إعلانك مجاناً وتواصل مع البائعين مباشرة.';
+        $__desc = \Illuminate\Support\Str::limit(preg_replace('/\s+/u', ' ', $__desc), 160);
+        $__img = $__dec($__env->yieldContent('meta_image')) ?: asset('images/safqahicon.png');
+        if (!\Illuminate\Support\Str::startsWith($__img, ['http://', 'https://'])) {
+            $__img = url($__img);
+        }
+        $__page = (int) request('page', 1);
+        $__canonical = url()->current() . ($__page > 1 ? '?page=' . $__page : '');
+        if (app()->environment('production')) {
+            $__canonical = preg_replace('#^http://#', 'https://', $__canonical);
+            $__img = preg_replace('#^http://#', 'https://', $__img);
+        }
+        $__noindex = request()->is('admin*', 'dashboard', 'my-listings', 'notifications', 'login', 'register', 'verify-email', 'forgot-password', 'reset-password', 'auth/*', 'listings/create', 'listings/*/edit')
+            || request()->filled('q');
+    @endphp
+    <meta name="description" content="{{ $__desc }}">
+    <meta name="robots" content="{{ $__noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large' }}">
+    <link rel="canonical" href="{{ $__canonical }}">
+    <meta property="og:site_name" content="{{ $__siteName }}">
+    <meta property="og:locale" content="ar_AR">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="{{ $__pageTitle }}">
+    <meta property="og:description" content="{{ $__desc }}">
+    <meta property="og:url" content="{{ $__canonical }}">
+    <meta property="og:image" content="{{ $__img }}">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ $__pageTitle }}">
+    <meta name="twitter:description" content="{{ $__desc }}">
+    <meta name="twitter:image" content="{{ $__img }}">
+
     <!-- Browser Favicon -->
     @php
         $faviconPath = \App\Models\SiteSetting::get('site_favicon');

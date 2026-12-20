@@ -11,9 +11,9 @@
             <div class="relative">
                 <div class="w-20 h-20 rounded-2xl bg-brand-500 text-white flex items-center justify-center font-black text-2xl shadow-md overflow-hidden">
                     @if($user->avatar)
-                        <img src="{{ asset('storage/' . $user->avatar) }}" class="w-full h-full object-cover">
+                        <img src="{{ asset('storage/' . $user->avatar) }}" alt="{{ $user->name }}" class="w-full h-full object-cover">
                     @elseif($user->avatar_url)
-                        <img src="{{ $user->avatar_url }}" class="w-full h-full object-cover">
+                        <img src="{{ $user->avatar_url }}" alt="{{ $user->name }}" class="w-full h-full object-cover">
                     @else
                         {{ mb_substr($user->name, 0, 1) }}
                     @endif
@@ -132,7 +132,7 @@
                                         <div class="flex items-center gap-3">
                                             <div class="w-12 h-12 rounded-lg bg-slate-100 overflow-hidden flex-shrink-0">
                                                 @php $img = $item->images->first(); @endphp
-                                                <img src="{{ $img ? $img->url : 'https://images.unsplash.com/photo-1584438784894-089d6a62b8fa?auto=format&fit=crop&w=200&q=80' }}" class="w-full h-full object-cover">
+                                                <img src="{{ $img ? $img->url : 'https://images.unsplash.com/photo-1584438784894-089d6a62b8fa?auto=format&fit=crop&w=200&q=80' }}" alt="{{ $item->title }}" class="w-full h-full object-cover">
                                             </div>
                                             <div>
                                                 <a href="{{ route('listings.show', $item->slug) }}" class="font-bold text-slate-900 hover:text-brand-500 line-clamp-1">
@@ -238,7 +238,7 @@
                         <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden hover:shadow-md transition">
                             <div class="h-36 bg-slate-100 relative">
                                 @php $fImg = $fav->images->first(); @endphp
-                                <img src="{{ $fImg ? $fImg->url : 'https://images.unsplash.com/photo-1584438784894-089d6a62b8fa?auto=format&fit=crop&w=300&q=80' }}" class="w-full h-full object-cover">
+                                <img src="{{ $fImg ? $fImg->url : 'https://images.unsplash.com/photo-1584438784894-089d6a62b8fa?auto=format&fit=crop&w=300&q=80' }}" alt="{{ $fav->title }}" class="w-full h-full object-cover">
                                 @if($fav->is_sold)
                                     <span class="absolute top-2 right-2 bg-slate-900/90 text-white text-[10px] font-bold px-2 py-0.5 rounded">تم البيع</span>
                                 @endif

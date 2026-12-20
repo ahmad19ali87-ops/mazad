@@ -1,6 +1,10 @@
 @extends('layouts.app')
 
-@section('title', 'صفقه Safqah | استعراض والبحث في كافة السلع والبضائع المعروضة للبيع')
+@php
+    $__cat = request('category') ? $categories->firstWhere('slug', request('category')) : null;
+@endphp
+@section('title', $__cat ? ('إعلانات ' . $__cat->name_ar . ' للبيع والشراء في سوريا | صفقه Safqah') : 'صفقه Safqah | استعراض والبحث في كافة السلع والبضائع المعروضة للبيع')
+@section('meta_description', $__cat ? ('تصفح إعلانات ' . $__cat->name_ar . ' للبيع والشراء في سوريا على صفقه Safqah. فلتر حسب المحافظة والسعر والحالة وتواصل مع البائع مباشرة.') : 'استعرض وابحث في الإعلانات المبوبة في سوريا حسب القسم والمحافظة والسعر والحالة على صفقه Safqah.')
 
 @section('content')
 

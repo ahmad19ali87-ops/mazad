@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('title', $seller->name . ' | متجر وبائع معتمد في صفقه Safqah')
+@section('meta_description', 'تصفح إعلانات ' . $seller->name . ' على صفقه Safqah وتواصل معه مباشرة عبر واتساب أو الاتصال.')
 
 @section('content')
 

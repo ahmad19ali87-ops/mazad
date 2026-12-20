@@ -622,7 +622,7 @@
                 const div = document.createElement('div');
                 div.className = 'w-24 h-24 rounded-2xl overflow-hidden border-2 border-slate-200 relative bg-slate-100 shadow-sm';
                 div.innerHTML = `
-                    <img src="${e.target.result}" class="w-full h-full object-cover">
+                    <img src="${e.target.result}" alt="معاينة الصورة المرفوعة" class="w-full h-full object-cover">
                     ${index === 0 ? '<span class="absolute bottom-0 inset-x-0 bg-brand-500 text-white text-[9px] text-center font-bold py-0.5">الرئيسية</span>' : ''}
                     <button type="button" onclick="removeImage(${index})" class="absolute top-1.5 left-1.5 w-6 h-6 rounded-full bg-rose-600 text-white flex items-center justify-center text-xs shadow-md">
                         <i class="fa-solid fa-xmark"></i>

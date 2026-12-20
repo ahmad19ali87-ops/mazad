@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'سياسة الخصوصية وشروط الاستخدام | صفقه Safqah')
+@section('meta_description', 'سياسة الخصوصية وشروط استخدام منصة صفقه Safqah: كيف نحمي بياناتك وقواعد نشر الإعلانات والتعامل بين المستخدمين.')
 
 @section('content')
 <div class="max-w-4xl mx-auto px-4 py-12 space-y-8">

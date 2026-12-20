@@ -142,7 +142,7 @@
                                 <div class="flex items-center gap-2.5">
                                     <div class="w-12 h-12 rounded-lg bg-slate-900 overflow-hidden flex-shrink-0 border border-slate-700">
                                         @php $img = $item->images->first(); @endphp
-                                        <img src="{{ $img ? $img->url : 'https://images.unsplash.com/photo-1584438784894-089d6a62b8fa?auto=format&fit=crop&w=150&q=80' }}" class="w-full h-full object-cover">
+                                        <img src="{{ $img ? $img->url : 'https://images.unsplash.com/photo-1584438784894-089d6a62b8fa?auto=format&fit=crop&w=150&q=80' }}" alt="{{ $item->title }}" class="w-full h-full object-cover">
                                     </div>
                                     <div>
                                         <a href="{{ route('listings.show', $item->slug) }}" target="_blank" class="font-bold text-white hover:text-amber-400 line-clamp-1">

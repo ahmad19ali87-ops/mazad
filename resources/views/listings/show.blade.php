@@ -1,6 +1,8 @@
 @extends('layouts.app')
 
 @section('title', $listing->title . ' | صفقه Safqah')
+@section('meta_description', ($listing->is_sold ? 'تم البيع - ' : '') . $listing->title . ' - ' . $listing->formatted_price . (optional($listing->governorate)->name_ar ? ' - ' . $listing->governorate->name_ar : '') . ' | ' . \Illuminate\Support\Str::limit(strip_tags($listing->description), 110))
+@section('meta_image', optional($listing->images->first())->url)
 
 @section('content')
 
@@ -213,7 +215,7 @@
                             @foreach($listing->images as $img)
                                 <button type="button" @click="activeImg = '{{ $img->url }}'" 
                                         class="w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden border-2 border-transparent hover:border-brand-500 focus:border-brand-500 flex-shrink-0 transition bg-slate-100">
-                                    <img src="{{ $img->url }}" class="w-full h-full object-cover">
+                                    <img src="{{ $img->url }}" alt="{{ $listing->title }} - صورة {{ $loop->iteration }}" class="w-full h-full object-cover">
                                 </button>
                             @endforeach
                         </div>
