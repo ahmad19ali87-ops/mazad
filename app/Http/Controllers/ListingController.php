@@ -25,7 +25,7 @@ class ListingController extends Controller
     public function index(Request $request): View
     {
         $query = Listing::with(['category', 'subcategory', 'governorate', 'region', 'images', 'user'])
-            ->where('status', 'active');
+            ->visible();
 
         // Search text
         if ($request->filled('q')) {
@@ -103,6 +103,9 @@ class ListingController extends Controller
             $query->where('currency', $request->currency);
         }
 
+        // المباعة دائماً في الأسفل ثم الترتيب المطلوب
+        $query->soldLast();
+
         // Sorting (Featured VIP listings take precedence in default latest view)
         $sort = $request->get('sort', 'latest');
         switch ($sort) {
@@ -174,7 +177,7 @@ class ListingController extends Controller
             ->firstOrFail();
 
         // If not active, allow only author or admin to preview
-        if ($listing->status !== 'active') {
+        if (!in_array($listing->status, ['active', 'sold'], true)) {
             $isOwnerOrAdmin = Auth::check() && (Auth::id() === $listing->user_id || Auth::user()->isAdmin());
             if (!$isOwnerOrAdmin) {
                 return redirect()->route('home')

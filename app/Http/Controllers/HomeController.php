@@ -32,7 +32,8 @@ class HomeController extends Controller
             ->get();
 
         $latestListings = Listing::with(['category', 'governorate', 'region', 'images', 'user'])
-            ->where('status', 'active')
+            ->visible()
+            ->soldLast()
             ->latest()
             ->take(12)
             ->get();

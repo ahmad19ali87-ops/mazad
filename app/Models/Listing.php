@@ -137,6 +137,18 @@ class Listing extends Model
         return $query->where('status', 'active');
     }
 
+    // إعلانات ظاهرة للجمهور: النشطة + المباعة (تبقى ظاهرة بشارة "تم البيع")
+    public function scopeVisible($query)
+    {
+        return $query->whereIn('status', ['active', 'sold']);
+    }
+
+    // المباعة في آخر النتائج (يغطي is_sold وحالة sold معاً)
+    public function scopeSoldLast($query)
+    {
+        return $query->orderByRaw("CASE WHEN is_sold = 1 OR status = 'sold' THEN 1 ELSE 0 END");
+    }
+
     public function scopeFeatured($query)
     {
         return $query->where('is_featured', true);

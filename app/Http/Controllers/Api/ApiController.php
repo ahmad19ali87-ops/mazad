@@ -393,7 +393,7 @@ class ApiController extends Controller
     public function listings(Request $request): JsonResponse
     {
         $query = Listing::with(['category', 'subcategory', 'governorate', 'region', 'district', 'images', 'user'])
-            ->where('status', 'active');
+            ->visible();
 
         if ($request->filled('category_id')) {
             $query->where('category_id', $request->category_id);
@@ -462,6 +462,9 @@ class ApiController extends Controller
                   ->orWhere('street_address', 'like', $search);
             });
         }
+
+        // المباعة دائماً في الأسفل ثم الترتيب المطلوب
+        $query->soldLast();
 
         $sort = $request->get('sort', 'latest');
         if ($sort === 'price_asc') {
@@ -540,7 +543,8 @@ class ApiController extends Controller
 
         $listings = Listing::with(['category', 'subcategory', 'governorate', 'region', 'images', 'user'])
             ->where('user_id', $seller->id)
-            ->where('status', 'active')
+            ->visible()
+            ->soldLast()
             ->orderByDesc('is_pinned')
             ->orderByDesc('is_featured')
             ->latest()

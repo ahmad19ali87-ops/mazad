@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/listings/resolve/{slug}', function (string $slug) {
     $listing = \App\Models\Listing::query()
         ->where('slug', $slug)
-        ->where('status', 'active')
+        ->visible()
         ->first();
 
     if (!$listing) {

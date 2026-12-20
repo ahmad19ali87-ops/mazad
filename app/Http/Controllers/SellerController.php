@@ -22,7 +22,8 @@ class SellerController extends Controller
 
         $listings = Listing::with(['category', 'governorate', 'region', 'images'])
             ->where('user_id', $seller->id)
-            ->where('status', 'active')
+            ->visible()
+            ->soldLast()
             ->latest()
             ->paginate(12);
 
