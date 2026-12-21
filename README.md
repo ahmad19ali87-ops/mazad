@@ -184,3 +184,4 @@ php artisan config:clear && php artisan cache:clear && php artisan view:clear
 ## المطوّر
 
 أحمد محسن العلي — <https://ahmadinsights.online>
+mailto:ahmad19ali87@gmail.com
