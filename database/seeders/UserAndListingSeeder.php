@@ -20,6 +20,12 @@ class UserAndListingSeeder extends Seeder
 {
     public function run(): void
     {
+        // حماية: هذا الـ seeder ينشئ حسابات بكلمات مرور معروفة، فلا يُشغَّل إلا في local/testing
+        if (!app()->environment(['local', 'testing'])) {
+            $this->command?->error('UserAndListingSeeder للتطوير فقط ولا يعمل في هذه البيئة. أنشئ المدير بالأمر: php artisan admin:create you@example.com');
+            return;
+        }
+
         // 1. Admin
         $admin = User::updateOrCreate(
             ['email' => 'admin@mazad.sy'],
