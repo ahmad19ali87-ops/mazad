@@ -208,8 +208,13 @@ class AuthVerificationAndResetTest extends TestCase
         ]);
         $unverified->assertStatus(422);
 
+        config(['services.google.client_id' => 'test-client-id']);
         \Illuminate\Support\Facades\Http::fake([
+            'oauth2.googleapis.com/tokeninfo*' => \Illuminate\Support\Facades\Http::response([
+                'aud' => 'test-client-id',
+            ], 200),
             'www.googleapis.com/oauth2/v3/userinfo*' => \Illuminate\Support\Facades\Http::response([
+                'email_verified' => true,
                 'sub' => 'google_unique_id_9988',
                 'email' => 'google.inapp@gmail.com',
                 'name' => 'طارق السوري',

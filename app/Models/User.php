@@ -51,6 +51,8 @@ class User extends Authenticatable
         'verification_code',
         'password_reset_code',
         'password_reset_token',
+        'email',
+        'google_id',
     ];
 
     /**

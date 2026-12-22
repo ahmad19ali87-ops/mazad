@@ -189,8 +189,7 @@ class AuthController extends Controller
         }
 
         if ($user->is_verified) {
-            Auth::login($user, true);
-            return redirect()->route('home')->with('info', 'حسابك مفعل مسبقاً!');
+            return redirect()->route('login')->with('info', 'الحساب مفعل بالفعل، يرجى تسجيل الدخول.');
         }
 
         if ($user->verification_code !== trim($request->code)) {
@@ -365,6 +364,8 @@ class AuthController extends Controller
             'email_verified_at' => $user->email_verified_at ?: now(),
         ]);
 
+        $user->tokens()->delete();
+        $user->forceFill(['remember_token' => Str::random(60)])->save();
         Auth::login($user, true);
 
         return redirect()->route('home')->with('success', 'تمت إعادة تعيين كلمة المرور بنجاح وتم تسجيل دخولك.');
@@ -424,6 +425,10 @@ class AuthController extends Controller
             ->first();
 
         if ($user) {
+            if (!$user->is_verified) {
+                $user->tokens()->delete();
+                $user->forceFill(['password' => Str::random(40), 'remember_token' => Str::random(60)])->save();
+            }
             $user->update([
                 'google_id' => $user->google_id ?: $googleId,
                 'avatar_url' => $user->avatar_url ?: $avatar,
