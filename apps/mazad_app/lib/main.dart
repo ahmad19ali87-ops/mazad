@@ -4416,6 +4416,12 @@ class _AuthDialogState extends State<AuthDialog> {
     if (_loading) return;
     setState(() => _loading = true);
 
+    // No iOS OAuth client yet: the native SDK would fail, so use the web flow
+    if (Platform.isIOS) {
+      await _launchInAppGoogleOAuth();
+      return;
+    }
+
     try {
       await AppState.ensureGoogleInitialized();
       final account = await GoogleSignIn.instance.authenticate(
@@ -5319,7 +5325,7 @@ class MoreMenuSheet extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(color: Colors.grey.shade100, borderRadius: BorderRadius.circular(8)),
-              child: const SelectableText('https://mazad.ahmadinsights.online/download/android', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.blue, fontSize: 12)),
+              child: SelectableText(Platform.isIOS ? AppConfig.liveHost : '${AppConfig.liveHost}/download/android', style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.blue, fontSize: 12)),
             ),
           ],
         ),

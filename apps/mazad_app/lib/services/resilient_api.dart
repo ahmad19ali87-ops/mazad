@@ -84,7 +84,13 @@ class AppNotificationService {
 
     try {
       const androidInit = AndroidInitializationSettings('@mipmap/ic_launcher');
-      const initSettings = InitializationSettings(android: androidInit);
+      // iOS permission is requested below, after the first frame
+      const iosInit = DarwinInitializationSettings(
+        requestAlertPermission: false,
+        requestBadgePermission: false,
+        requestSoundPermission: false,
+      );
+      const initSettings = InitializationSettings(android: androidInit, iOS: iosInit);
       await _plugin.initialize(
         settings: initSettings,
         onDidReceiveNotificationResponse: (_) {
@@ -110,6 +116,10 @@ class AppNotificationService {
       Future.delayed(const Duration(milliseconds: 1200), () async {
         try {
           await androidImpl?.requestNotificationsPermission();
+          await _plugin
+              .resolvePlatformSpecificImplementation<
+                  IOSFlutterLocalNotificationsPlugin>()
+              ?.requestPermissions(alert: true, badge: true, sound: true);
         } catch (_) {}
       });
     } catch (e) {
@@ -225,7 +235,10 @@ class AppNotificationService {
         id: id,
         title: title,
         body: body,
-        notificationDetails: const NotificationDetails(android: androidDetails),
+        notificationDetails: const NotificationDetails(
+          android: androidDetails,
+          iOS: DarwinNotificationDetails(),
+        ),
       );
     } catch (e) {
       debugPrint('Show local notification error: $e');
