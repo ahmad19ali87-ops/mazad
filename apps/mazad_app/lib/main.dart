@@ -81,7 +81,7 @@ class AppConfig {
   static String heroSubtitle = 'السوق السوري المفتوح لبيع وشراء كافة السلع والسيارات والعقارات والوظائف';
   static String developerName = 'أحمد محسن العلي';
   static String developerUrl = 'https://ahmadinsights.online';
-  static const String localAppVersion = '1.1.0+2';
+  static const String localAppVersion = '1.2.0+3';
   static String appVersion = localAppVersion;
   static String termsOfUseText =
       'تعليمات وشروط استخدام منصة صفقه Safqah:\n\n'
