@@ -164,7 +164,7 @@
 
     <!-- Main Navigation Header -->
     <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
-        <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
+        <div class="max-w-7xl mx-auto px-3 sm:px-4 py-3 flex items-center justify-between gap-2 sm:gap-4">
             
             <!-- Logo -->
             @php
@@ -176,10 +176,10 @@
                 @if($siteLogo)
                     <img src="{{ Storage::disk('public')->url($siteLogo) }}" alt="{{ $siteName }}" class="h-11 max-w-[200px] object-contain group-hover:scale-105 transition">
                 @else
-                    <img src="{{ asset('images/safqahicon.png') }}" alt="{{ $siteName }}" class="w-11 h-11 rounded-xl object-cover shadow-md group-hover:scale-105 transition border border-slate-200">
+                    <img src="{{ asset('images/safqahicon.png') }}" alt="{{ $siteName }}" class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl object-cover shadow-md group-hover:scale-105 transition border border-slate-200">
                     <div>
-                        <span class="text-2xl font-black tracking-tight text-slate-900 group-hover:text-brand-600 transition">{{ $siteName }}</span>
-                        <span class="block text-[10px] text-slate-600 font-semibold leading-none">{{ $siteSlogan }}</span>
+                        <span class="text-lg sm:text-2xl font-black tracking-tight text-slate-900 group-hover:text-brand-600 transition">{{ $siteName }}</span>
+                        <span class="hidden sm:block text-[10px] text-slate-600 font-semibold leading-none">{{ $siteSlogan }}</span>
                     </div>
                 @endif
             </a>
@@ -206,13 +206,13 @@
             </div>
 
             <!-- Actions & User -->
-            <div class="flex items-center gap-3">
+            <div class="flex items-center gap-1.5 sm:gap-3">
                 <!-- Post Ad CTA Button -->
-                <a href="{{ route('listings.create') }}" class="mzad-gradient text-white text-sm font-bold px-4 py-2.5 rounded-xl shadow hover:shadow-lg transition flex items-center gap-2 group">
+                <a href="{{ route('listings.create') }}" aria-label="أضف إعلانك مجاناً" class="mzad-gradient text-white text-sm font-bold px-3 sm:px-4 py-2.5 rounded-xl shadow hover:shadow-lg transition flex items-center gap-2 group">
                     <div class="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center text-amber-400 group-hover:rotate-90 transition duration-300">
                         <i class="fa-solid fa-plus text-xs"></i>
                     </div>
-                    <span>أضف إعلانك مجاناً</span>
+                    <span class="hidden sm:inline">أضف إعلانك مجاناً</span>
                 </a>
 
                 @auth
@@ -260,6 +260,9 @@
                             <a href="{{ route('notifications') }}" class="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50">
                                 <i class="fa-solid fa-bell text-amber-500 w-4"></i> الإشعارات والمتابعات
                             </a>
+                            <a href="{{ route('support.index') }}" class="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50">
+                                <i class="fa-solid fa-headset text-emerald-600 w-4"></i> تذاكر الدعم
+                            </a>
                             @if(auth()->user()->isAdmin())
                                 <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-2.5 px-4 py-2 text-xs font-bold text-red-600 hover:bg-red-50 border-t border-slate-100">
                                     <i class="fa-solid fa-screwdriver-wrench w-4"></i> لوحة تحكم الإدارة
@@ -275,10 +278,10 @@
                     </div>
                 @else
                     <div class="flex items-center gap-2">
-                        <a href="{{ route('login') }}" class="text-xs font-bold text-slate-700 hover:text-brand-500 px-3 py-2 rounded-lg hover:bg-slate-100 transition">
+                        <a href="{{ route('login') }}" class="text-xs font-bold whitespace-nowrap text-slate-700 hover:text-brand-500 px-2 sm:px-3 py-2 rounded-lg hover:bg-slate-100 transition">
                             دخول
                         </a>
-                        <a href="{{ route('register') }}" class="text-xs font-bold bg-slate-100 text-slate-800 hover:bg-slate-200 px-3 py-2 rounded-lg transition border border-slate-200">
+                        <a href="{{ route('register') }}" class="text-xs font-bold whitespace-nowrap bg-slate-100 text-slate-800 hover:bg-slate-200 px-2 sm:px-3 py-2 rounded-lg transition border border-slate-200">
                             حساب جديد
                         </a>
                     </div>
@@ -487,6 +490,8 @@
             <div class="pt-6 flex flex-col sm:flex-row justify-between items-center text-xs text-slate-400 gap-2">
                 <p>{{ \App\Models\SiteSetting::get('footer_copyright', '© ' . date('Y') . ' منصة صفقه Safqah. جميع الحقوق محفوظة.') }}</p>
                 <div class="flex flex-wrap items-center gap-4">
+                    <a href="{{ route('contact') }}" class="hover:text-amber-400 transition font-bold">اتصل بنا والدعم</a>
+                    <span>•</span>
                     <a href="{{ route('privacy') }}" class="hover:text-amber-400 transition font-bold">سياسة الخصوصية وشروط الاستخدام</a>
                     <span>•</span>
                     <a href="{{ route('sitemap') }}" class="hover:text-amber-400 transition">خريطة الموقع (Sitemap XML)</a>

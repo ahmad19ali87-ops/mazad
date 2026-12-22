@@ -171,7 +171,7 @@ class MazadPlatformTest extends TestCase
         $response->assertStatus(404);
         $response->assertSee('ERROR 404');
         $response->assertSee('الصفحة غير موجودة');
-        $response->assertSee('support@mazad.sy');
+        $response->assertSee('info@ahmadinsights.online');
     }
 
     /**

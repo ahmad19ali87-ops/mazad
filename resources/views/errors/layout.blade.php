@@ -79,12 +79,12 @@
                     <span>يرجى الاتصال بإدارة النظام إذا استمر هذا الخطأ:</span>
                 </p>
                 <div class="flex flex-wrap items-center justify-center gap-4 mt-2">
-                    <a href="mailto:support@mazad.sy" class="text-brand-500 font-bold hover:underline flex items-center gap-1">
-                        <i class="fa-solid fa-envelope"></i> support@mazad.sy
+                    <a href="mailto:info@ahmadinsights.online" class="text-brand-500 font-bold hover:underline flex items-center gap-1">
+                        <i class="fa-solid fa-envelope"></i> info@ahmadinsights.online
                     </a>
                     <span class="text-slate-300">•</span>
-                    <a href="https://wa.me/963944112233" target="_blank" class="text-emerald-600 font-bold hover:underline flex items-center gap-1">
-                        <i class="fa-brands fa-whatsapp"></i> واتساب الدعم الفني
+                    <a href="{{ url('/contact') }}" class="text-emerald-600 font-bold hover:underline flex items-center gap-1">
+                        <i class="fa-solid fa-headset"></i> اتصل بنا
                     </a>
                 </div>
             </div>

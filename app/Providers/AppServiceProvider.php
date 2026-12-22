@@ -34,6 +34,10 @@ class AppServiceProvider extends ServiceProvider
 
     return $limits;
 });
+        RateLimiter::for('support', function (Request $request) {
+            return Limit::perMinute(6)->by('support:' . ($request->user()?->id ?? $request->ip()));
+        });
+
         // 1. MySQL 5.7 / MariaDB utf8mb4 index length fix for Hostinger
         Schema::defaultStringLength(191);
 
