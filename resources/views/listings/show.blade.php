@@ -195,7 +195,7 @@
                                 <span class="bg-emerald-600 text-white text-xs font-black px-3 py-1.5 rounded-xl shadow-lg flex items-center gap-1.5">
                                     <i class="fa-solid fa-sparkles"></i> جديد بالكرتونة (زيرو)
                                 </span>
-                            @else
+                            @elseif(!$listing->job_type)
                                 <span class="bg-blue-600 text-white text-xs font-black px-3 py-1.5 rounded-xl shadow-lg flex items-center gap-1.5">
                                     <i class="fa-solid fa-clock-rotate-left"></i> مستعمل
                                 </span>
@@ -569,7 +569,7 @@
                         @endphp
                         <a href="https://wa.me/{{ $waDigits }}?text={{ urlencode($waMsg) }}" 
                            target="_blank"
-                           onclick="if(navigator.clipboard){navigator.clipboard.writeText(@json($listingUrl)).catch(()=>{});}"
+                           onclick="if(navigator.clipboard){navigator.clipboard.writeText({{ \Illuminate\Support\Js::from($listingUrl) }}).catch(()=>{});}"
                            class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs py-3 rounded-xl transition shadow flex items-center justify-center gap-2">
                             <i class="fa-brands fa-whatsapp text-lg"></i>
                             <span>مراسلة عبر واتساب (مع رابط الإعلان)</span>
