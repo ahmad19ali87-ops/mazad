@@ -298,6 +298,10 @@ class ApiController extends Controller
             ], 401);
         }
 
+        if ($user->banned_at) {
+            return response()->json(['success' => false, 'message' => 'تم إيقاف حسابك لمخالفة شروط الاستخدام.'], 403);
+        }
+
         // Require email verification
         if (!$user->is_verified) {
             $code = (string) random_int(100000, 999999);
@@ -734,6 +738,10 @@ class ApiController extends Controller
 
         if (!$listing->allow_comments) {
             return response()->json(['success' => false, 'message' => 'التعليقات مغلقة على هذه السلعة'], 403);
+        }
+
+        if (\App\Services\ModerationService::hasBlocked($listing->user_id, $user->id)) {
+            return response()->json(['success' => false, 'message' => 'لا يمكنك التعليق على إعلانات هذا المعلن.'], 403);
         }
 
         $comment = Comment::create([

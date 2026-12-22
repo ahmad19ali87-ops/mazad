@@ -19,6 +19,7 @@ import 'widgets/listing_card.dart';
 import 'widgets/create_listing_wizard.dart';
 import 'widgets/privacy_and_notifications.dart';
 import 'widgets/support_tickets.dart';
+import 'widgets/moderation.dart';
 
 void main() {
   runZonedGuarded(() async {
@@ -798,7 +799,7 @@ void dispose() {
         ResilientApi.getWithRetry(Uri.parse('${AppConfig.baseUrl}/banners')),
         ResilientApi.getWithRetry(Uri.parse('${AppConfig.baseUrl}/categories')),
         ResilientApi.getWithRetry(Uri.parse('${AppConfig.baseUrl}/locations')),
-        ResilientApi.getWithRetry(Uri.parse('${AppConfig.baseUrl}/listings?featured=1&per_page=10')),
+        ResilientApi.getWithRetry(Uri.parse('${AppConfig.baseUrl}/listings?featured=1&per_page=10'), headers: AppState.authHeaders),
       ]);
 
       final setRes = results[0];
@@ -1669,7 +1670,7 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
       if (_govId != null) params['governorate_id'] = _govId.toString();
 
       final uri = Uri.parse('${AppConfig.baseUrl}/listings').replace(queryParameters: params);
-      final res = await ResilientApi.getWithRetry(uri);
+      final res = await ResilientApi.getWithRetry(uri, headers: AppState.authHeaders);
       if (res != null && res.statusCode == 200) {
         final data = jsonDecode(res.body);
         if (mounted) {
@@ -1829,7 +1830,7 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
       }
 
       final uri = Uri.parse('${AppConfig.baseUrl}/listings').replace(queryParameters: queryParams);
-      final res = await ResilientApi.getWithRetry(uri);
+      final res = await ResilientApi.getWithRetry(uri, headers: AppState.authHeaders);
       if (res != null && res.statusCode == 200) {
         final data = jsonDecode(res.body);
         final list = data['data'] as List<dynamic>? ?? [];
@@ -2236,6 +2237,34 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
     }
   }
 
+  SupportApi get _api => SupportApi(baseUrl: AppConfig.baseUrl, headers: AppState.authHeaders);
+
+  bool _requireLogin() {
+    if (AppState.isLoggedIn) return true;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('يرجى تسجيل الدخول أولاً')),
+    );
+    return false;
+  }
+
+  Future<void> _onModerationAction(String action, {int? commentId, int? userId}) async {
+    if (!_requireLogin()) return;
+    final listingId = (_listing!['id'] as num).toInt();
+    if (action == 'report') {
+      await showReportDialog(context, _api, listingId: listingId, commentId: commentId);
+      return;
+    }
+
+    final ownerId = (_listing!['user_id'] as num).toInt();
+    final targetId = userId ?? ownerId;
+    if (!await confirmAndBlock(context, _api, targetId) || !mounted) return;
+    if (targetId == ownerId) {
+      Navigator.of(context).maybePop();
+    } else {
+      _fetchListingDetails();
+    }
+  }
+
   void _shareListing() {
     final title = _listing?['title'] ?? 'سلعة على صفقه Safqah';
     final id = widget.listingId;
@@ -2394,6 +2423,15 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
               tooltip: 'مشاركة الإعلان',
               onPressed: _shareListing,
             ),
+            if (!isOwner)
+              PopupMenuButton<String>(
+                icon: const Icon(Icons.more_vert_rounded, color: AppColors.maroon, size: 20),
+                onSelected: _onModerationAction,
+                itemBuilder: (_) => const [
+                  PopupMenuItem(value: 'report', child: Text('إبلاغ عن الإعلان')),
+                  PopupMenuItem(value: 'block', child: Text('حظر المعلن')),
+                ],
+              ),
             IconButton(
               icon: Icon(
                 _isFavorited ? Icons.favorite_rounded : Icons.favorite_border_rounded,
@@ -2977,6 +3015,20 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                           children: [
                             Text(c['user']?['name'] ?? 'مستخدم', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
                             const Text('منذ قليل', style: TextStyle(fontSize: 10, color: Colors.grey)),
+                            if (c['user_id'] != AppState.user?['id'])
+                              PopupMenuButton<String>(
+                                padding: EdgeInsets.zero,
+                                icon: const Icon(Icons.more_horiz_rounded, size: 18, color: Colors.grey),
+                                onSelected: (action) => _onModerationAction(
+                                  action,
+                                  commentId: (c['id'] as num).toInt(),
+                                  userId: (c['user_id'] as num).toInt(),
+                                ),
+                                itemBuilder: (_) => const [
+                                  PopupMenuItem(value: 'report', child: Text('إبلاغ عن التعليق')),
+                                  PopupMenuItem(value: 'block', child: Text('حظر صاحب التعليق')),
+                                ],
+                              ),
                           ],
                         ),
                         const SizedBox(height: 4),
@@ -3141,7 +3193,22 @@ class _SellerProfileScreenState extends State<SellerProfileScreen> {
       color: AppColors.slateBg,
       child: Column(
         children: [
-          ShellSubHeader(title: 'متجر $sellerName'),
+          ShellSubHeader(
+            title: 'متجر $sellerName',
+            actions: [
+              if (AppState.isLoggedIn && AppState.user?['id'] != widget.sellerId)
+                IconButton(
+                  icon: const Icon(Icons.block_rounded, color: AppColors.maroon, size: 20),
+                  tooltip: 'حظر هذا البائع',
+                  onPressed: () async {
+                    final api = SupportApi(baseUrl: AppConfig.baseUrl, headers: AppState.authHeaders);
+                    if (await confirmAndBlock(context, api, widget.sellerId) && context.mounted) {
+                      Navigator.of(context).maybePop();
+                    }
+                  },
+                ),
+            ],
+          ),
           Expanded(
             child: _isLoading
                 ? const ListingsFeedShimmer(itemCount: 4)
@@ -5505,6 +5572,19 @@ class MoreMenuSheet extends StatelessWidget {
                 onOpenSupport();
               },
             ),
+            if (AppState.isLoggedIn)
+              _buildMenuItem(
+                icon: Icons.block_rounded,
+                color: Colors.blueGrey,
+                title: 'المستخدمون المحظورون',
+                subtitle: 'إدارة قائمة الحظر',
+                onTap: () {
+                  Navigator.pop(context);
+                  onOpenPage(BlockedUsersScreen(
+                    api: SupportApi(baseUrl: AppConfig.baseUrl, headers: AppState.authHeaders),
+                  ));
+                },
+              ),
             _buildMenuItem(
               icon: Icons.help_outline_rounded,
               color: AppColors.blue,
@@ -6927,7 +7007,7 @@ class _FeaturedListingsScreenState extends State<FeaturedListingsScreen> {
   Future<void> _fetchFeaturedListings() async {
     setState(() => _isLoading = true);
     try {
-      final res = await http.get(Uri.parse('${AppConfig.baseUrl}/listings?featured=1'));
+      final res = await http.get(Uri.parse('${AppConfig.baseUrl}/listings?featured=1'), headers: AppState.authHeaders);
       if (res.statusCode == 200) {
         final data = jsonDecode(res.body);
         final dynamic rawList = data['data'];

@@ -69,6 +69,14 @@
                             {{ $user->followers_count }} متابع
                         </td>
                         <td class="p-3.5 text-center">
+                            @if(!$user->isAdmin())
+                                <form action="{{ route('admin.users.ban', $user->id) }}" method="POST" onsubmit="return confirm('تغيير حالة إيقاف هذا المستخدم؟');" class="inline">
+                                    @csrf
+                                    <button type="submit" class="p-1.5 rounded {{ $user->banned_at ? 'bg-amber-500 text-slate-950' : 'bg-slate-700 text-amber-400' }}" title="{{ $user->banned_at ? 'إلغاء الإيقاف' : 'إيقاف المستخدم' }}">
+                                        <i class="fa-solid fa-ban"></i>
+                                    </button>
+                                </form>
+                            @endif
                             @if($user->id !== 1 && $user->email !== 'admin@mazad.sy')
                                 <form action="{{ route('admin.users.destroy', $user->id) }}" method="POST" onsubmit="return confirm('حذف هذا المستخدم وجميع سلعته وبياناته نهائياً؟');" class="inline">
                                     @csrf

@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\ModerationController;
+use App\Http\Controllers\Admin\AdminReportController;
 use App\Http\Controllers\Admin\AdminAppearanceController;
 use App\Http\Controllers\Admin\AdminBannerController;
 use App\Http\Controllers\Admin\AdminCategoryController;
@@ -112,6 +114,14 @@ Route::middleware('auth')->group(function () {
 });
 
 
+// Reports & blocking
+Route::middleware('auth')->group(function () {
+    Route::post('/reports', [ModerationController::class, 'report'])->middleware('throttle:support')->name('reports.store');
+    Route::get('/blocked-users', [ModerationController::class, 'blocked'])->name('blocks.index');
+    Route::post('/users/{id}/block', [ModerationController::class, 'block'])->whereNumber('id')->name('blocks.store');
+    Route::delete('/users/{id}/block', [ModerationController::class, 'unblock'])->whereNumber('id')->name('blocks.destroy');
+});
+
 // Contact page & support tickets
 Route::view('/contact', 'support.contact')->name('contact');
 Route::middleware('auth')->prefix('support')->name('support.')->group(function () {
@@ -157,6 +167,11 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->name('admin.')->group(fun
     Route::get('/support/{id}', [AdminSupportController::class, 'show'])->whereNumber('id')->name('support.show');
     Route::post('/support/{id}/reply', [AdminSupportController::class, 'reply'])->whereNumber('id')->name('support.reply');
     Route::post('/support/{id}/status', [AdminSupportController::class, 'status'])->whereNumber('id')->name('support.status');
+
+    // Reports & bans
+    Route::get('/reports', [AdminReportController::class, 'index'])->name('reports.index');
+    Route::post('/reports/{id}/resolve', [AdminReportController::class, 'resolve'])->whereNumber('id')->name('reports.resolve');
+    Route::post('/users/{id}/ban', [AdminUserController::class, 'toggleBan'])->whereNumber('id')->name('users.ban');
 
     // Categories
     Route::get('/categories', [AdminCategoryController::class, 'index'])->name('categories.index');

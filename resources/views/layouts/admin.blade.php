@@ -79,6 +79,14 @@
                         <span class="bg-red-600 text-white rounded-full px-1.5 text-[10px]">{{ $openTickets }}</span>
                     @endif
                 </a>
+                @php $openReports = \App\Models\ContentReport::where('status', 'open')->count(); @endphp
+                <a href="{{ route('admin.reports.index') }}" class="px-3 py-1.5 rounded-lg {{ request()->routeIs('admin.reports.*') ? 'bg-brand-500 text-white' : 'text-amber-400 hover:bg-slate-800' }} flex items-center gap-1.5">
+                    <i class="fa-solid fa-flag"></i>
+                    <span>البلاغات</span>
+                    @if($openReports)
+                        <span class="bg-red-600 text-white rounded-full px-1.5 text-[10px]">{{ $openReports }}</span>
+                    @endif
+                </a>
                 <a href="{{ route('admin.broadcasts.index') }}" class="px-3 py-1.5 rounded-lg {{ request()->routeIs('admin.broadcasts.*') ? 'bg-brand-500 text-white' : 'text-sky-400 hover:bg-slate-800' }} flex items-center gap-1.5">
                     <i class="fa-solid fa-bell"></i>
                     <span>إشعارات التطبيق والبريد</span>
