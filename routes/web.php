@@ -7,6 +7,8 @@ use App\Http\Controllers\Admin\AdminCommentController;
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\AdminListingController;
 use App\Http\Controllers\Admin\AdminSecurityController;
+use App\Http\Controllers\Admin\AdminSupportController;
+use App\Http\Controllers\SupportTicketController;
 use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CommentController;
@@ -110,6 +112,16 @@ Route::middleware('auth')->group(function () {
 });
 
 
+// Contact page & support tickets
+Route::view('/contact', 'support.contact')->name('contact');
+Route::middleware('auth')->prefix('support')->name('support.')->group(function () {
+    Route::get('/', [SupportTicketController::class, 'index'])->name('index');
+    Route::post('/', [SupportTicketController::class, 'store'])->middleware('throttle:support')->name('store');
+    Route::get('/{id}', [SupportTicketController::class, 'show'])->whereNumber('id')->name('show');
+    Route::post('/{id}/reply', [SupportTicketController::class, 'reply'])->whereNumber('id')->middleware('throttle:support')->name('reply');
+    Route::post('/{id}/close', [SupportTicketController::class, 'close'])->whereNumber('id')->name('close');
+});
+
 // Privacy Policy & Terms Public Page
 Route::get('/privacy-policy', function () {
     $privacyText = \App\Models\SiteSetting::get('privacy_policy_text') ?: \App\Models\SiteSetting::defaultPrivacyPolicy();
@@ -139,6 +151,12 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->name('admin.')->group(fun
     Route::post('/security/block', [AdminSecurityController::class, 'blockIp'])->name('security.block');
     Route::post('/security/unblock/{ip}', [AdminSecurityController::class, 'unblockIp'])->name('security.unblock');
     Route::post('/security/clear-logs', [AdminSecurityController::class, 'clearOldLogs'])->name('security.clear-logs');
+
+    // Support tickets
+    Route::get('/support', [AdminSupportController::class, 'index'])->name('support.index');
+    Route::get('/support/{id}', [AdminSupportController::class, 'show'])->whereNumber('id')->name('support.show');
+    Route::post('/support/{id}/reply', [AdminSupportController::class, 'reply'])->whereNumber('id')->name('support.reply');
+    Route::post('/support/{id}/status', [AdminSupportController::class, 'status'])->whereNumber('id')->name('support.status');
 
     // Categories
     Route::get('/categories', [AdminCategoryController::class, 'index'])->name('categories.index');
