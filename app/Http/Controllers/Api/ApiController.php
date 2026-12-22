@@ -107,13 +107,10 @@ class ApiController extends Controller
         }
 
         if ($user->is_verified) {
-            $token = $user->createToken('mazad_mobile_app')->plainTextToken;
             return response()->json([
-                'success' => true,
-                'message' => 'الحساب مفعل بالفعل',
-                'token' => $token,
-                'user' => $user,
-            ]);
+                'success' => false,
+                'message' => 'الحساب مفعل بالفعل، يرجى تسجيل الدخول.',
+            ], 409);
         }
 
         if ($user->verification_code !== trim($request->code)) {
@@ -144,7 +141,7 @@ class ApiController extends Controller
             'success' => true,
             'message' => 'تم تفعيل الحساب بنجاح! أهلاً بك في صفقه Safqah.',
             'token' => $token,
-            'user' => $user,
+            'user' => $user->makeVisible(['email', 'google_id']),
         ]);
     }
 
@@ -273,13 +270,14 @@ class ApiController extends Controller
             'email_verified_at' => $user->email_verified_at ?: now(),
         ]);
 
+        $user->tokens()->delete();
         $token = $user->createToken('mazad_mobile_app')->plainTextToken;
 
         return response()->json([
             'success' => true,
             'message' => 'تمت إعادة تعيين كلمة المرور بنجاح وتم تسجيل دخولك',
             'token' => $token,
-            'user' => $user,
+            'user' => $user->makeVisible(['email', 'google_id']),
         ]);
     }
 
@@ -323,7 +321,7 @@ class ApiController extends Controller
             'success' => true,
             'message' => 'تم تسجيل الدخول بنجاح',
             'token' => $token,
-            'user' => $user,
+            'user' => $user->makeVisible(['email', 'google_id']),
         ]);
     }
 
@@ -338,7 +336,7 @@ class ApiController extends Controller
     public function profile(Request $request): JsonResponse
     {
         $user = $request->user()->loadCount(['listings', 'followers', 'following']);
-        return response()->json(['success' => true, 'user' => $user]);
+        return response()->json(['success' => true, 'user' => $user->makeVisible(['email', 'google_id'])]);
     }
 
     // Active Sponsored & Promotional Banners (Cached for high concurrency)
@@ -999,6 +997,19 @@ class ApiController extends Controller
             $googleId = $payload['sub'] ?? $googleId;
             $avatarUrl = $payload['picture'] ?? $avatarUrl;
         } elseif ($request->filled('access_token')) {
+            $clientId = config('services.google.client_id');
+            $check = Http::timeout(10)->get('https://oauth2.googleapis.com/tokeninfo', [
+                'access_token' => $request->input('access_token'),
+            ]);
+
+            if (!$clientId || !$check->ok()
+                || ($check->json('aud') !== $clientId && $check->json('azp') !== $clientId)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'رمز Google غير مطابق لإعدادات التطبيق.',
+                ], 401);
+            }
+
             $userInfoRes = Http::timeout(10)
                 ->withToken($request->input('access_token'))
                 ->get('https://www.googleapis.com/oauth2/v3/userinfo');
@@ -1011,6 +1022,14 @@ class ApiController extends Controller
             }
 
             $payload = $userInfoRes->json();
+
+            if (!in_array($payload['email_verified'] ?? false, [true, 'true'], true)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'يرجى استخدام حساب Google ببريد إلكتروني موثق.',
+                ], 422);
+            }
+
             $googleEmail = $payload['email'];
             $googleName = $payload['name'] ?? ($googleName ?: 'مستخدم Google');
             $googleId = $payload['sub'] ?? $googleId;
@@ -1038,6 +1057,10 @@ if (!$user && $googleId) {
 }
 
         if ($user) {
+            if (!$user->is_verified) {
+                $user->tokens()->delete();
+                $user->forceFill(['password' => Str::random(40), 'remember_token' => Str::random(60)])->save();
+            }
             $user->update([
                 'google_id' => $user->google_id ?: $googleId,
                 'avatar_url' => $user->avatar_url ?: $avatarUrl,
@@ -1065,7 +1088,7 @@ if (!$user && $googleId) {
             'success' => true,
             'message' => 'تم تسجيل الدخول بحساب Google بنجاح',
             'token' => $token,
-            'user' => $user,
+            'user' => $user->makeVisible(['email', 'google_id']),
         ]);
     }
 
@@ -1154,7 +1177,7 @@ if (!$user && $googleId) {
         return response()->json([
             'success' => true,
             'data' => [
-                'user' => $user,
+                'user' => $user->makeVisible(['email', 'google_id']),
                 'counts' => $counts,
                 'saved_listings' => $savedListings,
                 'following_sellers' => $followingSellers,
@@ -1203,7 +1226,7 @@ if (!$user && $googleId) {
         return response()->json([
             'success' => true,
             'message' => 'تم تحديث الملف الشخصي بنجاح',
-            'user' => $user->fresh(),
+            'user' => $user->fresh()->makeVisible(['email', 'google_id']),
         ]);
     }
 

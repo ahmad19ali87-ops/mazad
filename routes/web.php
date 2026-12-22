@@ -79,9 +79,9 @@ Route::post('/sellers/{id}/follow', [SellerController::class, 'toggleFollow'])->
 
 // Authentication & Google Sign-In
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-Route::post('/login', [AuthController::class, 'login']);
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:auth');
 Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
-Route::post('/register', [AuthController::class, 'register']);
+Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:auth');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 // Google OAuth (Socialite redirect and callback)
@@ -91,14 +91,14 @@ Route::match(['get', 'post'], '/auth/google', [AuthController::class, 'redirectT
 
 // Email 6-Digit Verification
 Route::get('/verify-email', [AuthController::class, 'showVerifyEmail'])->name('verification.notice');
-Route::post('/verify-email', [AuthController::class, 'verifyEmail'])->name('verification.verify');
-Route::post('/resend-verification', [AuthController::class, 'resendVerificationCode'])->name('verification.resend');
+Route::post('/verify-email', [AuthController::class, 'verifyEmail'])->name('verification.verify')->middleware('throttle:auth');
+Route::post('/resend-verification', [AuthController::class, 'resendVerificationCode'])->name('verification.resend')->middleware('throttle:auth');
 
 // Forgot & Reset Password (6-Digit Code & Link)
 Route::get('/forgot-password', [AuthController::class, 'showForgotPassword'])->name('password.request');
-Route::post('/forgot-password', [AuthController::class, 'sendResetCodeEmail'])->name('password.email');
+Route::post('/forgot-password', [AuthController::class, 'sendResetCodeEmail'])->name('password.email')->middleware('throttle:auth');
 Route::get('/reset-password', [AuthController::class, 'showResetPassword'])->name('password.reset');
-Route::post('/reset-password', [AuthController::class, 'resetPassword'])->name('password.update');
+Route::post('/reset-password', [AuthController::class, 'resetPassword'])->name('password.update')->middleware('throttle:auth');
 
 // User Dashboard & Profile
 Route::middleware('auth')->group(function () {

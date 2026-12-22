@@ -24,9 +24,15 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         RateLimiter::for('auth', function (Request $request) {
-    return [
-        Limit::perMinute(5)->by($request->ip()),
-    ];
+    $limits = [Limit::perMinute(5)->by('ip:' . $request->ip())];
+
+    // حد لكل حساب أيضاً حتى لا يُخمَّن رمز التحقق من عناوين IP متعددة
+    $email = strtolower(trim((string) $request->input('email')));
+    if ($email !== '') {
+        $limits[] = Limit::perMinutes(15, 10)->by('email:' . $email);
+    }
+
+    return $limits;
 });
         // 1. MySQL 5.7 / MariaDB utf8mb4 index length fix for Hostinger
         Schema::defaultStringLength(191);
