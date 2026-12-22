@@ -64,6 +64,7 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
+            'banned_at' => 'datetime',
             'password' => 'hashed',
             'is_verified' => 'boolean',
             'remember_contact_info' => 'boolean',

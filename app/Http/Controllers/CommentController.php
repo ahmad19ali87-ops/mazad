@@ -37,6 +37,13 @@ class CommentController extends Controller
             return back()->with('error', 'التعليقات مغلقة على هذه السلعة من قبل البائع.');
         }
 
+        if (\App\Services\ModerationService::hasBlocked($listing->user_id, Auth::id())) {
+            if ($request->wantsJson()) {
+                return response()->json(['error' => 'لا يمكنك التعليق على إعلانات هذا المعلن.'], 403);
+            }
+            return back()->with('error', 'لا يمكنك التعليق على إعلانات هذا المعلن.');
+        }
+
         // Sanitize comment text
         $cleanComment = strip_tags($validated['comment']);
 

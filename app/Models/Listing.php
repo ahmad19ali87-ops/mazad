@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HidesBlockedAuthors;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -13,7 +14,7 @@ use Illuminate\Support\Str;
 
 class Listing extends Model
 {
-    use HasFactory, SoftDeletes;
+    use HasFactory, HidesBlockedAuthors, SoftDeletes;
 
     protected $fillable = [
         'user_id',

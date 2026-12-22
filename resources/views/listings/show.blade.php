@@ -2,7 +2,7 @@
 
 @section('title', $listing->title . ' | صفقه Safqah')
 @section('meta_description', ($listing->is_sold ? 'تم البيع - ' : '') . $listing->title . ' - ' . $listing->formatted_price . (optional($listing->governorate)->name_ar ? ' - ' . $listing->governorate->name_ar : '') . ' | ' . \Illuminate\Support\Str::limit(strip_tags($listing->description), 110))
-@section('meta_image', optional($listing->images->first())->url)
+@section('meta_image', optional($listing->images->first())->url ?? '')
 
 @section('content')
 
@@ -354,6 +354,18 @@
                         </div>
 
                         @auth
+                            @if(auth()->id() !== $listing->user_id)
+                                <div class="flex items-start gap-4">
+                                    @include('moderation.report', ['listingId' => $listing->id])
+                                    <form action="{{ route('blocks.store', $listing->user_id) }}" method="POST" onsubmit="return confirm('حظر هذا المعلن؟ لن يظهر لك محتواه.');">
+                                        @csrf
+                                        <button type="submit" class="text-xs font-bold text-slate-500 hover:text-red-600"><i class="fa-solid fa-ban"></i> حظر المعلن</button>
+                                    </form>
+                                </div>
+                            @endif
+                        @endauth
+
+                        @auth
                             @if(auth()->id() === $listing->user_id || auth()->user()->isAdmin())
                                 <div class="flex items-center gap-2">
                                     <a href="{{ route('listings.edit', $listing->id) }}" class="bg-slate-800 hover:bg-slate-900 text-white font-bold px-3 py-2 rounded-xl transition flex items-center gap-1">
@@ -461,6 +473,11 @@
                             <p class="text-xs text-slate-700 leading-relaxed pr-10 mb-3">
                                 {{ $comment->comment }}
                             </p>
+                            @auth
+                                @if(auth()->id() !== $comment->user_id)
+                                    <div class="pr-10">@include('moderation.report', ['listingId' => $listing->id, 'commentId' => $comment->id])</div>
+                                @endif
+                            @endauth
 
                             <!-- Replies if any -->
                             @if($comment->replies->count() > 0)
@@ -475,6 +492,11 @@
                                                 <span class="text-[10px] text-slate-600">{{ $reply->created_at->diffForHumans() }}</span>
                                             </div>
                                             <p class="text-xs text-slate-700">{{ $reply->comment }}</p>
+                                            @auth
+                                                @if(auth()->id() !== $reply->user_id)
+                                                    @include('moderation.report', ['listingId' => $listing->id, 'commentId' => $reply->id])
+                                                @endif
+                                            @endauth
                                         </div>
                                     @endforeach
                                 </div>

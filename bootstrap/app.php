@@ -26,6 +26,8 @@ return Application::configure(basePath: dirname(__DIR__))
     '2405:8100::/32', '2a06:98c0::/29', '2c0f:f248::/32',
 ]);
         $middleware->append(\App\Http\Middleware\SecurityFirewallMiddleware::class);
+        $middleware->web(append: [\App\Http\Middleware\RejectBannedUsers::class]);
+        $middleware->api(append: [\App\Http\Middleware\RejectBannedUsers::class]);
         $middleware->alias([
             'admin' => \App\Http\Middleware\AdminMiddleware::class,
         ]);

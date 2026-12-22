@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\View\View;
 
 class AdminUserController extends Controller
@@ -50,6 +51,24 @@ class AdminUserController extends Controller
         $user->save();
 
         return back()->with('success', 'تم تحديث دور المستخدم إلى ' . $request->role);
+    }
+
+    // إيقاف المستخدم المسيء أو إعادته
+    public function toggleBan(int $id): RedirectResponse
+    {
+        $user = User::findOrFail($id);
+        if ($user->isAdmin()) {
+            return back()->with('error', 'لا يمكن إيقاف حساب إداري.');
+        }
+
+        $user->forceFill(['banned_at' => $user->banned_at ? null : now()])->save();
+        if ($user->banned_at) {
+            $user->tokens()->delete();
+        }
+        Cache::forget('api_categories_v1');
+        Cache::forget('api_banners_v1');
+
+        return back()->with('success', $user->banned_at ? 'تم إيقاف المستخدم وإخفاء محتواه.' : 'تم إلغاء إيقاف المستخدم.');
     }
 
     public function destroy(int $id): RedirectResponse

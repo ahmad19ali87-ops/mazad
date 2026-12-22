@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\ApiController;
+use App\Http\Controllers\Api\ApiModerationController;
 use App\Http\Controllers\Api\ApiSupportController;
 use Illuminate\Support\Facades\Route;
 
@@ -56,6 +57,12 @@ Route::get('/notifications/feed', [ApiController::class, 'notificationFeed']);
 
 // Authenticated Endpoints (Sanctum)
 Route::middleware('auth:sanctum')->group(function () {
+    // Reports & blocking
+    Route::post('/reports', [ApiModerationController::class, 'report'])->middleware('throttle:support');
+    Route::get('/blocks', [ApiModerationController::class, 'blocked']);
+    Route::post('/users/{id}/block', [ApiModerationController::class, 'block'])->whereNumber('id');
+    Route::post('/users/{id}/unblock', [ApiModerationController::class, 'unblock'])->whereNumber('id');
+
     // Support tickets
     Route::get('/support', [ApiSupportController::class, 'index']);
     Route::post('/support', [ApiSupportController::class, 'store'])->middleware('throttle:support');
