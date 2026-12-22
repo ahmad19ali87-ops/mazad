@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\ApiController;
+use App\Http\Controllers\Api\ApiSupportController;
 use Illuminate\Support\Facades\Route;
 
 // Public Endpoints
@@ -55,6 +56,13 @@ Route::get('/notifications/feed', [ApiController::class, 'notificationFeed']);
 
 // Authenticated Endpoints (Sanctum)
 Route::middleware('auth:sanctum')->group(function () {
+    // Support tickets
+    Route::get('/support', [ApiSupportController::class, 'index']);
+    Route::post('/support', [ApiSupportController::class, 'store'])->middleware('throttle:support');
+    Route::get('/support/{id}', [ApiSupportController::class, 'show'])->whereNumber('id');
+    Route::post('/support/{id}/reply', [ApiSupportController::class, 'reply'])->whereNumber('id')->middleware('throttle:support');
+    Route::post('/support/{id}/close', [ApiSupportController::class, 'close'])->whereNumber('id');
+
     Route::post('/logout', [ApiController::class, 'logout']);
     Route::get('/user', [ApiController::class, 'profile']);
     Route::put('/user/profile', [ApiController::class, 'updateProfile']);

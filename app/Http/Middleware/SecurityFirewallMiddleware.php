@@ -48,7 +48,7 @@ class SecurityFirewallMiddleware
 
         // 2. Real-time attack inspection (SQLi, XSS, Scanner, Traversal)
         // Skip inspection on safe admin, login, Google OAuth callback, and asset routes
-        if (!$isAdminRoute && !$request->is('build/*') && !$request->is('storage/*') && !$request->is('auth/google*') && !$request->is('support', 'support/*')) {
+        if (!$isAdminRoute && !$request->is('build/*') && !$request->is('storage/*') && !$request->is('auth/google*') && !$request->is('support', 'support/*', 'api/support', 'api/support/*')) {
             $attack = $this->securityMonitor->inspectRequest($request);
             if ($attack) {
                 if ($request->expectsJson() || $request->is('api/*')) {
