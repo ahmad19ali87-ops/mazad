@@ -18,6 +18,7 @@ import 'widgets/shimmer_cards.dart';
 import 'widgets/listing_card.dart';
 import 'widgets/create_listing_wizard.dart';
 import 'widgets/privacy_and_notifications.dart';
+import 'widgets/support_tickets.dart';
 
 void main() {
   runZonedGuarded(() async {
@@ -79,7 +80,7 @@ class AppConfig {
   static String heroSubtitle = 'السوق السوري المفتوح لبيع وشراء كافة السلع والسيارات والعقارات والوظائف';
   static String developerName = 'أحمد محسن العلي';
   static String developerUrl = 'https://ahmadinsights.online';
-  static const String localAppVersion = '1.0.0+1';
+  static const String localAppVersion = '1.1.0+2';
   static String appVersion = localAppVersion;
   static String termsOfUseText =
       'تعليمات وشروط استخدام منصة صفقه Safqah:\n\n'
@@ -977,8 +978,21 @@ Future<void> _handleListingDeepLink(Uri uri) async {
         baseUrl: AppConfig.baseUrl,
         authToken: AppState.token,
         onBack: () => _innerNavKey.currentState?.maybePop(),
+        onOpenTicket: (ticketId) => _pushInner(
+          SupportTicketScreen(api: _supportApi(), ticketId: ticketId),
+        ),
       ),
     );
+  }
+
+  SupportApi _supportApi() => SupportApi(baseUrl: AppConfig.baseUrl, headers: AppState.authHeaders);
+
+  void _openSupport() {
+    if (!AppState.isLoggedIn) {
+      _showAuthDialog();
+      return;
+    }
+    _pushInner(SupportTicketsScreen(api: _supportApi()));
   }
 
   void _openPrivacyPolicy() {
@@ -1016,6 +1030,7 @@ Future<void> _handleListingDeepLink(Uri uri) async {
         onOpenCreate: _openCreateWizard,
         onOpenPrivacy: _openPrivacyPolicy,
         onOpenNotifications: _openNotifications,
+        onOpenSupport: _openSupport,
         onRequireAuth: _showAuthDialog,
       ),
     );
@@ -5199,6 +5214,7 @@ class MoreMenuSheet extends StatelessWidget {
   final VoidCallback onOpenCreate;
   final VoidCallback onOpenPrivacy;
   final VoidCallback onOpenNotifications;
+  final VoidCallback onOpenSupport;
   final VoidCallback onRequireAuth;
 
   const MoreMenuSheet({
@@ -5208,6 +5224,7 @@ class MoreMenuSheet extends StatelessWidget {
     required this.onOpenCreate,
     required this.onOpenPrivacy,
     required this.onOpenNotifications,
+    required this.onOpenSupport,
     required this.onRequireAuth,
   });
 
@@ -5236,7 +5253,7 @@ class MoreMenuSheet extends StatelessWidget {
             Divider(height: 20),
             Text('للتواصل مع فريق صفقه Safqah:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
             SizedBox(height: 4),
-            Text('واتساب: 97470106555+\nالبريد: ahmad19ali87@gmail.com', style: TextStyle(fontSize: 12, color: AppColors.maroon)),
+            Text('واتساب: 97470106555+\nالبريد: info@ahmadinsights.online\nبريد بديل: ahmad19ali87@gmail.com', style: TextStyle(fontSize: 12, color: AppColors.maroon)),
           ],
         ),
         actions: [
@@ -5473,11 +5490,14 @@ class MoreMenuSheet extends StatelessWidget {
               },
             ),
             _buildMenuItem(
-              icon: Icons.chat_rounded,
+              icon: Icons.support_agent_rounded,
               color: Colors.green.shade700,
-              title: 'الدردشة مباشرة مع الدعم الفني',
-              subtitle: 'تواصل عبر واتساب أو فريق خدمة عملاء مزاد',
-              onTap: () => _showHelpDialog(context),
+              title: 'تذاكر الدعم الفني',
+              subtitle: 'افتح تذكرة وتابع رد الإدارة',
+              onTap: () {
+                Navigator.pop(context);
+                onOpenSupport();
+              },
             ),
             _buildMenuItem(
               icon: Icons.help_outline_rounded,

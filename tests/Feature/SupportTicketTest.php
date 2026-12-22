@@ -72,4 +72,25 @@ class SupportTicketTest extends TestCase
         ]);
         $this->get('/support/' . SupportTicket::firstOrFail()->id)->assertDontSee('<script>alert(1)</script>', false);
     }
+
+    public function test_api_ticket_cycle_and_isolation(): void
+    {
+        $owner = $this->user('api@example.test');
+        $other = $this->user('api2@example.test');
+        $this->getJson('/api/support')->assertUnauthorized();
+
+        $id = $this->actingAs($owner, 'sanctum')->postJson('/api/support', [
+            'subject' => 'من التطبيق', 'category' => 'account', 'body' => 'تفاصيل select from الطلب',
+        ])->assertCreated()->json('data.id');
+
+        $this->getJson('/api/support')->assertOk()->assertJsonPath('data.0.status', 'open');
+        $this->postJson("/api/support/{$id}/reply", ['body' => 'رد إضافي'])->assertOk()->assertJsonCount(2, 'data.messages');
+
+        $this->actingAs($other, 'sanctum')->getJson("/api/support/{$id}")->assertNotFound();
+        $this->postJson("/api/support/{$id}/reply", ['body' => 'دخيل'])->assertNotFound();
+        $this->postJson("/api/support/{$id}/close")->assertNotFound();
+
+        $this->actingAs($owner, 'sanctum')->postJson("/api/support/{$id}/close")->assertJsonPath('data.status', 'closed');
+        $this->postJson("/api/support/{$id}/reply", ['body' => 'بعد الإغلاق'])->assertStatus(422);
+    }
 }

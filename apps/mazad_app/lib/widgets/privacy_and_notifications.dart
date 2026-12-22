@@ -202,12 +202,14 @@ class NotificationsView extends StatefulWidget {
   final String baseUrl;
   final String? authToken;
   final VoidCallback onBack;
+  final void Function(int ticketId) onOpenTicket;
 
   const NotificationsView({
     super.key,
     required this.baseUrl,
     required this.authToken,
     required this.onBack,
+    required this.onOpenTicket,
   });
 
   @override
@@ -319,7 +321,11 @@ class _NotificationsViewState extends State<NotificationsView> {
                           itemBuilder: (context, idx) {
                             final item = _items[idx];
                             final isBroadcast = item['type'] == 'admin_broadcast';
-                            return Container(
+                            // admin links (/admin/...) stay on the website
+                            final ticketId = int.tryParse(
+                              RegExp(r'^/support/(\d+)$').firstMatch(item['action_url']?.toString() ?? '')?.group(1) ?? '',
+                            );
+                            final card = Container(
                               margin: const EdgeInsets.only(bottom: 10),
                               padding: const EdgeInsets.all(14),
                               decoration: BoxDecoration(
@@ -362,6 +368,11 @@ class _NotificationsViewState extends State<NotificationsView> {
                                   ),
                                 ],
                               ),
+                            );
+                            if (ticketId == null) return card;
+                            return GestureDetector(
+                              onTap: () => widget.onOpenTicket(ticketId),
+                              child: card,
                             );
                           },
                         ),
