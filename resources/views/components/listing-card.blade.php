@@ -17,41 +17,41 @@
         <div class="absolute top-2.5 right-2.5 flex flex-col gap-1">
             @if($listing->is_sold)
                 <span class="bg-slate-900/90 text-white text-[10px] font-black px-2.5 py-1 rounded-lg shadow-sm">
-                    تم البيع ✓
+                    {{ __('تم البيع ✓') }}
                 </span>
             @endif
 
             @if($listing->listing_type === 'wanted')
                 <span class="bg-amber-500 text-slate-950 text-[10px] font-black px-2.5 py-1 rounded-lg shadow-sm flex items-center gap-1">
-                    <i class="fa-solid fa-hand-holding-dollar text-[9px]"></i> مطلوب
+                    <i class="fa-solid fa-hand-holding-dollar text-[9px]"></i> {{ __('مطلوب') }}
                 </span>
             @endif
 
             @if($listing->condition === 'new')
                 <span class="bg-emerald-600 text-white text-[10px] font-black px-2.5 py-1 rounded-lg shadow-sm flex items-center gap-1">
-                    <i class="fa-solid fa-sparkles text-[9px]"></i> جديد
+                    <i class="fa-solid fa-sparkles text-[9px]"></i> {{ __('جديد') }}
                 </span>
             @elseif(!$listing->job_type)
                 <span class="bg-blue-600 text-white text-[10px] font-black px-2.5 py-1 rounded-lg shadow-sm flex items-center gap-1">
-                    <i class="fa-solid fa-clock-rotate-left text-[9px]"></i> مستعمل
+                    <i class="fa-solid fa-clock-rotate-left text-[9px]"></i> {{ __('مستعمل') }}
                 </span>
             @endif
 
             @if($listing->job_type)
                 <span class="bg-sky-600 text-white text-[10px] font-black px-2 py-0.5 rounded-lg shadow-sm">
-                    {{ $listing->job_type === 'vacancy' ? 'فرصة عمل' : 'سيرة ذاتية' }}
+                    {{ $listing->job_type === 'vacancy' ? __('فرصة عمل') : __('سيرة ذاتية') }}
                 </span>
             @endif
 
             @if($listing->is_pinned)
                 <span class="bg-rose-600 text-white text-[10px] font-black px-2 py-0.5 rounded-lg shadow-sm flex items-center gap-1">
-                    <i class="fa-solid fa-thumbtack text-[9px]"></i> مثبت بالأعلى
+                    <i class="fa-solid fa-thumbtack text-[9px]"></i> {{ __('مثبت بالأعلى') }}
                 </span>
             @endif
 
             @if($listing->is_featured)
                 <span class="bg-amber-400 text-slate-950 text-[10px] font-black px-2 py-0.5 rounded-lg shadow-sm flex items-center gap-1">
-                    <i class="fa-solid fa-crown text-[9px]"></i> مميز
+                    <i class="fa-solid fa-crown text-[9px]"></i> {{ __('مميز') }}
                 </span>
             @endif
         </div>
@@ -59,9 +59,9 @@
         <!-- Location Pill -->
         <div class="absolute bottom-2.5 right-2.5 bg-slate-900/80 backdrop-blur-sm text-white text-[10px] font-bold px-2.5 py-1 rounded-md flex items-center gap-1">
             <i class="fa-solid fa-location-dot text-amber-400"></i>
-            <span>{{ $listing->governorate ? $listing->governorate->name_ar : 'سوريا' }}</span>
+            <span>{{ $listing->governorate ? $listing->governorate->local_name : __('سوريا') }}</span>
             @if($listing->region)
-                <span> - {{ $listing->region->name_ar }}</span>
+                <span> - {{ $listing->region->local_name }}</span>
             @endif
         </div>
     </div>
@@ -72,7 +72,7 @@
             <!-- Category & Time -->
             <div class="flex justify-between items-center text-[10px] text-slate-600 font-semibold mb-1.5">
                 <span class="text-brand-500 font-bold bg-brand-50 px-2 py-0.5 rounded">
-                    {{ $listing->category ? $listing->category->name_ar : '' }}
+                    {{ $listing->category ? $listing->category->local_name : '' }}
                 </span>
                 <span>{{ $listing->created_at->diffForHumans() }}</span>
             </div>
@@ -93,19 +93,19 @@
                         {{ number_format($listing->price, 0) }}
                     </span>
                     <span class="text-xs font-bold text-slate-500">
-                        {{ $listing->currency === 'USD' ? '$' : 'ل.س' }}
+                        {{ $listing->currency === 'USD' ? '$' : __('ل.س') }}
                     </span>
                     @if($listing->is_negotiable)
-                        <span class="text-[9px] text-emerald-600 bg-emerald-50 font-bold px-1.5 py-0.5 rounded mr-1">قابل للتفاوض</span>
+                        <span class="text-[9px] text-emerald-600 bg-emerald-50 font-bold px-1.5 py-0.5 rounded mr-1">{{ __('قابل للتفاوض') }}</span>
                     @endif
                 </div>
 
                 <!-- Seller link & avatar -->
                 @if($listing->user)
-                    <a href="{{ route('sellers.show', $listing->user->id) }}" class="flex items-center gap-1 text-[11px] text-slate-500 hover:text-brand-500 transition" title="عرض متجر البائع">
+                    <a href="{{ route('sellers.show', $listing->user->id) }}" class="flex items-center gap-1 text-[11px] text-slate-500 hover:text-brand-500 transition" title="{{ __('عرض متجر البائع') }}">
                         <span class="max-w-[80px] truncate font-medium">{{ $listing->user->name }}</span>
                         @if($listing->user->is_verified)
-                            <i class="fa-solid fa-circle-check text-blue-500 text-[10px]" title="بائع موثق"></i>
+                            <i class="fa-solid fa-circle-check text-blue-500 text-[10px]" title="{{ __('بائع موثق') }}"></i>
                         @endif
                     </a>
                 @endif

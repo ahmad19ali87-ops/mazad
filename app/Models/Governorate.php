@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Governorate extends Model
 {
     use HasFactory;
+    use \App\Models\Concerns\HasLocalizedName;
 
     protected $fillable = [
         'name_ar',

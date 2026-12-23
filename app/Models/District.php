@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class District extends Model
 {
     use HasFactory;
+    use \App\Models\Concerns\HasLocalizedName;
 
     protected $fillable = [
         'region_id',

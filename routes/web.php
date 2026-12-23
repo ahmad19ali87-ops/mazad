@@ -25,6 +25,16 @@ use Illuminate\Support\Facades\Route;
 
 // Public Home & SEO Sitemap
 Route::get('/', [HomeController::class, 'index'])->name('home');
+
+// تبديل لغة الواجهة
+Route::get('/lang/{locale}', function (\Illuminate\Http\Request $request, string $locale) {
+    abort_unless(in_array($locale, \App\Http\Middleware\SetLocale::SUPPORTED, true), 404);
+    $request->session()->put('locale', $locale);
+    cookie()->queue('locale', $locale, 60 * 24 * 365);
+    $previous = url()->previous();
+
+    return redirect(str_starts_with($previous, url('/') . '/') ? $previous : route('home'));
+})->name('language.switch');
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
 
 // Locations AJAX

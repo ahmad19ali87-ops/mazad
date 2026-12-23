@@ -11,6 +11,7 @@ use Illuminate\Support\Str;
 class Subcategory extends Model
 {
     use HasFactory;
+    use \App\Models\Concerns\HasLocalizedName;
 
     protected $fillable = [
         'category_id',

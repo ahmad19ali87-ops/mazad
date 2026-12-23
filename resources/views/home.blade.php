@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'صفقه Safqah | الرئيسية - سوق السلع الجديدة والمستعملة في سوريا')
-@section('meta_description', 'تصفح الإعلانات المبوبة في سوريا: سيارات وعقارات ووظائف وخدمات وسلع جديدة ومستعملة في كل المحافظات. أضف إعلانك مجاناً على صفقه Safqah.')
+@section('title', __('صفقه Safqah | الرئيسية - سوق السلع الجديدة والمستعملة في سوريا'))
+@section('meta_description', __('تصفح الإعلانات المبوبة في سوريا: سيارات وعقارات ووظائف وخدمات وسلع جديدة ومستعملة في كل المحافظات. أضف إعلانك مجاناً على صفقه Safqah.'))
 
 @section('content')
 
@@ -13,14 +13,14 @@
     <div class="max-w-7xl mx-auto relative z-10 text-center">
         <div class="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm border border-white/20 px-3.5 py-1.5 rounded-full text-xs font-semibold text-amber-300 mb-4">
             <i class="fa-solid fa-sparkles"></i>
-            <span>المنصة السورية الأولى لمزادات وسلع البيع والشراء</span>
+            <span>{{ __('المنصة السورية الأولى لمزادات وسلع البيع والشراء') }}</span>
         </div>
         
         <h1 class="text-3xl md:text-5xl font-black mb-3 tracking-tight">
-            سوقك المفتوح لكل السلع في <span class="text-amber-400">سوريا</span>
+            {{ __('سوقك المفتوح لكل السلع في') }} <span class="text-amber-400">{{ __('سوريا') }}</span>
         </h1>
         <p class="text-slate-200 text-sm md:text-base max-w-2xl mx-auto mb-6 font-light">
-            تصفح آلاف الإعلانات المفحوصة، ميز الجديد من المستعمل، تابع بائعيك المفضلين وتواصل فورياً مع أصحاب السلع
+            {{ __('تصفح آلاف الإعلانات المفحوصة، ميز الجديد من المستعمل، تابع بائعيك المفضلين وتواصل فورياً مع أصحاب السلع') }}
         </p>
 
         <!-- Top App Download Badges (Android APK & iOS Soon) -->
@@ -28,8 +28,8 @@
             <a href="{{ route('download.android') }}" class="inline-flex items-center gap-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-4 py-2 rounded-xl text-xs shadow-lg transition transform hover:-translate-y-0.5 border border-emerald-400/40">
                 <i class="fa-brands fa-android text-lg text-white"></i>
                 <div class="text-right">
-                    <span class="block text-[10px] text-emerald-100 font-semibold leading-none">التطبيق المحدث للأندرويد</span>
-                    <span class="font-black text-xs text-white">تحميل التطبيق (APK)</span>
+                    <span class="block text-[10px] text-emerald-100 font-semibold leading-none">{{ __('التطبيق المحدث للأندرويد') }}</span>
+                    <span class="font-black text-xs text-white">{{ __('تحميل التطبيق (APK)') }}</span>
                 </div>
                 <i class="fa-solid fa-circle-down text-xs text-emerald-200 mr-1 animate-bounce"></i>
             </a>
@@ -37,10 +37,10 @@
             <div class="inline-flex items-center gap-2.5 bg-white/10 backdrop-blur-md border border-white/20 text-white px-4 py-2 rounded-xl text-xs select-none">
                 <i class="fa-brands fa-apple text-lg text-slate-200"></i>
                 <div class="text-right">
-                    <span class="block text-[10px] text-slate-300 font-semibold leading-none">تطبيق الآيفون (iOS)</span>
-                    <span class="font-black text-xs text-white">تحميل للآيفون</span>
+                    <span class="block text-[10px] text-slate-300 font-semibold leading-none">{{ __('تطبيق الآيفون (iOS)') }}</span>
+                    <span class="font-black text-xs text-white">{{ __('تحميل للآيفون') }}</span>
                 </div>
-                <span class="bg-amber-400 text-slate-950 text-[10px] px-2 py-0.5 rounded font-black mr-1 shadow-sm">قريباً</span>
+                <span class="bg-amber-400 text-slate-950 text-[10px] px-2 py-0.5 rounded font-black mr-1 shadow-sm">{{ __('قريباً') }}</span>
             </div>
         </div>
 
@@ -49,44 +49,44 @@
             <form action="{{ route('listings.index') }}" method="GET" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
                 <!-- Keyword Input -->
                 <div class="relative">
-                    <label class="block text-[11px] font-bold text-slate-500 mb-1">ماذا تبحث عنه؟</label>
-                    <input type="text" name="q" placeholder="اسم السلعة، الموديل..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                    <label class="block text-[11px] font-bold text-slate-500 mb-1">{{ __('ماذا تبحث عنه؟') }}</label>
+                    <input type="text" name="q" placeholder="{{ __('اسم السلعة، الموديل...') }}" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-brand-500 focus:outline-none">
                 </div>
 
                 <!-- Category -->
                 <div>
-                    <label class="block text-[11px] font-bold text-slate-500 mb-1">القسم</label>
+                    <label class="block text-[11px] font-bold text-slate-500 mb-1">{{ __('القسم') }}</label>
                     <select name="category" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-brand-500 focus:outline-none cursor-pointer">
-                        <option value="">كافة الأقسام</option>
+                        <option value="">{{ __('كافة الأقسام') }}</option>
                         @foreach($categories as $cat)
-                            <option value="{{ $cat->slug }}">{{ $cat->name_ar }}</option>
+                            <option value="{{ $cat->slug }}">{{ $cat->local_name }}</option>
                         @endforeach
                     </select>
                 </div>
 
                 <!-- Governorate -->
                 <div>
-                    <label class="block text-[11px] font-bold text-slate-500 mb-1">المحافظة</label>
+                    <label class="block text-[11px] font-bold text-slate-500 mb-1">{{ __('المحافظة') }}</label>
                     <select name="governorate_id" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-brand-500 focus:outline-none cursor-pointer">
-                        <option value="">كافة المحافظات السورية</option>
+                        <option value="">{{ __('كافة المحافظات السورية') }}</option>
                         @foreach($governorates as $gov)
-                            <option value="{{ $gov->id }}">{{ $gov->name_ar }}</option>
+                            <option value="{{ $gov->id }}">{{ $gov->local_name }}</option>
                         @endforeach
                     </select>
                 </div>
 
                 <!-- Condition & Submit -->
                 <div>
-                    <label class="block text-[11px] font-bold text-slate-500 mb-1">الحالة</label>
+                    <label class="block text-[11px] font-bold text-slate-500 mb-1">{{ __('الحالة') }}</label>
                     <div class="flex gap-2">
                         <select name="condition" class="w-1/2 bg-slate-50 border border-slate-200 rounded-xl px-2 py-2 text-xs focus:ring-2 focus:ring-brand-500 focus:outline-none cursor-pointer">
-                            <option value="">الكل</option>
-                            <option value="new">جديد</option>
-                            <option value="used">مستعمل</option>
+                            <option value="">{{ __('الكل') }}</option>
+                            <option value="new">{{ __('جديد') }}</option>
+                            <option value="used">{{ __('مستعمل') }}</option>
                         </select>
                         <button type="submit" class="w-1/2 bg-brand-500 hover:bg-brand-600 text-white rounded-xl text-xs font-bold py-2 transition shadow flex items-center justify-center gap-1.5">
                             <i class="fa-solid fa-magnifying-glass"></i>
-                            <span>بحث</span>
+                            <span>{{ __('بحث') }}</span>
                         </button>
                     </div>
                 </div>
@@ -96,16 +96,16 @@
         <!-- Quick Stats Pill Badges -->
         <div class="flex flex-wrap justify-center items-center gap-3 mt-6 text-xs text-white/90">
             <span class="bg-white/10 px-3 py-1 rounded-full border border-white/15">
-                <i class="fa-solid fa-boxes-stacked text-amber-400 ml-1"></i> {{ number_format($counts['total']) }} إعلان
+                <i class="fa-solid fa-boxes-stacked text-amber-400 ml-1"></i> {{ number_format($counts['total']) }} {{ __('إعلان') }}
             </span>
             <span class="bg-white/10 px-3 py-1 rounded-full border border-white/15">
-                <i class="fa-solid fa-sparkles text-emerald-400 ml-1"></i> {{ number_format($counts['new']) }} بضاعة جديدة
+                <i class="fa-solid fa-sparkles text-emerald-400 ml-1"></i> {{ number_format($counts['new']) }} {{ __('بضاعة جديدة') }}
             </span>
             <span class="bg-white/10 px-3 py-1 rounded-full border border-white/15">
-                <i class="fa-solid fa-clock-rotate-left text-sky-400 ml-1"></i> {{ number_format($counts['used']) }} مستعمل
+                <i class="fa-solid fa-clock-rotate-left text-sky-400 ml-1"></i> {{ number_format($counts['used']) }} {{ __('مستعمل') }}
             </span>
             <span class="bg-white/10 px-3 py-1 rounded-full border border-white/15">
-                <i class="fa-solid fa-store text-amber-300 ml-1"></i> {{ number_format($counts['sellers']) }} بائع معتمد
+                <i class="fa-solid fa-store text-amber-300 ml-1"></i> {{ number_format($counts['sellers']) }} {{ __('بائع معتمد') }}
             </span>
         </div>
 
@@ -113,15 +113,15 @@
         <div class="flex flex-wrap justify-center items-center gap-2.5 mt-4">
             <a href="{{ route('wanted.index') }}" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-black px-4 py-1.5 rounded-full text-xs shadow-md flex items-center gap-1.5 transition">
                 <i class="fa-solid fa-hand-holding-dollar text-slate-900"></i>
-                <span>قسم طلبات "مطلوب للشراء"</span>
+                <span>{{ __('قسم طلبات "مطلوب للشراء"') }}</span>
             </a>
             <a href="{{ route('jobs.index') }}" class="bg-indigo-600/90 hover:bg-indigo-600 text-white font-bold px-4 py-1.5 rounded-full text-xs border border-indigo-400/30 flex items-center gap-1.5 transition">
                 <i class="fa-solid fa-briefcase text-indigo-300"></i>
-                <span>فرص عمل وباحثون عن عمل</span>
+                <span>{{ __('فرص عمل وباحثون عن عمل') }}</span>
             </a>
             <a href="{{ route('services.index') }}" class="bg-purple-600/90 hover:bg-purple-600 text-white font-bold px-4 py-1.5 rounded-full text-xs border border-purple-400/30 flex items-center gap-1.5 transition">
                 <i class="fa-solid fa-screwdriver-wrench text-purple-300"></i>
-                <span>خدمات وأعمال ومهن</span>
+                <span>{{ __('خدمات وأعمال ومهن') }}</span>
             </a>
         </div>
     </div>
@@ -169,7 +169,7 @@
                     <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent flex flex-col justify-end p-5 sm:p-7">
                         <div class="max-w-xl text-right">
                             <span class="inline-block bg-amber-400 text-slate-950 font-black text-[11px] px-3 py-1 rounded-full shadow mb-2">
-                                {{ $banner->badge_text ?? 'إعلان ممول ⭐' }}
+                                {{ $banner->badge_text ?? __('إعلان ممول ⭐') }}
                             </span>
                             <h3 class="text-lg sm:text-2xl md:text-3xl font-black text-white leading-tight drop-shadow">
                                 {{ $banner->title }}
@@ -209,11 +209,11 @@
 <section class="max-w-7xl mx-auto px-4 py-10">
     <div class="flex justify-between items-end mb-6">
         <div>
-            <h2 class="text-xl md:text-2xl font-black text-slate-900">تصفح حسب الأقسام</h2>
-            <p class="text-xs text-slate-500 mt-1">اختر القسم لاستعراض الفروع والسلع المتاحة</p>
+            <h2 class="text-xl md:text-2xl font-black text-slate-900">{{ __('تصفح حسب الأقسام') }}</h2>
+            <p class="text-xs text-slate-500 mt-1">{{ __('اختر القسم لاستعراض الفروع والسلع المتاحة') }}</p>
         </div>
         <a href="{{ route('listings.index') }}" class="text-xs font-bold text-brand-500 hover:text-brand-600 flex items-center gap-1 group">
-            <span>استعراض كافة السلع</span>
+            <span>{{ __('استعراض كافة السلع') }}</span>
             <i class="fa-solid fa-arrow-left text-[10px] group-hover:-translate-x-1 transition"></i>
         </a>
     </div>
@@ -258,11 +258,11 @@
                 </div>
                 
                 <h3 class="text-xs font-bold text-slate-800 group-hover:text-brand-500 transition line-clamp-1 mb-1">
-                    {{ $category->name_ar }}
+                    {{ $category->local_name }}
                 </h3>
                 
                 <span class="text-[10px] text-slate-600 font-semibold">
-                    {{ $category->listings_count }} إعلان
+                    {{ $category->listings_count }} {{ __('إعلان') }}
                 </span>
             </a>
         @endforeach
@@ -276,10 +276,10 @@
         <div class="flex justify-between items-center mb-6">
             <div class="flex items-center gap-2">
                 <span class="w-3 h-3 rounded-full bg-amber-500 animate-pulse"></span>
-                <h2 class="text-xl md:text-2xl font-black text-slate-900">إعلانات مميزة (VIP)</h2>
+                <h2 class="text-xl md:text-2xl font-black text-slate-900">{{ __('إعلانات مميزة (VIP)') }}</h2>
             </div>
             <a href="{{ route('listings.index', ['featured' => 1]) }}" class="text-xs font-bold text-brand-500 hover:text-brand-600">
-                مشاهدة الكل <i class="fa-solid fa-arrow-left text-[10px]"></i>
+                {{ __('مشاهدة الكل') }} <i class="fa-solid fa-arrow-left text-[10px]"></i>
             </a>
         </div>
 
@@ -296,20 +296,20 @@
 <section class="max-w-7xl mx-auto px-4 py-12">
     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
         <div>
-            <h2 class="text-xl md:text-2xl font-black text-slate-900">أحدث السلع المعروضة للبيع</h2>
-            <p class="text-xs text-slate-500 mt-1">تحديث لحظي لكافة السلع في السوق السوري</p>
+            <h2 class="text-xl md:text-2xl font-black text-slate-900">{{ __('أحدث السلع المعروضة للبيع') }}</h2>
+            <p class="text-xs text-slate-500 mt-1">{{ __('تحديث لحظي لكافة السلع في السوق السوري') }}</p>
         </div>
 
         <!-- Filter Pills: All / New / Used -->
         <div class="flex items-center bg-slate-200/80 p-1 rounded-xl text-xs font-bold">
             <a href="{{ route('listings.index') }}" class="px-3 py-1.5 rounded-lg {{ !request('condition') ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900' }}">
-                الكل
+                {{ __('الكل') }}
             </a>
             <a href="{{ route('listings.index', ['condition' => 'new']) }}" class="px-3 py-1.5 rounded-lg {{ request('condition') == 'new' ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900' }}">
-                <i class="fa-solid fa-certificate text-[10px] ml-1"></i> جديد زيرو
+                <i class="fa-solid fa-certificate text-[10px] ml-1"></i> {{ __('جديد زيرو') }}
             </a>
             <a href="{{ route('listings.index', ['condition' => 'used']) }}" class="px-3 py-1.5 rounded-lg {{ request('condition') == 'used' ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900' }}">
-                <i class="fa-solid fa-recycle text-[10px] ml-1"></i> مستعمل
+                <i class="fa-solid fa-recycle text-[10px] ml-1"></i> {{ __('مستعمل') }}
             </a>
         </div>
     </div>
@@ -323,7 +323,7 @@
 
     <div class="text-center mt-10">
         <a href="{{ route('listings.index') }}" class="inline-flex items-center gap-2 bg-slate-900 hover:bg-brand-500 text-white text-xs font-bold px-6 py-3 rounded-xl transition shadow">
-            <span>استعراض المزيد من السلع والسيارات والعقارات</span>
+            <span>{{ __('استعراض المزيد من السلع والسيارات والعقارات') }}</span>
             <i class="fa-solid fa-arrow-left text-[11px]"></i>
         </a>
     </div>
@@ -335,21 +335,21 @@
         <div class="max-w-xl text-right">
             <div class="inline-flex items-center gap-2 bg-amber-400 text-slate-950 px-3 py-1 rounded-full text-xs font-black mb-3">
                 <i class="fa-solid fa-bell"></i>
-                <span>ميزة جديدة وحصرية</span>
+                <span>{{ __('ميزة جديدة وحصرية') }}</span>
             </div>
-            <h3 class="text-2xl md:text-3xl font-black mb-2">تابع البائعين لتصلك إشعارات فورية!</h3>
+            <h3 class="text-2xl md:text-3xl font-black mb-2">{{ __('تابع البائعين لتصلك إشعارات فورية!') }}</h3>
             <p class="text-xs md:text-sm text-slate-300 leading-relaxed font-light">
-                هل تبحث عن عروض سيارات معينة أو هواتف بأسعار مناسبة؟ اضغط زر <strong>"متابعة"</strong> في صفحة أي بائع أو معرض، وسيصلك إشعار لحظي فور إضافته أي سلعة جديدة مع كامل المواصفات والصور.
+                {{ __('هل تبحث عن عروض سيارات معينة أو هواتف بأسعار مناسبة؟ اضغط زر') }} <strong>"{{ __('متابعة') }}"</strong> {{ __('في صفحة أي بائع أو معرض، وسيصلك إشعار لحظي فور إضافته أي سلعة جديدة مع كامل المواصفات والصور.') }}
             </p>
         </div>
         <div class="flex flex-col sm:flex-row items-center gap-3">
             <a href="{{ route('listings.create') }}" class="w-full sm:w-auto bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs px-5 py-3 rounded-xl transition shadow flex items-center justify-center gap-2">
                 <i class="fa-solid fa-plus-circle"></i>
-                <span>ابدأ البيع الآن مجاناً</span>
+                <span>{{ __('ابدأ البيع الآن مجاناً') }}</span>
             </a>
             <a href="{{ route('register') }}" class="w-full sm:w-auto bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold text-xs px-5 py-3 rounded-xl transition flex items-center justify-center gap-2">
                 <i class="fa-solid fa-user-plus"></i>
-                <span>تسجيل حساب مجاني</span>
+                <span>{{ __('تسجيل حساب مجاني') }}</span>
             </a>
         </div>
     </div>
