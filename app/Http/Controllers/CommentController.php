@@ -18,30 +18,30 @@ class CommentController extends Controller
             if ($request->wantsJson()) {
                 return response()->json(['error' => 'Unauthenticated'], 401);
             }
-            return redirect()->route('login')->with('info', 'يرجى تسجيل الدخول أولاً لإضافة تعليق.');
+            return redirect()->route('login')->with('info', __('يرجى تسجيل الدخول أولاً لإضافة تعليق.'));
         }
 
         $validated = $request->validate([
             'comment' => 'required|string|min:2|max:1000',
             'parent_id' => 'nullable|exists:comments,id',
         ], [
-            'comment.required' => 'يرجى كتابة نص التعليق أو الاستفسار',
+            'comment.required' => __('يرجى كتابة نص التعليق أو الاستفسار'),
         ]);
 
         $listing = Listing::findOrFail($listingId);
 
         if (!$listing->allow_comments) {
             if ($request->wantsJson()) {
-                return response()->json(['error' => 'التعليقات مغلقة على هذه السلعة'], 403);
+                return response()->json(['error' => __('التعليقات مغلقة على هذه السلعة')], 403);
             }
-            return back()->with('error', 'التعليقات مغلقة على هذه السلعة من قبل البائع.');
+            return back()->with('error', __('التعليقات مغلقة على هذه السلعة من قبل البائع.'));
         }
 
         if (\App\Services\ModerationService::hasBlocked($listing->user_id, Auth::id())) {
             if ($request->wantsJson()) {
-                return response()->json(['error' => 'لا يمكنك التعليق على إعلانات هذا المعلن.'], 403);
+                return response()->json(['error' => __('لا يمكنك التعليق على إعلانات هذا المعلن.')], 403);
             }
-            return back()->with('error', 'لا يمكنك التعليق على إعلانات هذا المعلن.');
+            return back()->with('error', __('لا يمكنك التعليق على إعلانات هذا المعلن.'));
         }
 
         // Sanitize comment text
@@ -72,11 +72,11 @@ class CommentController extends Controller
             return response()->json([
                 'success' => true,
                 'comment' => $comment->load('user'),
-                'message' => 'تمت إضافة التعليق بنجاح.',
+                'message' => __('تمت إضافة التعليق بنجاح.'),
             ]);
         }
 
-        return back()->with('success', 'تمت إضافة تعليقك بنجاح.');
+        return back()->with('success', __('تمت إضافة تعليقك بنجاح.'));
     }
 
     public function destroy(int $id): RedirectResponse
@@ -89,7 +89,7 @@ class CommentController extends Controller
 
         $comment->delete();
 
-        return back()->with('success', 'تم حذف التعليق.');
+        return back()->with('success', __('تم حذف التعليق.'));
     }
 }
 

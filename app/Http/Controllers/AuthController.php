@@ -47,7 +47,7 @@ class AuthController extends Controller
         // 1. Check if IP is blocked
         if ($this->securityMonitor->isIpBlocked($ip)) {
             return back()->withErrors([
-                'email' => 'تم حظر اتصالك مؤقتاً لدواعي الأمان والحماية نظراً لمحاولات الدخول الخاطئة المتكررة.',
+                'email' => __('تم حظر اتصالك مؤقتاً لدواعي الأمان والحماية نظراً لمحاولات الدخول الخاطئة المتكررة.'),
             ])->onlyInput('email');
         }
 
@@ -55,9 +55,9 @@ class AuthController extends Controller
             'email' => 'required|email',
             'password' => 'required',
         ], [
-            'email.required' => 'يرجى إدخال البريد الإلكتروني',
-            'email.email' => 'يرجى إدخال بريد إلكتروني صالح',
-            'password.required' => 'يرجى إدخال كلمة المرور',
+            'email.required' => __('يرجى إدخال البريد الإلكتروني'),
+            'email.email' => __('يرجى إدخال بريد إلكتروني صالح'),
+            'password.required' => __('يرجى إدخال كلمة المرور'),
         ]);
 
         $remember = true;
@@ -78,21 +78,21 @@ class AuthController extends Controller
                 session(['pending_verification_email' => $user->email]);
 
                 return redirect()->route('verification.notice', ['email' => $user->email])
-                    ->with('warning', 'حسابك بحاجة إلى تفعيل. لقد أرسلنا رمز تحقق سداسي جديد إلى بريدك الإلكتروني.');
+                    ->with('warning', __('حسابك بحاجة إلى تفعيل. لقد أرسلنا رمز تحقق سداسي جديد إلى بريدك الإلكتروني.'));
             }
 
             // Record successful login & reset counters
             $this->securityMonitor->recordLoginAttempt($ip, $credentials['email'], true, $request->userAgent());
 
             $request->session()->regenerate();
-            return redirect()->intended(route('home'))->with('success', 'مرحباً بك مجدداً، ' . Auth::user()->name);
+            return redirect()->intended(route('home'))->with('success', __('مرحباً بك مجدداً، :name', ['name' => Auth::user()->name]));
         }
 
         // Record failed attempt and trigger automatic brute-force defense
         $this->securityMonitor->recordLoginAttempt($ip, $credentials['email'], false, $request->userAgent());
 
         return back()->withErrors([
-            'email' => 'بيانات تسجيل الدخول غير متطابقة مع سجلاتنا. (محاولات الدخول الخاطئة المتكررة ستعرض عنوان IP للحظر التلقائي)',
+            'email' => __('بيانات تسجيل الدخول غير متطابقة مع سجلاتنا. (محاولات الدخول الخاطئة المتكررة ستعرض عنوان IP للحظر التلقائي)'),
         ])->onlyInput('email');
     }
 
@@ -116,14 +116,14 @@ class AuthController extends Controller
             'whatsapp' => 'nullable|string|max:30',
             'role' => 'nullable|in:user,seller',
         ], [
-            'name.required' => 'يرجى إدخال الاسم الكامل أو اسم المتجر',
-            'email.required' => 'يرجى إدخال البريد الإلكتروني',
-            'email.unique' => 'هذا البريد الإلكتروني مسجل مسبقاً',
-            'phone.required' => 'يرجى إدخال رقم الهاتف للتواصل',
-            'phone.unique' => 'رقم الهاتف مسجل مسبقاً',
-            'password.required' => 'يرجى إدخال كلمة المرور',
-            'password.confirmed' => 'كلمة المرور وتأكيدها غير متطابقين',
-            'password.min' => 'يجب ألا تقل كلمة المرور عن 6 خانات',
+            'name.required' => __('يرجى إدخال الاسم الكامل أو اسم المتجر'),
+            'email.required' => __('يرجى إدخال البريد الإلكتروني'),
+            'email.unique' => __('هذا البريد الإلكتروني مسجل مسبقاً'),
+            'phone.required' => __('يرجى إدخال رقم الهاتف للتواصل'),
+            'phone.unique' => __('رقم الهاتف مسجل مسبقاً'),
+            'password.required' => __('يرجى إدخال كلمة المرور'),
+            'password.confirmed' => __('كلمة المرور وتأكيدها غير متطابقين'),
+            'password.min' => __('يجب ألا تقل كلمة المرور عن 6 خانات'),
         ]);
 
         $verificationCode = (string) random_int(100000, 999999);
@@ -148,7 +148,7 @@ class AuthController extends Controller
         session(['pending_verification_email' => $user->email]);
 
         return redirect()->route('verification.notice', ['email' => $user->email])
-            ->with('success', 'تم إنشاء الحساب بنجاح! تم إرسال رمز التحقق السداسي إلى بريدك الإلكتروني لتفعيل الحساب.');
+            ->with('success', __('تم إنشاء الحساب بنجاح! تم إرسال رمز التحقق السداسي إلى بريدك الإلكتروني لتفعيل الحساب.'));
     }
 
     /**
@@ -163,7 +163,7 @@ class AuthController extends Controller
 
         $user = User::where('email', $email)->first();
         if ($user && $user->is_verified) {
-            return redirect()->route('home')->with('info', 'حسابك مفعل بالفعل، يمكنك تسجيل الدخول.');
+            return redirect()->route('home')->with('info', __('حسابك مفعل بالفعل، يمكنك تسجيل الدخول.'));
         }
 
         return view('auth.verify-email', compact('email'));
@@ -178,26 +178,26 @@ class AuthController extends Controller
             'email' => 'required|email',
             'code' => 'required|string|size:6',
         ], [
-            'code.required' => 'يرجى إدخال رمز التحقق السداسي',
-            'code.size' => 'رمز التحقق يجب أن يتكون من 6 أرقام بالضبط',
+            'code.required' => __('يرجى إدخال رمز التحقق السداسي'),
+            'code.size' => __('رمز التحقق يجب أن يتكون من 6 أرقام بالضبط'),
         ]);
 
         $user = User::where('email', $request->email)->first();
 
         if (!$user) {
-            return back()->withErrors(['code' => 'المستخدم غير مسجل'])->withInput();
+            return back()->withErrors(['code' => __('المستخدم غير مسجل')])->withInput();
         }
 
         if ($user->is_verified) {
-            return redirect()->route('login')->with('info', 'الحساب مفعل بالفعل، يرجى تسجيل الدخول.');
+            return redirect()->route('login')->with('info', __('الحساب مفعل بالفعل، يرجى تسجيل الدخول.'));
         }
 
         if ($user->verification_code !== trim($request->code)) {
-            return back()->withErrors(['code' => 'رمز التحقق غير صحيح، يرجى التأكد وإعادة المحاولة.'])->withInput();
+            return back()->withErrors(['code' => __('رمز التحقق غير صحيح، يرجى التأكد وإعادة المحاولة.')])->withInput();
         }
 
         if ($user->verification_code_expires_at && $user->verification_code_expires_at->isPast()) {
-            return back()->withErrors(['code' => 'انتهت صلاحية رمز التحقق (الصلاحية 15 دقيقة). يرجى الضغط على زر إعادة الإرسال.'])->withInput();
+            return back()->withErrors(['code' => __('انتهت صلاحية رمز التحقق (الصلاحية 15 دقيقة). يرجى الضغط على زر إعادة الإرسال.')])->withInput();
         }
 
         // Activate user
@@ -211,7 +211,7 @@ class AuthController extends Controller
         session()->forget('pending_verification_email');
         Auth::login($user, true);
 
-        return redirect()->route('home')->with('success', 'تهانينا ' . $user->name . '! تم تفعيل حسابك بنجاح وأصبحت جاهزاً للاستخدام.');
+        return redirect()->route('home')->with('success', __('تهانينا :name! تم تفعيل حسابك بنجاح وأصبحت جاهزاً للاستخدام.', ['name' => $user->name]));
     }
 
     /**
@@ -221,16 +221,16 @@ class AuthController extends Controller
     {
         $email = $request->input('email') ?? session('pending_verification_email');
         if (!$email) {
-            return back()->withErrors(['code' => 'يرجى تحديد البريد الإلكتروني']);
+            return back()->withErrors(['code' => __('يرجى تحديد البريد الإلكتروني')]);
         }
 
         $user = User::where('email', $email)->first();
         if (!$user) {
-            return back()->withErrors(['code' => 'المستخدم غير مسجل']);
+            return back()->withErrors(['code' => __('المستخدم غير مسجل')]);
         }
 
         if ($user->is_verified) {
-            return redirect()->route('login')->with('info', 'الحساب مفعل بالفعل.');
+            return redirect()->route('login')->with('info', __('الحساب مفعل بالفعل.'));
         }
 
         $newCode = (string) random_int(100000, 999999);
@@ -241,7 +241,7 @@ class AuthController extends Controller
 
         $this->authMailService->sendVerificationCode($user, $newCode);
 
-        return back()->with('success', 'تم إرسال رمز تحقق سداسي جديد إلى بريدك الإلكتروني بنجاح.');
+        return back()->with('success', __('تم إرسال رمز تحقق سداسي جديد إلى بريدك الإلكتروني بنجاح.'));
     }
 
     /**
@@ -263,14 +263,14 @@ class AuthController extends Controller
         $request->validate([
             'email' => 'required|email',
         ], [
-            'email.required' => 'يرجى إدخال البريد الإلكتروني',
-            'email.email' => 'يرجى إدخال بريد إلكتروني صالح',
+            'email.required' => __('يرجى إدخال البريد الإلكتروني'),
+            'email.email' => __('يرجى إدخال بريد إلكتروني صالح'),
         ]);
 
         $user = User::where('email', $request->email)->first();
 
         if (!$user) {
-            return back()->withErrors(['email' => 'لم نتمكن من العثور على حساب مسجل بهذا البريد الإلكتروني.'])->withInput();
+            return back()->withErrors(['email' => __('لم نتمكن من العثور على حساب مسجل بهذا البريد الإلكتروني.')])->withInput();
         }
 
         $resetCode = (string) random_int(100000, 999999);
@@ -290,7 +290,7 @@ class AuthController extends Controller
         $this->authMailService->sendPasswordReset($user, $resetCode, $resetUrl);
 
         return redirect()->route('password.reset', ['email' => $user->email])
-            ->with('success', 'تم إرسال رمز الاستعادة ورابط التعيين إلى بريدك الإلكتروني. يرجى مراجعة بريدك.');
+            ->with('success', __('تم إرسال رمز الاستعادة ورابط التعيين إلى بريدك الإلكتروني. يرجى مراجعة بريدك.'));
     }
 
     /**
@@ -319,23 +319,23 @@ class AuthController extends Controller
             'code' => 'nullable|string',
             'token' => 'nullable|string',
         ], [
-            'email.required' => 'يرجى إدخال البريد الإلكتروني',
-            'password.required' => 'يرجى إدخال كلمة المرور الجديدة',
-            'password.confirmed' => 'تأكيد كلمة المرور غير متطابق',
-            'password.min' => 'يجب ألا تقل كلمة المرور عن 6 أحرف',
+            'email.required' => __('يرجى إدخال البريد الإلكتروني'),
+            'password.required' => __('يرجى إدخال كلمة المرور الجديدة'),
+            'password.confirmed' => __('تأكيد كلمة المرور غير متطابق'),
+            'password.min' => __('يجب ألا تقل كلمة المرور عن 6 أحرف'),
         ]);
 
         if (!$request->filled('code') && !$request->filled('token')) {
-            return back()->withErrors(['code' => 'يرجى إدخال رمز التحقق السداسي أو استخدام الرابط المرسل لبريدك الإلكتروني'])->withInput();
+            return back()->withErrors(['code' => __('يرجى إدخال رمز التحقق السداسي أو استخدام الرابط المرسل لبريدك الإلكتروني')])->withInput();
         }
 
         $user = User::where('email', $request->email)->first();
         if (!$user) {
-            return back()->withErrors(['email' => 'المستخدم غير مسجل'])->withInput();
+            return back()->withErrors(['email' => __('المستخدم غير مسجل')])->withInput();
         }
 
         if ($user->password_reset_expires_at && $user->password_reset_expires_at->isPast()) {
-            return back()->withErrors(['code' => 'انتهت صلاحية رمز ورابط الاستعادة (الصلاحية 15 دقيقة). يرجى طلب استعادة جديدة.'])->withInput();
+            return back()->withErrors(['code' => __('انتهت صلاحية رمز ورابط الاستعادة (الصلاحية 15 دقيقة). يرجى طلب استعادة جديدة.')])->withInput();
         }
 
         $valid = false;
@@ -351,7 +351,7 @@ class AuthController extends Controller
         }
 
         if (!$valid) {
-            return back()->withErrors(['code' => 'رمز التحقق أو رابط الاستعادة غير صالح'])->withInput();
+            return back()->withErrors(['code' => __('رمز التحقق أو رابط الاستعادة غير صالح')])->withInput();
         }
 
         // Update password and clear reset data
@@ -368,7 +368,7 @@ class AuthController extends Controller
         $user->forceFill(['remember_token' => Str::random(60)])->save();
         Auth::login($user, true);
 
-        return redirect()->route('home')->with('success', 'تمت إعادة تعيين كلمة المرور بنجاح وتم تسجيل دخولك.');
+        return redirect()->route('home')->with('success', __('تمت إعادة تعيين كلمة المرور بنجاح وتم تسجيل دخولك.'));
     }
 
     /**
@@ -378,7 +378,7 @@ class AuthController extends Controller
     {
         if (empty(config('services.google.client_id')) || empty(config('services.google.client_secret'))) {
             return redirect()->route('login')->withErrors([
-                'email' => 'إعدادات تسجيل الدخول عبر Google غير مكتملة في الخادم.',
+                'email' => __('إعدادات تسجيل الدخول عبر Google غير مكتملة في الخادم.'),
             ]);
         }
 
@@ -411,7 +411,7 @@ class AuthController extends Controller
             }
 
             return redirect()->route('login')->withErrors([
-                'email' => 'تعذر إتمام الدخول عبر Google: ' . $e->getMessage(),
+                'email' => __('تعذر إتمام الدخول عبر Google') . ': ' . $e->getMessage(),
             ]);
         }
 
@@ -462,7 +462,7 @@ class AuthController extends Controller
 
         Auth::login($user, true);
 
-        return redirect()->intended(route('home'))->with('success', 'تم تسجيل الدخول بحساب Google بنجاح! أهلاً بك، ' . $user->name);
+        return redirect()->intended(route('home'))->with('success', __('تم تسجيل الدخول بحساب Google بنجاح! أهلاً بك، :name', ['name' => $user->name]));
     }
 
     /**
@@ -507,7 +507,7 @@ class AuthController extends Controller
 
         Auth::login($user, true);
 
-        return redirect()->intended(route('home'))->with('success', 'تم تسجيل الدخول بحساب Google بنجاح! أهلاً بك، ' . $user->name);
+        return redirect()->intended(route('home'))->with('success', __('تم تسجيل الدخول بحساب Google بنجاح! أهلاً بك، :name', ['name' => $user->name]));
     }
 
     /**
@@ -570,11 +570,11 @@ class AuthController extends Controller
             'avatar' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
             'new_password' => 'nullable|min:6|confirmed',
         ], [
-            'name.required' => 'يرجى إدخال اسم المستخدم',
-            'phone.required' => 'يرجى إدخال رقم الهاتف',
-            'phone.unique' => 'رقم الهاتف مستخدم مسبقاً بحساب آخر',
-            'new_password.min' => 'كلمة المرور الجديدة يجب ألا تقل عن 6 أحرف',
-            'new_password.confirmed' => 'تأكيد كلمة المرور غير متطابق',
+            'name.required' => __('يرجى إدخال اسم المستخدم'),
+            'phone.required' => __('يرجى إدخال رقم الهاتف'),
+            'phone.unique' => __('رقم الهاتف مستخدم مسبقاً بحساب آخر'),
+            'new_password.min' => __('كلمة المرور الجديدة يجب ألا تقل عن 6 أحرف'),
+            'new_password.confirmed' => __('تأكيد كلمة المرور غير متطابق'),
         ]);
 
         $updateData = [
@@ -597,7 +597,7 @@ class AuthController extends Controller
 
         $user->update($updateData);
 
-        return back()->with('success', 'تم حفظ وتحديث بيانات حسابك ومعلومات التواصل بنجاح.');
+        return back()->with('success', __('تم حفظ وتحديث بيانات حسابك ومعلومات التواصل بنجاح.'));
     }
 
     public function deleteAccount(Request $request): RedirectResponse
@@ -608,7 +608,7 @@ class AuthController extends Controller
 
         $user = Auth::user();
         if ($user->isAdmin()) {
-            return back()->with('error', 'لا يمكن حذف حساب المدير من هنا حمايةً للنظام.');
+            return back()->with('error', __('لا يمكن حذف حساب المدير من هنا حمايةً للنظام.'));
         }
 
         DB::transaction(function () use ($user) {
@@ -628,7 +628,7 @@ class AuthController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('home')->with('info', 'تم حذف حسابك وجميع بياناتك وإعلاناتك نهائياً.');
+        return redirect()->route('home')->with('info', __('تم حذف حسابك وجميع بياناتك وإعلاناتك نهائياً.'));
     }
 
     public function logout(Request $request): RedirectResponse
@@ -637,7 +637,7 @@ class AuthController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('home')->with('info', 'تم تسجيل الخروج بنجاح.');
+        return redirect()->route('home')->with('info', __('تم تسجيل الخروج بنجاح.'));
     }
 
     public function myListings(): View|RedirectResponse

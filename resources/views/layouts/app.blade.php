@@ -120,6 +120,8 @@
         [dir="ltr"] .text-right { text-align: left; }
         [dir="ltr"] .fa-arrow-left, [dir="ltr"] .fa-arrow-right { transform: scaleX(-1); }
         [dir="ltr"] .border-r-4 { border-right-width: 0; border-left-width: 4px; }
+        [dir="ltr"] #comments-section .pr-10 { padding-right: 0; padding-left: 2.5rem; }
+        [dir="ltr"] #comments-section .mr-8 { margin-right: 0; margin-left: 2rem; }
         [dir="ltr"] .ltr-search-input { border-radius: .75rem 0 0 .75rem; padding-left: 2.5rem; padding-right: .75rem; }
         [dir="ltr"] .ltr-search-icon { right: auto; left: .75rem; }
         [dir="ltr"] .ltr-search-button { border-radius: 0 .75rem .75rem 0; }

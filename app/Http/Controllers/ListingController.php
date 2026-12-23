@@ -181,7 +181,7 @@ class ListingController extends Controller
             $isOwnerOrAdmin = Auth::check() && (Auth::id() === $listing->user_id || Auth::user()->isAdmin());
             if (!$isOwnerOrAdmin) {
                 return redirect()->route('home')
-                    ->with('info', 'هذا الإعلان قيد المراجعة والتدقيق حالياً من قبل إدارة الموقع وسيتاح للجمهور قريباً.');
+                    ->with('info', __('هذا الإعلان قيد المراجعة والتدقيق حالياً من قبل إدارة الموقع وسيتاح للجمهور قريباً.'));
             }
         }
 
@@ -208,7 +208,7 @@ class ListingController extends Controller
     public function create(): View|RedirectResponse
     {
         if (!Auth::check()) {
-            return redirect()->route('login')->with('info', 'يرجى تسجيل الدخول أو إنشاء حساب لعرض سلعتك للبيع.');
+            return redirect()->route('login')->with('info', __('يرجى تسجيل الدخول أو إنشاء حساب لعرض سلعتك للبيع.'));
         }
 
         $categories = Category::with('subcategories')->where('is_active', true)->orderBy('sort_order')->get();
@@ -257,16 +257,16 @@ class ListingController extends Controller
         }
 
         $validated = $request->validate($rules, [
-            'title.required' => 'يرجى إدخال عنوان الإعلان أو السلعة',
-            'category_id.required' => 'يرجى اختيار القسم الرئيسي',
-            'price.required' => 'يرجى تحديد السعر / الراتب / الميزانية',
-            'description.required' => 'يرجى كتابة وصف تفصيلي للإعلان',
-            'governorate_id.required' => 'يرجى اختيار المحافظة',
-            'images.required' => 'يرجى رفع صورة واحدة على الأقل للإعلان المعروض',
-            'images.*.image' => 'يجب أن تكون الملفات المرفوعة صوراً صالحة',
-            'images.*.max' => 'حجم الصورة لا يجب أن يتجاوز 5 ميجابايت',
-            'terms_accepted.required' => 'يجب الموافقة على إخلاء مسؤولية المنصة وتحمل مسؤولية المعلن قبل النشر',
-            'terms_accepted.accepted' => 'يجب الموافقة على إخلاء مسؤولية المنصة وتحمل مسؤولية المعلن قبل النشر',
+            'title.required' => __('يرجى إدخال عنوان الإعلان أو السلعة'),
+            'category_id.required' => __('يرجى اختيار القسم الرئيسي'),
+            'price.required' => __('يرجى تحديد السعر / الراتب / الميزانية'),
+            'description.required' => __('يرجى كتابة وصف تفصيلي للإعلان'),
+            'governorate_id.required' => __('يرجى اختيار المحافظة'),
+            'images.required' => __('يرجى رفع صورة واحدة على الأقل للإعلان المعروض'),
+            'images.*.image' => __('يجب أن تكون الملفات المرفوعة صوراً صالحة'),
+            'images.*.max' => __('حجم الصورة لا يجب أن يتجاوز 5 ميجابايت'),
+            'terms_accepted.required' => __('يجب الموافقة على إخلاء مسؤولية المنصة وتحمل مسؤولية المعلن قبل النشر'),
+            'terms_accepted.accepted' => __('يجب الموافقة على إخلاء مسؤولية المنصة وتحمل مسؤولية المعلن قبل النشر'),
         ]);
 
         // Auto-sync job_type & default condition for non-physical types
@@ -318,11 +318,11 @@ class ListingController extends Controller
 
         if ($listing->status === 'pending') {
             return redirect()->route('dashboard')
-                ->with('info', 'تم استلام إعلانك بنجاح! الإعلان قيد المراجعة والتدقيق من قبل إدارة الموقع وسيتم نشره فور اعتماده.');
+                ->with('info', __('تم استلام إعلانك بنجاح! الإعلان قيد المراجعة والتدقيق من قبل إدارة الموقع وسيتم نشره فور اعتماده.'));
         }
 
         return redirect()->route('listings.show', $listing->slug)
-            ->with('success', 'تم نشر إعلانك بنجاح! تم إشعار المتابعين أيضاً.');
+            ->with('success', __('تم نشر إعلانك بنجاح! تم إشعار المتابعين أيضاً.'));
     }
 
     public function edit(int $id): View|RedirectResponse
@@ -330,7 +330,7 @@ class ListingController extends Controller
         $listing = Listing::with(['images'])->findOrFail($id);
 
         if (!Auth::check() || (Auth::id() !== $listing->user_id && !Auth::user()->isAdmin())) {
-            abort(403, 'غير مصرح لك بتعديل هذا الإعلان');
+            abort(403, __('غير مصرح لك بتعديل هذا الإعلان'));
         }
 
         $categories = Category::with('subcategories')->where('is_active', true)->orderBy('sort_order')->get();
@@ -344,7 +344,7 @@ class ListingController extends Controller
         $listing = Listing::findOrFail($id);
 
         if (!Auth::check() || (Auth::id() !== $listing->user_id && !Auth::user()->isAdmin())) {
-            abort(403, 'غير مصرح لك بتعديل هذا الإعلان');
+            abort(403, __('غير مصرح لك بتعديل هذا الإعلان'));
         }
 
         $validated = $request->validate([
@@ -396,7 +396,7 @@ class ListingController extends Controller
         $images = $request->file('images', []);
         $this->listingService->updateListing($listing, $validated, $images);
 
-        return redirect()->route('listings.show', $listing->slug)->with('success', 'تم حفظ تعديلات الإعلان بنجاح.');
+        return redirect()->route('listings.show', $listing->slug)->with('success', __('تم حفظ تعديلات الإعلان بنجاح.'));
     }
 
     public function destroy(Request $request, int $id): RedirectResponse
@@ -411,10 +411,10 @@ class ListingController extends Controller
 
         $referer = $request->headers->get('referer', '');
         if (str_contains($referer, '/listings/' . $listing->slug) || str_contains($referer, '/listings/' . $listing->id)) {
-            return redirect()->route('dashboard')->with('success', 'تم حذف الإعلان بنجاح.');
+            return redirect()->route('dashboard')->with('success', __('تم حذف الإعلان بنجاح.'));
         }
 
-        return redirect()->back()->with('success', 'تم حذف الإعلان بنجاح.');
+        return redirect()->back()->with('success', __('تم حذف الإعلان بنجاح.'));
     }
 
     public function toggleFavorite(int $id): RedirectResponse
@@ -426,10 +426,10 @@ class ListingController extends Controller
         $user = Auth::user();
         if ($user->savedListings()->where('listing_id', $id)->exists()) {
             $user->savedListings()->detach($id);
-            $msg = 'تمت إزالة السلعة من المفضلة.';
+            $msg = __('تمت إزالة السلعة من المفضلة.');
         } else {
             $user->savedListings()->attach($id);
-            $msg = 'تمت إضافة السلعة إلى قائمة المفضلة بنجاح.';
+            $msg = __('تمت إضافة السلعة إلى قائمة المفضلة بنجاح.');
         }
 
         return back()->with('info', $msg);
@@ -447,7 +447,7 @@ class ListingController extends Controller
         $listing->status = $listing->is_sold ? 'sold' : 'active';
         $listing->save();
 
-        $msg = $listing->is_sold ? 'تم تمييز السلعة كـ "تم البيع" بنجاح.' : 'تمت إعادة تنشيط السلعة في السوق.';
+        $msg = $listing->is_sold ? __('تم تمييز السلعة كـ "تم البيع" بنجاح.') : __('تمت إعادة تنشيط السلعة في السوق.');
         return back()->with('success', $msg);
     }
 }
