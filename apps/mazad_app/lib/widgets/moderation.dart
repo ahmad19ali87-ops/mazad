@@ -1,3 +1,4 @@
+import '../i18n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'support_tickets.dart';
 
@@ -29,7 +30,7 @@ Future<void> showReportDialog(
     context: context,
     builder: (ctx) => StatefulBuilder(
       builder: (ctx, setDialogState) => AlertDialog(
-        title: const Text('إبلاغ عن محتوى', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
+        title: Text(tr('إبلاغ عن محتوى'), style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -39,7 +40,7 @@ Future<void> showReportDialog(
                 children: [
                   for (final entry in _reportReasons.entries)
                     ChoiceChip(
-                      label: Text(entry.value, style: const TextStyle(fontSize: 11)),
+                      label: Text(tr(entry.value), style: const TextStyle(fontSize: 11)),
                       selected: reason == entry.key,
                       onSelected: (_) => setDialogState(() => reason = entry.key),
                     ),
@@ -50,14 +51,14 @@ Future<void> showReportDialog(
                 maxLength: 1000,
                 maxLines: 3,
                 onChanged: (value) => details = value,
-                decoration: const InputDecoration(hintText: 'تفاصيل (اختياري)', border: OutlineInputBorder()),
+                decoration: InputDecoration(hintText: tr('تفاصيل (اختياري)'), border: OutlineInputBorder()),
               ),
             ],
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('إلغاء')),
-          TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('إرسال البلاغ')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('إلغاء'))),
+          TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text(tr('إرسال البلاغ'))),
         ],
       ),
     ),
@@ -70,7 +71,7 @@ Future<void> showReportDialog(
     'reason': reason,
     'details': details.trim(),
   });
-  if (context.mounted) _notify(context, res['message']?.toString() ?? 'تعذر إرسال البلاغ');
+  if (context.mounted) _notify(context, serverText(res['message']) ?? tr('تعذر إرسال البلاغ'));
 }
 
 /// Asks for confirmation, then blocks the user. Returns true on success.
@@ -78,18 +79,18 @@ Future<bool> confirmAndBlock(BuildContext context, SupportApi api, int userId) a
   final confirmed = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
-      title: const Text('حظر هذا المستخدم؟', style: TextStyle(fontSize: 15)),
-      content: const Text('لن تظهر لك إعلاناته ولا تعليقاته.'),
+      title: Text(tr('حظر هذا المستخدم؟'), style: TextStyle(fontSize: 15)),
+      content: Text(tr('لن تظهر لك إعلاناته ولا تعليقاته.')),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('إلغاء')),
-        TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('حظر')),
+        TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('إلغاء'))),
+        TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text(tr('حظر'))),
       ],
     ),
   );
   if (confirmed != true) return false;
 
   final res = await api.post('/users/$userId/block');
-  if (context.mounted) _notify(context, res['message']?.toString() ?? 'تعذر الحظر');
+  if (context.mounted) _notify(context, serverText(res['message']) ?? tr('تعذر الحظر'));
   return res['success'] == true;
 }
 
@@ -131,23 +132,23 @@ class _BlockedUsersScreenState extends State<BlockedUsersScreen> {
   Future<void> _unblock(int userId) async {
     final res = await widget.api.post('/users/$userId/unblock');
     if (!mounted) return;
-    _notify(context, res['message']?.toString() ?? 'تعذر إلغاء الحظر');
+    _notify(context, serverText(res['message']) ?? tr('تعذر إلغاء الحظر'));
     _load();
   }
 
   Widget _buildBody() {
     if (_loading) return const Center(child: CircularProgressIndicator(color: _maroon));
     if (_error != null) return Center(child: Text(_error!));
-    if (_users.isEmpty) return const Center(child: Text('لم تحظر أحداً'));
+    if (_users.isEmpty) return Center(child: Text(tr('لم تحظر أحداً')));
 
     return ListView(
       children: [
         for (final user in _users)
           ListTile(
-            title: Text(user['name']?.toString() ?? 'مستخدم'),
+            title: Text(user['name']?.toString() ?? tr('مستخدم')),
             trailing: TextButton(
               onPressed: () => _unblock((user['id'] as num).toInt()),
-              child: const Text('إلغاء الحظر'),
+              child: Text(tr('إلغاء الحظر')),
             ),
           ),
       ],
@@ -158,7 +159,7 @@ class _BlockedUsersScreenState extends State<BlockedUsersScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('المستخدمون المحظورون', style: TextStyle(fontSize: 15)),
+        title: Text(tr('المستخدمون المحظورون'), style: TextStyle(fontSize: 15)),
         backgroundColor: Colors.white,
         foregroundColor: _maroon,
       ),

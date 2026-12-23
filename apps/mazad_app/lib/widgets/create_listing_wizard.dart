@@ -1,3 +1,4 @@
+import '../i18n/l10n.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
@@ -75,46 +76,46 @@ class _CreateListingWizardViewState extends State<CreateListingWizardView> {
   List<dynamic> _governorates = [];
   List<dynamic> _regions = [];
 
-  static const List<Map<String, dynamic>> _adTypeMeta = [
+  static List<Map<String, dynamic>> get _adTypeMeta => [
     {
       'value': 'sale',
-      'title': 'بيع',
-      'subtitle': 'عرض سلعة أو عقار أو سيارة للبيع',
+      'title': tr('بيع'),
+      'subtitle': tr('عرض سلعة أو عقار أو سيارة للبيع'),
       'icon': Icons.sell_rounded,
       'color': Color(0xFF059669),
     },
     {
       'value': 'wanted',
-      'title': 'شراء (مطلوب)',
-      'subtitle': 'أبحث عن سلعة للشراء بميزانية محددة',
+      'title': tr('شراء (مطلوب)'),
+      'subtitle': tr('أبحث عن سلعة للشراء بميزانية محددة'),
       'icon': Icons.shopping_bag_rounded,
       'color': Color(0xFFD97706),
     },
     {
       'value': 'rent',
-      'title': 'تأجير',
-      'subtitle': 'عرض شقة أو محل أو سيارة للإيجار',
+      'title': tr('تأجير'),
+      'subtitle': tr('عرض شقة أو محل أو سيارة للإيجار'),
       'icon': Icons.vpn_key_rounded,
       'color': Color(0xFF2563EB),
     },
     {
       'value': 'rent_wanted',
-      'title': 'استئجار (مطلوب)',
-      'subtitle': 'أبحث عن عقار أو سيارة للاستئجار',
+      'title': tr('استئجار (مطلوب)'),
+      'subtitle': tr('أبحث عن عقار أو سيارة للاستئجار'),
       'icon': Icons.home_work_rounded,
       'color': Color(0xFF7C3AED),
     },
     {
       'value': 'job_seek',
-      'title': 'بحث عن وظيفة',
-      'subtitle': 'سيرة ذاتية وخبرة والراتب المتوقع',
+      'title': tr('بحث عن وظيفة'),
+      'subtitle': tr('سيرة ذاتية وخبرة والراتب المتوقع'),
       'icon': Icons.person_search_rounded,
       'color': Color(0xFF4F46E5),
     },
     {
       'value': 'job_offer',
-      'title': 'عرض عمل (توظيف)',
-      'subtitle': 'إعلان وظيفة شاغرة والراتب المعروض',
+      'title': tr('عرض عمل (توظيف)'),
+      'subtitle': tr('إعلان وظيفة شاغرة والراتب المعروض'),
       'icon': Icons.work_rounded,
       'color': Color(0xFF8B1D30),
     },
@@ -170,51 +171,51 @@ class _CreateListingWizardViewState extends State<CreateListingWizardView> {
   String get _priceFieldLabel {
     switch (_listingType) {
       case 'wanted':
-        return 'الميزانية المتوقعة للشراء *';
+        return tr('الميزانية المتوقعة للشراء *');
       case 'rent':
-        return 'قيمة الإيجار المطلوب *';
+        return tr('قيمة الإيجار المطلوب *');
       case 'rent_wanted':
-        return 'ميزانية الإيجار المتوقعة *';
+        return tr('ميزانية الإيجار المتوقعة *');
       case 'job_seek':
-        return 'الراتب المتوقع *';
+        return tr('الراتب المتوقع *');
       case 'job_offer':
-        return 'الراتب المعروض *';
+        return tr('الراتب المعروض *');
       default:
-        return 'السعر المطلوب *';
+        return tr('السعر المطلوب *');
     }
   }
 
   String get _titleFieldLabel {
     switch (_listingType) {
       case 'wanted':
-        return 'ما الذي ترغب بشرائه؟ *';
+        return tr('ما الذي ترغب بشرائه؟ *');
       case 'rent':
-        return 'عنوان العقار أو السلعة للإيجار *';
+        return tr('عنوان العقار أو السلعة للإيجار *');
       case 'rent_wanted':
-        return 'عنوان طلب الاستئجار *';
+        return tr('عنوان طلب الاستئجار *');
       case 'job_seek':
-        return 'المسمى الوظيفي أو التخصص المطلوب *';
+        return tr('المسمى الوظيفي أو التخصص المطلوب *');
       case 'job_offer':
-        return 'المسمى الوظيفي الشاغر *';
+        return tr('المسمى الوظيفي الشاغر *');
       default:
-        return 'اسم القطعة أو السلعة المعروضة للبيع *';
+        return tr('اسم القطعة أو السلعة المعروضة للبيع *');
     }
   }
 
   String get _titleHint {
     switch (_listingType) {
       case 'wanted':
-        return 'مثال: مطلوب سيارة كيا أو آيفون 15 نظيف';
+        return tr('مثال: مطلوب سيارة كيا أو آيفون 15 نظيف');
       case 'rent':
-        return 'مثال: شقة مفروشة للإيجار في المالكي';
+        return tr('مثال: شقة مفروشة للإيجار في المالكي');
       case 'rent_wanted':
-        return 'مثال: مطلوب شقة عائلية للإيجار السنوي';
+        return tr('مثال: مطلوب شقة عائلية للإيجار السنوي');
       case 'job_seek':
-        return 'مثال: محاسب مالي بخبرة 5 سنوات';
+        return tr('مثال: محاسب مالي بخبرة 5 سنوات');
       case 'job_offer':
-        return 'مثال: مطلوب موظف مبيعات لشركة تجارية';
+        return tr('مثال: مطلوب موظف مبيعات لشركة تجارية');
       default:
-        return 'مثال: هيونداي توسان 2023 خالية العلام';
+        return tr('مثال: هيونداي توسان 2023 خالية العلام');
     }
   }
 
@@ -295,23 +296,23 @@ class _CreateListingWizardViewState extends State<CreateListingWizardView> {
 
   void _onNextFromStep2() {
     if (_selectedCategoryId == null) {
-      _showMsg('يرجى اختيار القسم الرئيسي أولاً', isError: true);
+      _showMsg(tr('يرجى اختيار القسم الرئيسي أولاً'), isError: true);
       return;
     }
     if (_titleController.text.trim().length < 5) {
-      _showMsg('يرجى كتابة عنوان واضح (5 أحرف على الأقل)', isError: true);
+      _showMsg(tr('يرجى كتابة عنوان واضح (5 أحرف على الأقل)'), isError: true);
       return;
     }
     if (_priceController.text.trim().isEmpty) {
-      _showMsg('يرجى تحديد القيمة المالية (السعر / الراتب / الميزانية)', isError: true);
+      _showMsg(tr('يرجى تحديد القيمة المالية (السعر / الراتب / الميزانية)'), isError: true);
       return;
     }
     if (_selectedGovernorateId == null) {
-      _showMsg('يرجى اختيار المحافظة السورية', isError: true);
+      _showMsg(tr('يرجى اختيار المحافظة السورية'), isError: true);
       return;
     }
     if (_descController.text.trim().length < 15) {
-      _showMsg('يرجى كتابة وصف تفصيلي لا يقل عن 15 حرفاً', isError: true);
+      _showMsg(tr('يرجى كتابة وصف تفصيلي لا يقل عن 15 حرفاً'), isError: true);
       return;
     }
     setState(() => _step = 3);
@@ -319,18 +320,18 @@ class _CreateListingWizardViewState extends State<CreateListingWizardView> {
 
   Future<void> _submitListing() async {
     if (!widget.isLoggedIn) {
-      _showMsg('يرجى تسجيل الدخول أولاً لنشر الإعلان', isError: true);
+      _showMsg(tr('يرجى تسجيل الدخول أولاً لنشر الإعلان'), isError: true);
       widget.onRequireAuth();
       return;
     }
 
     if (_requireImages && _selectedImages.isEmpty) {
-      _showMsg('يرجى إضافة صورة واحدة على الأقل للإعلان المعروض', isError: true);
+      _showMsg(tr('يرجى إضافة صورة واحدة على الأقل للإعلان المعروض'), isError: true);
       return;
     }
 
     if (!_termsAccepted) {
-      _showMsg('يجب الموافقة على إقرار مسؤولية المعلن قبل النشر', isError: true);
+      _showMsg(tr('يجب الموافقة على إقرار مسؤولية المعلن قبل النشر'), isError: true);
       return;
     }
 
@@ -405,10 +406,10 @@ class _CreateListingWizardViewState extends State<CreateListingWizardView> {
       final res = await http.Response.fromStream(streamed);
 
       if (res.statusCode == 201) {
-        _showMsg('تم نشر إعلانك بنجاح وإشعار المتابعين!');
+        _showMsg(tr('تم نشر إعلانك بنجاح وإشعار المتابعين!'));
         widget.onSuccess();
       } else {
-        String errMsg = 'تعذر نشر الإعلان، يرجى التحقق من البيانات';
+        String errMsg = tr('تعذر نشر الإعلان، يرجى التحقق من البيانات');
         try {
           final body = jsonDecode(res.body);
           if (body['errors'] is Map && (body['errors'] as Map).isNotEmpty) {
@@ -421,7 +422,7 @@ class _CreateListingWizardViewState extends State<CreateListingWizardView> {
         _showMsg(errMsg, isError: true);
       }
     } catch (e) {
-      _showMsg('الخادم مشغول أو الشبكة بطيئة، يرجى المحاولة بعد لحظات', isError: true);
+      _showMsg(tr('الخادم مشغول أو الشبكة بطيئة، يرجى المحاولة بعد لحظات'), isError: true);
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -429,7 +430,7 @@ class _CreateListingWizardViewState extends State<CreateListingWizardView> {
 
   Future<void> _pickImagesFromGallery() async {
     if (_selectedImages.length >= 10) {
-      _showMsg('الحد الأقصى 10 صور', isError: true);
+      _showMsg(tr('الحد الأقصى 10 صور'), isError: true);
       return;
     }
     try {
@@ -447,13 +448,13 @@ class _CreateListingWizardViewState extends State<CreateListingWizardView> {
         }
       });
     } catch (e) {
-      _showMsg('تعذر فتح المعرض: $e', isError: true);
+      _showMsg(tr('تعذر فتح المعرض: {0}', [e]), isError: true);
     }
   }
 
   Future<void> _pickImageFromCamera() async {
     if (_selectedImages.length >= 10) {
-      _showMsg('الحد الأقصى 10 صور', isError: true);
+      _showMsg(tr('الحد الأقصى 10 صور'), isError: true);
       return;
     }
     try {
@@ -467,7 +468,7 @@ class _CreateListingWizardViewState extends State<CreateListingWizardView> {
         setState(() => _selectedImages.add(photo));
       }
     } catch (e) {
-      _showMsg('تعذر فتح الكاميرا: $e', isError: true);
+      _showMsg(tr('تعذر فتح الكاميرا: {0}', [e]), isError: true);
     }
   }
 
@@ -493,7 +494,7 @@ class _CreateListingWizardViewState extends State<CreateListingWizardView> {
                     color: Colors.grey.shade100,
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: const Icon(Icons.arrow_forward_rounded, size: 18, color: maroon),
+                  child: Icon((L10n.en ? Icons.arrow_back_rounded : Icons.arrow_forward_rounded), size: 18, color: maroon),
                 ),
               ),
               const SizedBox(width: 10),
@@ -501,12 +502,12 @@ class _CreateListingWizardViewState extends State<CreateListingWizardView> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'إضافة إعلان جديد',
+                    Text(
+                      tr('إضافة إعلان جديد'),
                       style: TextStyle(fontWeight: FontWeight.w900, fontSize: 14),
                     ),
                     Text(
-                      'الخطوة $_step من 3: ${_step == 1 ? 'اختيار نوع الإعلان' : (_step == 2 ? 'القسم والمواصفات' : 'الصور والموافقة')}',
+                      tr('الخطوة {0} من 3: {1}', [_step, _step == 1 ? tr('اختيار نوع الإعلان') : (_step == 2 ? tr('القسم والمواصفات') : tr('الصور والموافقة'))]),
                       style: const TextStyle(fontSize: 10, color: Colors.grey),
                     ),
                   ],
@@ -548,13 +549,13 @@ class _CreateListingWizardViewState extends State<CreateListingWizardView> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Text(
-          'اختر نوع الإعلان المناسب لك:',
+        Text(
+          tr('اختر نوع الإعلان المناسب لك:'),
           style: TextStyle(fontSize: 15, fontWeight: FontWeight.w900),
         ),
         const SizedBox(height: 4),
-        const Text(
-          'سيتم تجهيز الحقول تلقائياً (سعر / ميزانية / راتب) بناءً على اختيارك',
+        Text(
+          tr('سيتم تجهيز الحقول تلقائياً (سعر / ميزانية / راتب) بناءً على اختيارك'),
           style: TextStyle(fontSize: 11, color: Colors.grey),
         ),
         const SizedBox(height: 14),
@@ -632,14 +633,14 @@ class _CreateListingWizardViewState extends State<CreateListingWizardView> {
         ElevatedButton.icon(
           onPressed: () {
             if (!widget.isLoggedIn) {
-              _showMsg('يرجى تسجيل الدخول لإكمال نشر الإعلان', isError: true);
+              _showMsg(tr('يرجى تسجيل الدخول لإكمال نشر الإعلان'), isError: true);
               widget.onRequireAuth();
               return;
             }
             setState(() => _step = 2);
           },
-          icon: const Icon(Icons.arrow_back_rounded),
-          label: const Text('التالي: اختيار القسم والتفاصيل', style: TextStyle(fontWeight: FontWeight.bold)),
+          icon: Icon(L10n.en ? Icons.arrow_forward_rounded : Icons.arrow_back_rounded),
+          label: Text(tr('التالي: اختيار القسم والتفاصيل'), style: TextStyle(fontWeight: FontWeight.bold)),
           style: ElevatedButton.styleFrom(
             backgroundColor: maroon,
             foregroundColor: Colors.white,
@@ -663,7 +664,7 @@ class _CreateListingWizardViewState extends State<CreateListingWizardView> {
         DropdownButtonFormField<int>(
           initialValue: _selectedCategoryId,
           decoration: InputDecoration(
-            labelText: 'القسم الرئيسي *',
+            labelText: tr('القسم الرئيسي *'),
             filled: true,
             fillColor: Colors.white,
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
@@ -671,7 +672,7 @@ class _CreateListingWizardViewState extends State<CreateListingWizardView> {
           items: _categories.map<DropdownMenuItem<int>>((c) {
             return DropdownMenuItem<int>(
               value: c['id'],
-              child: Text(c['name_ar'] ?? ''),
+              child: Text(nameOf(c) ?? ''),
             );
           }).toList(),
           onChanged: (val) {
@@ -688,7 +689,7 @@ class _CreateListingWizardViewState extends State<CreateListingWizardView> {
           DropdownButtonFormField<int>(
             initialValue: _selectedSubcategoryId,
             decoration: InputDecoration(
-              labelText: 'القسم الفرعي',
+              labelText: tr('القسم الفرعي'),
               filled: true,
               fillColor: Colors.white,
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
@@ -696,7 +697,7 @@ class _CreateListingWizardViewState extends State<CreateListingWizardView> {
             items: subcategories.map<DropdownMenuItem<int>>((s) {
               return DropdownMenuItem<int>(
                 value: s['id'],
-                child: Text(s['name_ar'] ?? ''),
+                child: Text(nameOf(s) ?? ''),
               );
             }).toList(),
             onChanged: (val) => setState(() => _selectedSubcategoryId = val),
@@ -742,8 +743,8 @@ class _CreateListingWizardViewState extends State<CreateListingWizardView> {
                   fillColor: Colors.white,
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                 ),
-                items: const [
-                  DropdownMenuItem(value: 'SYP', child: Text('ل.س')),
+                items: [
+                  DropdownMenuItem(value: 'SYP', child: Text(tr('ل.س'))),
                   DropdownMenuItem(value: 'USD', child: Text('\$')),
                 ],
                 onChanged: (v) {
@@ -759,7 +760,7 @@ class _CreateListingWizardViewState extends State<CreateListingWizardView> {
         SwitchListTile.adaptive(
           contentPadding: EdgeInsets.zero,
           title: Text(
-            _isJobType ? 'الراتب قابل للتفاوض والمناقشة' : (_isBudgetType ? 'الميزانية مرنة' : 'السعر قابل للتفاوض'),
+            _isJobType ? tr('الراتب قابل للتفاوض والمناقشة') : (_isBudgetType ? tr('الميزانية مرنة') : tr('السعر قابل للتفاوض')),
             style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
           ),
           value: _isNegotiable,
@@ -769,13 +770,13 @@ class _CreateListingWizardViewState extends State<CreateListingWizardView> {
 
         // Condition (for Sale / Wanted / Rent)
         if (!_isJobType && _listingType != 'rent_wanted') ...[
-          const Text('الحالة *', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+          Text(tr('الحالة *'), style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
           const SizedBox(height: 6),
           Row(
             children: [
               Expanded(
                 child: ChoiceChip(
-                  label: const Center(child: Text('جديد (زيرو)')),
+                  label: Center(child: Text(tr('جديد (زيرو)'))),
                   selected: _condition == 'new',
                   selectedColor: emerald,
                   labelStyle: TextStyle(
@@ -788,7 +789,7 @@ class _CreateListingWizardViewState extends State<CreateListingWizardView> {
               const SizedBox(width: 8),
               Expanded(
                 child: ChoiceChip(
-                  label: const Center(child: Text('مستعمل')),
+                  label: Center(child: Text(tr('مستعمل'))),
                   selected: _condition == 'used',
                   selectedColor: const Color(0xFF2563EB),
                   labelStyle: TextStyle(
@@ -815,8 +816,8 @@ class _CreateListingWizardViewState extends State<CreateListingWizardView> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'مواصفات وتفاصيل مخصصة لاختيارك:',
+                Text(
+                  tr('مواصفات وتفاصيل مخصصة لاختيارك:'),
                   style: TextStyle(fontWeight: FontWeight.w900, fontSize: 12, color: Colors.brown),
                 ),
                 const SizedBox(height: 10),
@@ -830,14 +831,14 @@ class _CreateListingWizardViewState extends State<CreateListingWizardView> {
                       child: DropdownButtonFormField<String>(
                         initialValue: currentVal,
                         decoration: InputDecoration(
-                          labelText: key,
+                          labelText: tr(key),
                           filled: true,
                           fillColor: Colors.white,
                           border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                           contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                         ),
                         items: opts
-                            .map((o) => DropdownMenuItem(value: o, child: Text(o, style: const TextStyle(fontSize: 12))))
+                            .map((o) => DropdownMenuItem(value: o, child: Text(tr(o), style: const TextStyle(fontSize: 12))))
                             .toList(),
                         onChanged: (v) {
                           if (v != null) setState(() => _dynamicDropdowns[key] = v);
@@ -850,8 +851,8 @@ class _CreateListingWizardViewState extends State<CreateListingWizardView> {
                     child: TextField(
                       controller: _ctrlFor(key),
                       decoration: InputDecoration(
-                        labelText: key,
-                        hintText: f['hint']?.toString(),
+                        labelText: tr(key),
+                        hintText: tr(f['hint']?.toString() ?? ''),
                         filled: true,
                         fillColor: Colors.white,
                         border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
@@ -870,7 +871,7 @@ class _CreateListingWizardViewState extends State<CreateListingWizardView> {
         DropdownButtonFormField<int>(
           initialValue: _selectedGovernorateId,
           decoration: InputDecoration(
-            labelText: 'المحافظة السورية *',
+            labelText: tr('المحافظة السورية *'),
             filled: true,
             fillColor: Colors.white,
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
@@ -878,7 +879,7 @@ class _CreateListingWizardViewState extends State<CreateListingWizardView> {
           items: _governorates.map<DropdownMenuItem<int>>((g) {
             return DropdownMenuItem<int>(
               value: g['id'],
-              child: Text(g['name_ar'] ?? ''),
+              child: Text(nameOf(g) ?? ''),
             );
           }).toList(),
           onChanged: (govId) {
@@ -901,7 +902,7 @@ class _CreateListingWizardViewState extends State<CreateListingWizardView> {
           DropdownButtonFormField<int>(
             initialValue: _selectedRegionId,
             decoration: InputDecoration(
-              labelText: 'المنطقة / المدينة',
+              labelText: tr('المنطقة / المدينة'),
               filled: true,
               fillColor: Colors.white,
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
@@ -909,7 +910,7 @@ class _CreateListingWizardViewState extends State<CreateListingWizardView> {
             items: _regions.map<DropdownMenuItem<int>>((r) {
               return DropdownMenuItem<int>(
                 value: r['id'],
-                child: Text(r['name_ar'] ?? ''),
+                child: Text(nameOf(r) ?? ''),
               );
             }).toList(),
             onChanged: (v) => setState(() => _selectedRegionId = v),
@@ -920,7 +921,7 @@ class _CreateListingWizardViewState extends State<CreateListingWizardView> {
         TextField(
           controller: _districtController,
           decoration: InputDecoration(
-            labelText: 'الحي / العنوان المختصر',
+            labelText: tr('الحي / العنوان المختصر'),
             filled: true,
             fillColor: Colors.white,
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
@@ -932,7 +933,7 @@ class _CreateListingWizardViewState extends State<CreateListingWizardView> {
           controller: _phoneController,
           keyboardType: TextInputType.phone,
           decoration: InputDecoration(
-            labelText: 'رقم الهاتف للتواصل',
+            labelText: tr('رقم الهاتف للتواصل'),
             prefixIcon: const Icon(Icons.phone_outlined),
             filled: true,
             fillColor: Colors.white,
@@ -945,8 +946,8 @@ class _CreateListingWizardViewState extends State<CreateListingWizardView> {
           controller: _descController,
           maxLines: 4,
           decoration: InputDecoration(
-            labelText: 'الوصف التفصيلي *',
-            hintText: 'اكتب كافة التفاصيل بوضوح (15 حرفاً على الأقل)...',
+            labelText: tr('الوصف التفصيلي *'),
+            hintText: tr('اكتب كافة التفاصيل بوضوح (15 حرفاً على الأقل)...'),
             filled: true,
             fillColor: Colors.white,
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
@@ -963,7 +964,7 @@ class _CreateListingWizardViewState extends State<CreateListingWizardView> {
                   minimumSize: const Size.fromHeight(46),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 ),
-                child: const Text('السابق'),
+                child: Text(tr('السابق')),
               ),
             ),
             const SizedBox(width: 10),
@@ -971,8 +972,8 @@ class _CreateListingWizardViewState extends State<CreateListingWizardView> {
               flex: 2,
               child: ElevatedButton.icon(
                 onPressed: _onNextFromStep2,
-                icon: const Icon(Icons.arrow_back_rounded),
-                label: const Text('التالي: الصور والموافقة', style: TextStyle(fontWeight: FontWeight.bold)),
+                icon: Icon(L10n.en ? Icons.arrow_forward_rounded : Icons.arrow_back_rounded),
+                label: Text(tr('التالي: الصور والموافقة'), style: TextStyle(fontWeight: FontWeight.bold)),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: maroon,
                   foregroundColor: Colors.white,
@@ -995,7 +996,7 @@ class _CreateListingWizardViewState extends State<CreateListingWizardView> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              _requireImages ? 'صور الإعلان (مطلوب صورة واحدة على الأقل)' : 'الصور والمرفقات (اختياري)',
+              _requireImages ? tr('صور الإعلان (مطلوب صورة واحدة على الأقل)') : tr('الصور والمرفقات (اختياري)'),
               style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
             ),
             Text('${_selectedImages.length}/10', style: const TextStyle(fontSize: 12, color: Colors.grey)),
@@ -1052,10 +1053,10 @@ class _CreateListingWizardViewState extends State<CreateListingWizardView> {
                   ),
                 )
               else
-                const Padding(
+                Padding(
                   padding: EdgeInsets.symmetric(vertical: 14),
                   child: Text(
-                    'أضف صوراً واضحة لزيادة الثقة ومعدل التواصل على إعلانك',
+                    tr('أضف صوراً واضحة لزيادة الثقة ومعدل التواصل على إعلانك'),
                     textAlign: TextAlign.center,
                     style: TextStyle(fontSize: 11, color: Colors.grey),
                   ),
@@ -1067,7 +1068,7 @@ class _CreateListingWizardViewState extends State<CreateListingWizardView> {
                     child: OutlinedButton.icon(
                       onPressed: _pickImagesFromGallery,
                       icon: const Icon(Icons.photo_library_rounded, size: 16),
-                      label: const Text('من المعرض', style: TextStyle(fontSize: 12)),
+                      label: Text(tr('من المعرض'), style: TextStyle(fontSize: 12)),
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -1075,7 +1076,7 @@ class _CreateListingWizardViewState extends State<CreateListingWizardView> {
                     child: OutlinedButton.icon(
                       onPressed: _pickImageFromCamera,
                       icon: const Icon(Icons.camera_alt_rounded, size: 16),
-                      label: const Text('التقاط صورة', style: TextStyle(fontSize: 12)),
+                      label: Text(tr('التقاط صورة'), style: TextStyle(fontSize: 12)),
                     ),
                   ),
                 ],
@@ -1088,7 +1089,7 @@ class _CreateListingWizardViewState extends State<CreateListingWizardView> {
 
         SwitchListTile.adaptive(
           contentPadding: EdgeInsets.zero,
-          title: const Text('السماح بالتعليقات والاستفسارات على الإعلان', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+          title: Text(tr('السماح بالتعليقات والاستفسارات على الإعلان'), style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
           value: _allowComments,
           activeTrackColor: maroon,
           onChanged: (v) => setState(() => _allowComments = v),
@@ -1110,8 +1111,8 @@ class _CreateListingWizardViewState extends State<CreateListingWizardView> {
             activeColor: maroon,
             value: _termsAccepted,
             onChanged: (v) => setState(() => _termsAccepted = v ?? false),
-            title: const Text(
-              'أقر وأتعهد بأنني المعلن/البائع المسؤول عن صحة المعلومات وجودة المعروض، وأن منصة صفقه Safqah وسيط عرض فقط ولا تتحمل أي مسؤولية قانونية أو مالية.',
+            title: Text(
+              tr('أقر وأتعهد بأنني المعلن/البائع المسؤول عن صحة المعلومات وجودة المعروض، وأن منصة صفقه Safqah وسيط عرض فقط ولا تتحمل أي مسؤولية قانونية أو مالية.'),
               style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, height: 1.45),
             ),
           ),
@@ -1128,7 +1129,7 @@ class _CreateListingWizardViewState extends State<CreateListingWizardView> {
                   minimumSize: const Size.fromHeight(48),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 ),
-                child: const Text('السابق'),
+                child: Text(tr('السابق')),
               ),
             ),
             const SizedBox(width: 10),
@@ -1143,7 +1144,7 @@ class _CreateListingWizardViewState extends State<CreateListingWizardView> {
                         child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
                       )
                     : const Icon(Icons.check_circle_outline_rounded),
-                label: const Text('الموافقة ونشر الإعلان', style: TextStyle(fontWeight: FontWeight.bold)),
+                label: Text(tr('الموافقة ونشر الإعلان'), style: TextStyle(fontWeight: FontWeight.bold)),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: emerald,
                   foregroundColor: Colors.white,

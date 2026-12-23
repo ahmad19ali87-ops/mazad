@@ -1,3 +1,4 @@
+import '../i18n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:url_launcher/url_launcher.dart';
@@ -51,12 +52,12 @@ class PrivacyPolicyView extends StatelessWidget {
                 child: Container(
                   padding: const EdgeInsets.all(6),
                   decoration: BoxDecoration(color: Colors.grey.shade100, borderRadius: BorderRadius.circular(8)),
-                  child: const Icon(Icons.arrow_forward_rounded, size: 18, color: maroon),
+                  child: Icon((L10n.en ? Icons.arrow_back_rounded : Icons.arrow_forward_rounded), size: 18, color: maroon),
                 ),
               ),
               const SizedBox(width: 10),
-              const Text(
-                'سياسة الخصوصية ومعلومات المطور',
+              Text(
+                tr('سياسة الخصوصية ومعلومات المطور'),
                 style: TextStyle(fontWeight: FontWeight.w900, fontSize: 14),
               ),
             ],
@@ -76,17 +77,17 @@ class PrivacyPolicyView extends StatelessWidget {
                   ),
                   borderRadius: BorderRadius.circular(20),
                 ),
-                child: const Column(
+                child: Column(
                   children: [
                     Icon(Icons.shield_rounded, color: amber, size: 38),
                     SizedBox(height: 8),
                     Text(
-                      'سياسة الخصوصية وحماية البيانات',
+                      tr('سياسة الخصوصية وحماية البيانات'),
                       style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 16),
                     ),
                     SizedBox(height: 4),
                     Text(
-                      'نلتزم بأعلى معايير الأمان والشفافية لحماية بيانات مستخدمي صفقه Safqah',
+                      tr('نلتزم بأعلى معايير الأمان والشفافية لحماية بيانات مستخدمي صفقه Safqah'),
                       textAlign: TextAlign.center,
                       style: TextStyle(color: Colors.white70, fontSize: 11),
                     ),
@@ -117,11 +118,11 @@ class PrivacyPolicyView extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Row(
+                    Row(
                       children: [
                         Icon(Icons.gavel_rounded, color: maroon, size: 18),
                         SizedBox(width: 6),
-                        Text('تعليمات وشروط الاستخدام', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 13)),
+                        Text(tr('تعليمات وشروط الاستخدام'), style: TextStyle(fontWeight: FontWeight.w900, fontSize: 13)),
                       ],
                     ),
                     const Divider(),
@@ -155,9 +156,9 @@ class PrivacyPolicyView extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text('تطوير وهندسة البرمجيات', style: TextStyle(color: Colors.white54, fontSize: 10)),
+                          Text(tr('تطوير وهندسة البرمجيات'), style: TextStyle(color: Colors.white54, fontSize: 10)),
                           Text(
-                            'المطور: $developerName • الإصدار v$appVersion',
+                            tr('المطور: {0} • الإصدار v{1}', [developerName, appVersion]),
                             style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 12.5),
                           ),
                           InkWell(
@@ -184,7 +185,7 @@ class PrivacyPolicyView extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                       ),
-                      child: const Text('الموقع', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
+                      child: Text(tr('الموقع'), style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
                     ),
                   ],
                 ),
@@ -273,13 +274,13 @@ class _NotificationsViewState extends State<NotificationsView> {
                 child: Container(
                   padding: const EdgeInsets.all(6),
                   decoration: BoxDecoration(color: Colors.grey.shade100, borderRadius: BorderRadius.circular(8)),
-                  child: const Icon(Icons.arrow_forward_rounded, size: 18, color: maroon),
+                  child: Icon((L10n.en ? Icons.arrow_back_rounded : Icons.arrow_forward_rounded), size: 18, color: maroon),
                 ),
               ),
               const SizedBox(width: 10),
-              const Expanded(
+              Expanded(
                 child: Text(
-                  'الإشعارات والتنبيهات الرسمية',
+                  tr('الإشعارات والتنبيهات الرسمية'),
                   style: TextStyle(fontWeight: FontWeight.w900, fontSize: 14),
                 ),
               ),
@@ -298,18 +299,18 @@ class _NotificationsViewState extends State<NotificationsView> {
                   color: maroon,
                   child: _items.isEmpty
                       ? ListView(
-                          children: const [
+                          children: [
                             SizedBox(height: 80),
                             Icon(Icons.notifications_none_rounded, size: 54, color: Colors.grey),
                             SizedBox(height: 10),
                             Text(
-                              'لا توجد إشعارات جديدة حالياً',
+                              tr('لا توجد إشعارات جديدة حالياً'),
                               textAlign: TextAlign.center,
                               style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
                             ),
                             SizedBox(height: 4),
                             Text(
-                              'ستصلك إشعارات الإدارة والتنبيهات هنا وعلى هاتفك مباشرة حتى خارج التطبيق',
+                              tr('ستصلك إشعارات الإدارة والتنبيهات هنا وعلى هاتفك مباشرة حتى خارج التطبيق'),
                               textAlign: TextAlign.center,
                               style: TextStyle(fontSize: 11, color: Colors.grey),
                             ),
@@ -355,7 +356,7 @@ class _NotificationsViewState extends State<NotificationsView> {
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
                                         Text(
-                                          item['title']?.toString() ?? 'تنبيه',
+                                          item['title']?.toString() ?? tr('تنبيه'),
                                           style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 13),
                                         ),
                                         const SizedBox(height: 4),
