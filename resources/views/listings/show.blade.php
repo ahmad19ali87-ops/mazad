@@ -1,14 +1,14 @@
 @extends('layouts.app')
 
-@section('title', $listing->title . ' | صفقه Safqah')
-@section('meta_description', ($listing->is_sold ? 'تم البيع - ' : '') . $listing->title . ' - ' . $listing->formatted_price . (optional($listing->governorate)->name_ar ? ' - ' . $listing->governorate->name_ar : '') . ' | ' . \Illuminate\Support\Str::limit(strip_tags($listing->description), 110))
+@section('title', $listing->title . ' | ' . __('صفقه Safqah'))
+@section('meta_description', ($listing->is_sold ? __('تم البيع') . ' - ' : '') . $listing->title . ' - ' . number_format($listing->price, 0) . ' ' . ($listing->currency === 'USD' ? '$' : __('ل.س')) . ($listing->governorate ? ' - ' . $listing->governorate->local_name : '') . ' | ' . \Illuminate\Support\Str::limit(strip_tags($listing->description), 110))
 @section('meta_image', optional($listing->images->first())->url ?? '')
 
 @section('content')
 
 {{-- Safqah Mobile App Promotion --}}
 <div id="safqahAppBanner"
-     dir="rtl"
+     dir="{{ app()->getLocale() === 'en' ? 'ltr' : 'rtl' }}"
      class="mx-auto max-w-7xl px-4 pt-4">
 
     <div class="relative overflow-hidden rounded-2xl
@@ -18,7 +18,7 @@
         {{-- Close --}}
         <button type="button"
                 onclick="document.getElementById('safqahAppBanner').remove()"
-                aria-label="إغلاق إعلان التطبيق"
+                aria-label="{{ __('إغلاق إعلان التطبيق') }}"
                 class="absolute left-3 top-3 flex h-8 w-8
                        items-center justify-center rounded-full
                        bg-white/15 hover:bg-white/25">
@@ -42,16 +42,16 @@
                     <span class="mb-1 inline-block rounded-full
                                  bg-amber-400 px-3 py-1
                                  text-[10px] font-black text-slate-950">
-                        تطبيق صفقة الرسمي
+                        {{ __('تطبيق صفقة الرسمي') }}
                     </span>
 
                     <h2 class="text-xl font-black">
-                        صفقة Safqah
+                        {{ __('صفقة Safqah') }}
                     </h2>
 
                     <p class="mt-1 text-xs text-rose-100">
-                        تصفح الإعلانات وتواصل مع البائعين
-                        بسهولة عبر تطبيق صفقة.
+                        {{ __('تصفح الإعلانات وتواصل مع البائعين') }}
+                        {{ __('بسهولة عبر تطبيق صفقة.') }}
                     </p>
                 </div>
             </div>
@@ -67,11 +67,11 @@
 
                     <i class="fa-solid fa-download"></i>
 
-                    <span>تحميل تطبيق صفقة</span>
+                    <span>{{ __('تحميل تطبيق صفقة') }}</span>
                 </a>
 
                 <p class="mt-2 text-center text-[10px] text-rose-100">
-                    متوفر لأجهزة Android
+                    {{ __('متوفر لأجهزة Android') }}
                 </p>
 
             </div>
@@ -82,15 +82,15 @@
 <!-- Breadcrumb -->
 <div class="bg-white border-b border-slate-200 py-3">
     <div class="max-w-7xl mx-auto px-4 flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
-        <a href="{{ route('home') }}" class="hover:text-brand-500">الرئيسية</a>
+        <a href="{{ route('home') }}" class="hover:text-brand-500">{{ __('الرئيسية') }}</a>
         <span>/</span>
         <a href="{{ route('listings.index', ['category' => $listing->category->slug ?? '']) }}" class="hover:text-brand-500">
-            {{ $listing->category->name_ar ?? 'القسم' }}
+            {{ $listing->category->local_name ?? __('القسم') }}
         </a>
         @if($listing->subcategory)
             <span>/</span>
             <a href="{{ route('listings.index', ['subcategory' => $listing->subcategory->slug]) }}" class="hover:text-brand-500">
-                {{ $listing->subcategory->name_ar }}
+                {{ $listing->subcategory->local_name }}
             </a>
         @endif
         <span>/</span>
@@ -108,11 +108,11 @@
                     <i class="fa-solid fa-hourglass-half"></i>
                 </div>
                 <div>
-                    <h4 class="font-black text-sm">هذا الإعلان قيد المراجعة والتدقيق الإداري ⏳</h4>
-                    <p class="text-xs text-slate-700 mt-0.5">الإعلان ظاهر لك ولإدارة الموقع فقط حالياً، وسيتم نشره للجمهور فور موافقة الإدارة عليه.</p>
+                    <h4 class="font-black text-sm">{{ __('هذا الإعلان قيد المراجعة والتدقيق الإداري ⏳') }}</h4>
+                    <p class="text-xs text-slate-700 mt-0.5">{{ __('الإعلان ظاهر لك ولإدارة الموقع فقط حالياً، وسيتم نشره للجمهور فور موافقة الإدارة عليه.') }}</p>
                 </div>
             </div>
-            <span class="bg-amber-400 text-slate-950 font-black text-xs px-3.5 py-1.5 rounded-full shadow-sm">قيد التدقيق</span>
+            <span class="bg-amber-400 text-slate-950 font-black text-xs px-3.5 py-1.5 rounded-full shadow-sm">{{ __('قيد التدقيق') }}</span>
         </div>
     @elseif(in_array($listing->status, ['rejected', 'hidden']))
         <div class="bg-rose-500/15 border-r-4 border-rose-500 text-rose-950 p-4 rounded-2xl mb-6 flex items-center gap-3 shadow-sm">
@@ -120,8 +120,8 @@
                 <i class="fa-solid fa-triangle-exclamation"></i>
             </div>
             <div>
-                <h4 class="font-black text-sm">تم إخفاء أو رفض هذا الإعلان من قبل إدارة الموقع</h4>
-                <p class="text-xs text-slate-700 mt-0.5">يرجى تعديل محتوى الإعلان بما يتوافق مع شروط وسياسة النشر ليتم إعادة اعتماده.</p>
+                <h4 class="font-black text-sm">{{ __('تم إخفاء أو رفض هذا الإعلان من قبل إدارة الموقع') }}</h4>
+                <p class="text-xs text-slate-700 mt-0.5">{{ __('يرجى تعديل محتوى الإعلان بما يتوافق مع شروط وسياسة النشر ليتم إعادة اعتماده.') }}</p>
             </div>
         </div>
     @endif
@@ -134,11 +134,11 @@
                         <i class="fa-solid fa-user-shield"></i>
                     </div>
                     <div>
-                        <h3 class="font-black text-sm">لوحة إدارة السلعة (أنت صاحب هذا الإعلان)</h3>
+                        <h3 class="font-black text-sm">{{ __('لوحة إدارة السلعة (أنت صاحب هذا الإعلان)') }}</h3>
                         <p class="text-[11px] text-slate-300">
-                            الحالة الحالية: 
+                            {{ __('الحالة الحالية:') }}
                             <strong class="{{ $listing->is_sold ? 'text-amber-300' : 'text-emerald-400' }}">
-                                {{ $listing->is_sold ? 'تم البيع' : 'نشط ومعروض للبيع' }}
+                                {{ $listing->is_sold ? __('تم البيع') : __('نشط ومعروض للبيع') }}
                             </strong>
                         </p>
                     </div>
@@ -150,23 +150,23 @@
                         @csrf
                         <button type="submit" class="text-xs font-bold px-4 py-2.5 rounded-xl transition flex items-center gap-1.5 shadow {{ $listing->is_sold ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : 'bg-amber-400 hover:bg-amber-500 text-slate-950' }}">
                             <i class="fa-solid fa-check-circle"></i>
-                            <span>{{ $listing->is_sold ? 'إعادة العرض في السوق' : 'تمييز كـ "تم البيع"' }}</span>
+                            <span>{{ $listing->is_sold ? __('إعادة العرض في السوق') : __('تمييز كـ "تم البيع"') }}</span>
                         </button>
                     </form>
 
                     <!-- Edit Listing Link -->
                     <a href="{{ route('listings.edit', $listing->id) }}" class="bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition flex items-center gap-1.5">
                         <i class="fa-solid fa-pen-to-square"></i>
-                        <span>تعديل الإعلان</span>
+                        <span>{{ __('تعديل الإعلان') }}</span>
                     </a>
 
                     <!-- Delete Listing Form -->
-                    <form action="{{ route('listings.destroy', $listing->id) }}" method="POST" onsubmit="return confirm('هل أنت متأكد من حذف هذا الإعلان نهائياً؟ لا يمكن التراجع.');">
+                    <form action="{{ route('listings.destroy', $listing->id) }}" method="POST" onsubmit="return confirm({{ \Illuminate\Support\Js::from(__('هل أنت متأكد من حذف هذا الإعلان نهائياً؟ لا يمكن التراجع.')) }});">
                         @csrf
                         @method('DELETE')
                         <button type="submit" class="bg-rose-600/80 hover:bg-rose-600 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition flex items-center gap-1.5">
                             <i class="fa-solid fa-trash-can"></i>
-                            <span>حذف</span>
+                            <span>{{ __('حذف') }}</span>
                         </button>
                     </form>
                 </div>
@@ -193,17 +193,17 @@
                         <div class="absolute top-4 right-4 flex gap-2">
                             @if($listing->condition === 'new')
                                 <span class="bg-emerald-600 text-white text-xs font-black px-3 py-1.5 rounded-xl shadow-lg flex items-center gap-1.5">
-                                    <i class="fa-solid fa-sparkles"></i> جديد بالكرتونة (زيرو)
+                                    <i class="fa-solid fa-sparkles"></i> {{ __('جديد بالكرتونة (زيرو)') }}
                                 </span>
                             @elseif(!$listing->job_type)
                                 <span class="bg-blue-600 text-white text-xs font-black px-3 py-1.5 rounded-xl shadow-lg flex items-center gap-1.5">
-                                    <i class="fa-solid fa-clock-rotate-left"></i> مستعمل
+                                    <i class="fa-solid fa-clock-rotate-left"></i> {{ __('مستعمل') }}
                                 </span>
                             @endif
 
                             @if($listing->is_featured)
                                 <span class="bg-amber-400 text-slate-950 text-xs font-black px-3 py-1.5 rounded-xl shadow-lg flex items-center gap-1.5">
-                                    <i class="fa-solid fa-crown"></i> إعلان مميز
+                                    <i class="fa-solid fa-crown"></i> {{ __('إعلان مميز') }}
                                 </span>
                             @endif
                         </div>
@@ -215,7 +215,7 @@
                             @foreach($listing->images as $img)
                                 <button type="button" @click="activeImg = '{{ $img->url }}'" 
                                         class="w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden border-2 border-transparent hover:border-brand-500 focus:border-brand-500 flex-shrink-0 transition bg-slate-100">
-                                    <img src="{{ $img->url }}" alt="{{ $listing->title }} - صورة {{ $loop->iteration }}" class="w-full h-full object-cover">
+                                    <img src="{{ $img->url }}" alt="{{ $listing->title }} - {{ __('صورة') }} {{ $loop->iteration }}" class="w-full h-full object-cover">
                                 </button>
                             @endforeach
                         </div>
@@ -230,31 +230,31 @@
                                 {{ $listing->title }}
                             </h1>
                             <div class="flex flex-wrap items-center gap-3 text-xs text-slate-500">
-                                <span class="flex items-center gap-1"><i class="fa-regular fa-clock text-amber-500"></i> نشر {{ $listing->created_at->diffForHumans() }}</span>
+                                <span class="flex items-center gap-1"><i class="fa-regular fa-clock text-amber-500"></i> {{ __('نشر') }} {{ $listing->created_at->diffForHumans() }}</span>
                                 <span>•</span>
-                                <span class="flex items-center gap-1"><i class="fa-regular fa-eye text-blue-500"></i> {{ number_format($listing->views_count) }} مشاهدة</span>
+                                <span class="flex items-center gap-1"><i class="fa-regular fa-eye text-blue-500"></i> {{ number_format($listing->views_count) }} {{ __('مشاهدة') }}</span>
                                 <span>•</span>
-                                <span class="flex items-center gap-1"><i class="fa-solid fa-hashtag text-slate-400"></i> رقم الإعلان: #{{ $listing->id }}</span>
+                                <span class="flex items-center gap-1"><i class="fa-solid fa-hashtag text-slate-400"></i> {{ __('رقم الإعلان:') }} #{{ $listing->id }}</span>
                             </div>
                         </div>
 
                         <!-- Price / Salary / Budget Box -->
                         @php
                             $priceTitle = match($listing->listing_type) {
-                                'wanted' => 'الميزانية المتوقعة',
-                                'rent' => 'قيمة الإيجار المطلوب',
-                                'rent_wanted' => 'ميزانية الاستئجار',
-                                'job_seek' => 'الراتب المتوقع',
-                                'job_offer' => 'الراتب المعروض',
-                                default => 'السعر المطلوب',
+                                'wanted' => __('الميزانية المتوقعة'),
+                                'rent' => __('قيمة الإيجار المطلوب'),
+                                'rent_wanted' => __('ميزانية الاستئجار'),
+                                'job_seek' => __('الراتب المتوقع'),
+                                'job_offer' => __('الراتب المعروض'),
+                                default => __('السعر المطلوب'),
                             };
                             $typeLabel = match($listing->listing_type) {
-                                'wanted' => 'مطلوب للشراء',
-                                'rent' => 'معروض للإيجار',
-                                'rent_wanted' => 'مطلوب للاستئجار',
-                                'job_seek' => 'باحث عن وظيفة',
-                                'job_offer' => 'عرض عمل / وظيفة',
-                                default => 'معروض للبيع',
+                                'wanted' => __('مطلوب للشراء'),
+                                'rent' => __('معروض للإيجار'),
+                                'rent_wanted' => __('مطلوب للاستئجار'),
+                                'job_seek' => __('باحث عن وظيفة'),
+                                'job_offer' => __('عرض عمل / وظيفة'),
+                                default => __('معروض للبيع'),
                             };
                         @endphp
                         <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 text-left min-w-[180px]">
@@ -264,15 +264,15 @@
                             </div>
                             <div class="flex items-baseline gap-1 text-brand-600">
                                 <span class="text-2xl md:text-3xl font-black">{{ number_format($listing->price, 0) }}</span>
-                                <span class="text-sm font-bold text-slate-700">{{ $listing->currency === 'USD' ? 'دولار ($)' : 'ليرة سورية (ل.س)' }}</span>
+                                <span class="text-sm font-bold text-slate-700">{{ $listing->currency === 'USD' ? __('دولار ($)') : __('ليرة سورية (ل.س)') }}</span>
                             </div>
                             @if($listing->is_negotiable)
                                 <span class="inline-block mt-1 text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded">
-                                    <i class="fa-solid fa-handshake ml-1"></i> السعر قابل للتفاوض البسيط
+                                    <i class="fa-solid fa-handshake ml-1"></i> {{ __('السعر قابل للتفاوض البسيط') }}
                                 </span>
                             @else
                                 <span class="inline-block mt-1 text-[10px] font-bold text-slate-500 bg-slate-200 px-2 py-0.5 rounded">
-                                    سعر نهائي قطعي
+                                    {{ __('سعر نهائي قطعي') }}
                                 </span>
                             @endif
                         </div>
@@ -282,27 +282,27 @@
                     <div class="bg-amber-50/70 border border-amber-200/80 rounded-2xl p-4 my-6">
                         <h4 class="text-xs font-black text-amber-900 mb-2 flex items-center gap-1.5">
                             <i class="fa-solid fa-location-dot text-brand-500"></i>
-                            <span>الموقع والعنوان التفصيلي في سوريا:</span>
+                            <span>{{ __('الموقع والعنوان التفصيلي في سوريا:') }}</span>
                         </h4>
                         
                         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 text-xs">
                             <div class="bg-white p-2.5 rounded-xl border border-amber-100">
-                                <span class="text-slate-500 block text-[10px]">المحافظة:</span>
-                                <strong class="text-slate-900">{{ $listing->governorate ? $listing->governorate->name_ar : 'غير محدد' }}</strong>
+                                <span class="text-slate-500 block text-[10px]">{{ __('المحافظة:') }}</span>
+                                <strong class="text-slate-900">{{ $listing->governorate ? $listing->governorate->local_name : __('غير محدد') }}</strong>
                             </div>
                             <div class="bg-white p-2.5 rounded-xl border border-amber-100">
-                                <span class="text-slate-500 block text-[10px]">المنطقة / المدينة:</span>
-                                <strong class="text-slate-900">{{ $listing->region ? $listing->region->name_ar : 'غير محدد' }}</strong>
+                                <span class="text-slate-500 block text-[10px]">{{ __('المنطقة / المدينة:') }}</span>
+                                <strong class="text-slate-900">{{ $listing->region ? $listing->region->local_name : __('غير محدد') }}</strong>
                             </div>
                             <div class="bg-white p-2.5 rounded-xl border border-amber-100">
-                                <span class="text-slate-500 block text-[10px]">الحي:</span>
-                                <strong class="text-slate-900">{{ $listing->district ? $listing->district->name_ar : ($listing->district_name ?? 'غير محدد') }}</strong>
+                                <span class="text-slate-500 block text-[10px]">{{ __('الحي:') }}</span>
+                                <strong class="text-slate-900">{{ $listing->district ? $listing->district->local_name : ($listing->district_name ?? __('غير محدد')) }}</strong>
                             </div>
                         </div>
 
                         @if($listing->street_address)
                             <div class="bg-white p-2.5 rounded-xl border border-amber-100 mt-2 text-xs">
-                                <span class="text-slate-500 block text-[10px]">تكملة العنوان وأقرب معلم:</span>
+                                <span class="text-slate-500 block text-[10px]">{{ __('تكملة العنوان وأقرب معلم:') }}</span>
                                 <strong class="text-slate-900">{{ $listing->street_address }}</strong>
                             </div>
                         @endif
@@ -310,15 +310,19 @@
 
                     <!-- Specifications Table (المواصفات الكاملة) -->
                     @if(!empty($listing->specs) && is_array($listing->specs))
+                        @php
+                            // ترجمة أسماء المواصفات وخياراتها الثابتة فقط، وما يكتبه المستخدم يبقى كما هو
+                            $trSpec = fn ($text) => is_string($text) && preg_match('/\p{Arabic}/u', $text) ? __($text) : $text;
+                        @endphp
                         <div class="my-6">
                             <h3 class="text-sm font-black text-slate-900 mb-3 flex items-center gap-2">
-                                <i class="fa-solid fa-list-check text-brand-500"></i> المواصفات الفنية والتفاصيل
+                                <i class="fa-solid fa-list-check text-brand-500"></i> {{ __('المواصفات الفنية والتفاصيل') }}
                             </h3>
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                                 @foreach($listing->specs as $key => $val)
                                     <div class="flex justify-between items-center bg-slate-50 p-2.5 rounded-xl border border-slate-100">
-                                        <span class="text-slate-500 font-semibold">{{ $key }}:</span>
-                                        <span class="font-bold text-slate-900">{{ $val }}</span>
+                                        <span class="text-slate-500 font-semibold">{{ $trSpec($key) }}:</span>
+                                        <span class="font-bold text-slate-900">{{ $trSpec($val) }}</span>
                                     </div>
                                 @endforeach
                             </div>
@@ -327,7 +331,7 @@
 
                     <!-- Detailed Description -->
                     <div class="my-6 pt-4 border-t border-slate-100">
-                        <h3 class="text-sm font-black text-slate-900 mb-2">الوصف والملاحظات</h3>
+                        <h3 class="text-sm font-black text-slate-900 mb-2">{{ __('الوصف والملاحظات') }}</h3>
                         <div class="text-xs md:text-sm text-slate-700 leading-relaxed whitespace-pre-line bg-slate-50 p-4 rounded-2xl border border-slate-100">
                             {{ $listing->description }}
                         </div>
@@ -341,7 +345,7 @@
                                 @csrf
                                 <button type="submit" class="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 font-bold transition {{ $isFavorited ? 'text-red-500 bg-red-50 border-red-200' : 'text-slate-700' }}">
                                     <i class="fa-{{ $isFavorited ? 'solid' : 'regular' }} fa-heart"></i>
-                                    <span>{{ $isFavorited ? 'محفوظ في المفضلة' : 'حفظ السلعة' }}</span>
+                                    <span>{{ $isFavorited ? __('محفوظ في المفضلة') : __('حفظ السلعة') }}</span>
                                 </button>
                             </form>
 
@@ -349,7 +353,7 @@
                             <button type="button" onclick="shareListing('{{ addslashes($listing->title) }}', '{{ url()->current() }}')" 
                                     class="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 font-bold text-slate-700 transition">
                                 <i class="fa-solid fa-share-nodes text-brand-500"></i>
-                                <span>مشاركة الإعلان</span>
+                                <span>{{ __('مشاركة الإعلان') }}</span>
                             </button>
                         </div>
 
@@ -357,9 +361,9 @@
                             @if(auth()->id() !== $listing->user_id)
                                 <div class="flex items-start gap-4">
                                     @include('moderation.report', ['listingId' => $listing->id])
-                                    <form action="{{ route('blocks.store', $listing->user_id) }}" method="POST" onsubmit="return confirm('حظر هذا المعلن؟ لن يظهر لك محتواه.');">
+                                    <form action="{{ route('blocks.store', $listing->user_id) }}" method="POST" onsubmit="return confirm({{ \Illuminate\Support\Js::from(__('حظر هذا المعلن؟ لن يظهر لك محتواه.')) }});">
                                         @csrf
-                                        <button type="submit" class="text-xs font-bold text-slate-500 hover:text-red-600"><i class="fa-solid fa-ban"></i> حظر المعلن</button>
+                                        <button type="submit" class="text-xs font-bold text-slate-500 hover:text-red-600"><i class="fa-solid fa-ban"></i> {{ __('حظر المعلن') }}</button>
                                     </form>
                                 </div>
                             @endif
@@ -369,13 +373,13 @@
                             @if(auth()->id() === $listing->user_id || auth()->user()->isAdmin())
                                 <div class="flex items-center gap-2">
                                     <a href="{{ route('listings.edit', $listing->id) }}" class="bg-slate-800 hover:bg-slate-900 text-white font-bold px-3 py-2 rounded-xl transition flex items-center gap-1">
-                                        <i class="fa-solid fa-pen-to-square"></i> تعديل السلعة
+                                        <i class="fa-solid fa-pen-to-square"></i> {{ __('تعديل السلعة') }}
                                     </a>
-                                    <form action="{{ route('listings.destroy', $listing->id) }}" method="POST" onsubmit="return confirm('هل أنت متأكد من رغبتك في حذف هذا الإعلان نهائياً؟');">
+                                    <form action="{{ route('listings.destroy', $listing->id) }}" method="POST" onsubmit="return confirm({{ \Illuminate\Support\Js::from(__('هل أنت متأكد من رغبتك في حذف هذا الإعلان نهائياً؟')) }});">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="bg-red-50 hover:bg-red-100 text-red-600 font-bold px-3 py-2 rounded-xl transition flex items-center gap-1 border border-red-200">
-                                            <i class="fa-solid fa-trash"></i> حذف
+                                            <i class="fa-solid fa-trash"></i> {{ __('حذف') }}
                                         </button>
                                     </form>
                                 </div>
@@ -390,12 +394,12 @@
                 <div class="flex justify-between items-center mb-6 pb-3 border-b border-slate-100">
                     <div>
                         <h3 class="text-base font-black text-slate-900 flex items-center gap-2">
-                            <i class="fa-solid fa-comments text-brand-500"></i> التعليقات والاستفسارات
+                            <i class="fa-solid fa-comments text-brand-500"></i> {{ __('التعليقات والاستفسارات') }}
                         </h3>
-                        <p class="text-xs text-slate-500 mt-0.5">يمكنك الاستفسار عن السلعة ومناقشة البائع مباشرة</p>
+                        <p class="text-xs text-slate-500 mt-0.5">{{ __('يمكنك الاستفسار عن السلعة ومناقشة البائع مباشرة') }}</p>
                     </div>
                     <span class="bg-slate-100 text-slate-800 text-xs font-bold px-2.5 py-1 rounded-lg">
-                        {{ $listing->comments->count() }} تعليق
+                        {{ $listing->comments->count() }} {{ __('تعليق') }}
                     </span>
                 </div>
 
@@ -412,7 +416,7 @@
                                 @endauth
                             </div>
                             <div class="flex-1">
-                                <textarea name="comment" rows="2" placeholder="{{ auth()->check() ? 'اكتب استفسارك أو تعليقك هنا...' : 'يرجى تسجيل الدخول لتتمكن من كتابة استفسار' }}" 
+                                <textarea name="comment" rows="2" placeholder="{{ auth()->check() ? __('اكتب استفسارك أو تعليقك هنا...') : __('يرجى تسجيل الدخول لتتمكن من كتابة استفسار') }}"
                                           class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs focus:ring-2 focus:ring-brand-500 focus:bg-white focus:outline-none" 
                                           {{ auth()->check() ? 'required' : 'disabled' }}></textarea>
                                 
@@ -420,11 +424,11 @@
                                     @auth
                                         <button type="submit" class="bg-brand-500 hover:bg-brand-600 text-white font-bold text-xs px-5 py-2 rounded-xl transition shadow flex items-center gap-1.5">
                                             <i class="fa-solid fa-paper-plane text-[10px]"></i>
-                                            <span>نشر التعليق</span>
+                                            <span>{{ __('نشر التعليق') }}</span>
                                         </button>
                                     @else
                                         <a href="{{ route('login') }}" class="bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs px-4 py-2 rounded-xl transition">
-                                            تسجيل الدخول للتعليق
+                                            {{ __('تسجيل الدخول للتعليق') }}
                                         </a>
                                     @endauth
                                 </div>
@@ -433,7 +437,7 @@
                     </form>
                 @else
                     <div class="bg-slate-50 p-3 rounded-xl text-center text-xs text-slate-500 mb-6">
-                        <i class="fa-solid fa-lock ml-1"></i> التعليقات مغلقة على هذه السلعة
+                        <i class="fa-solid fa-lock ml-1"></i> {{ __('التعليقات مغلقة على هذه السلعة') }}
                     </div>
                 @endif
 
@@ -444,13 +448,13 @@
                             <div class="flex justify-between items-start gap-2 mb-2">
                                 <div class="flex items-center gap-2.5">
                                     <div class="w-8 h-8 rounded-full bg-slate-200 text-slate-800 font-bold flex items-center justify-center text-xs">
-                                        {{ mb_substr($comment->user->name ?? 'مستخدم', 0, 1) }}
+                                        {{ mb_substr($comment->user->name ?? __('مستخدم'), 0, 1) }}
                                     </div>
                                     <div>
                                         <div class="flex items-center gap-1.5">
-                                            <span class="text-xs font-bold text-slate-900">{{ $comment->user->name ?? 'مستخدم' }}</span>
+                                            <span class="text-xs font-bold text-slate-900">{{ $comment->user->name ?? __('مستخدم') }}</span>
                                             @if($comment->user_id === $listing->user_id)
-                                                <span class="bg-brand-500 text-white text-[9px] font-black px-1.5 py-0.5 rounded">صاحب الإعلان</span>
+                                                <span class="bg-brand-500 text-white text-[9px] font-black px-1.5 py-0.5 rounded">{{ __('صاحب الإعلان') }}</span>
                                             @endif
                                         </div>
                                         <span class="text-[10px] text-slate-600">{{ $comment->created_at->diffForHumans() }}</span>
@@ -459,7 +463,7 @@
 
                                 @auth
                                     @if(auth()->id() === $comment->user_id || auth()->user()->isAdmin())
-                                        <form action="{{ route('comments.destroy', $comment->id) }}" method="POST" onsubmit="return confirm('حذف هذا التعليق؟');">
+                                        <form action="{{ route('comments.destroy', $comment->id) }}" method="POST" onsubmit="return confirm({{ \Illuminate\Support\Js::from(__('حذف هذا التعليق؟')) }});">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="text-slate-600 hover:text-red-500 text-xs">
@@ -485,9 +489,9 @@
                                     @foreach($comment->replies as $reply)
                                         <div class="bg-white p-3 rounded-xl border border-slate-200/80">
                                             <div class="flex items-center gap-2 mb-1">
-                                                <span class="text-xs font-bold text-slate-900">{{ $reply->user->name ?? 'مستخدم' }}</span>
+                                                <span class="text-xs font-bold text-slate-900">{{ $reply->user->name ?? __('مستخدم') }}</span>
                                                 @if($reply->user_id === $listing->user_id)
-                                                    <span class="bg-amber-400 text-slate-950 text-[9px] font-black px-1.5 py-0.2 rounded">البائع</span>
+                                                    <span class="bg-amber-400 text-slate-950 text-[9px] font-black px-1.5 py-0.2 rounded">{{ __('البائع') }}</span>
                                                 @endif
                                                 <span class="text-[10px] text-slate-600">{{ $reply->created_at->diffForHumans() }}</span>
                                             </div>
@@ -506,21 +510,21 @@
                             @auth
                                 <div class="mr-8 mt-2" x-data="{ openReply: false }">
                                     <button @click="openReply = !openReply" type="button" class="text-[11px] font-bold text-brand-500 hover:underline flex items-center gap-1">
-                                        <i class="fa-solid fa-reply"></i> رد على هذا التعليق
+                                        <i class="fa-solid fa-reply"></i> {{ __('رد على هذا التعليق') }}
                                     </button>
                                     
                                     <form x-show="openReply" action="{{ route('comments.store', $listing->id) }}" method="POST" class="mt-2 flex gap-2">
                                         @csrf
                                         <input type="hidden" name="parent_id" value="{{ $comment->id }}">
-                                        <input type="text" name="comment" placeholder="اكتب ردك..." class="flex-1 bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-xs focus:ring-2 focus:ring-brand-500 focus:outline-none" required>
-                                        <button type="submit" class="bg-brand-500 text-white text-xs font-bold px-3 py-1.5 rounded-lg">إرسال</button>
+                                        <input type="text" name="comment" placeholder="{{ __('اكتب ردك...') }}" class="flex-1 bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-xs focus:ring-2 focus:ring-brand-500 focus:outline-none" required>
+                                        <button type="submit" class="bg-brand-500 text-white text-xs font-bold px-3 py-1.5 rounded-lg">{{ __('إرسال') }}</button>
                                     </form>
                                 </div>
                             @endauth
                         </div>
                     @empty
                         <div class="text-center py-6 text-xs text-slate-600">
-                            لا توجد تعليقات حتى الآن. كن أول من يسأل أو يستفسر عن هذه السلعة!
+                            {{ __('لا توجد تعليقات حتى الآن. كن أول من يسأل أو يستفسر عن هذه السلعة!') }}
                         </div>
                     @endforelse
                 </div>
@@ -534,13 +538,13 @@
             <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm sticky top-24">
                 <div class="text-center pb-4 border-b border-slate-100">
                     <div class="w-20 h-20 rounded-full bg-brand-500 text-white font-black text-2xl flex items-center justify-center mx-auto mb-3 shadow-md border-4 border-white">
-                        {{ mb_substr($listing->user->name ?? 'بائع', 0, 1) }}
+                        {{ mb_substr($listing->user->name ?? __('بائع'), 0, 1) }}
                     </div>
 
                     <div class="flex items-center justify-center gap-1.5">
-                        <h3 class="text-base font-black text-slate-900">{{ $listing->user->name ?? 'بائع معتمد' }}</h3>
+                        <h3 class="text-base font-black text-slate-900">{{ $listing->user->name ?? __('بائع معتمد') }}</h3>
                         @if($listing->user && $listing->user->is_verified)
-                            <i class="fa-solid fa-circle-check text-blue-500 text-sm" title="بائع موثق ومعتمد"></i>
+                            <i class="fa-solid fa-circle-check text-blue-500 text-sm" title="{{ __('بائع موثق ومعتمد') }}"></i>
                         @endif
                     </div>
 
@@ -549,9 +553,9 @@
                     @endif
 
                     <div class="flex justify-center items-center gap-4 mt-3 text-xs text-slate-600 font-semibold">
-                        <span><strong class="text-slate-900 font-bold">{{ $listing->user ? $listing->user->followers()->count() : 0 }}</strong> متابع</span>
+                        <span><strong class="text-slate-900 font-bold">{{ $listing->user ? $listing->user->followers()->count() : 0 }}</strong> {{ __('متابع') }}</span>
                         <span>•</span>
-                        <span>عضو منذ {{ $listing->user ? $listing->user->created_at->format('Y/m') : '' }}</span>
+                        <span>{{ __('عضو منذ') }} {{ $listing->user ? $listing->user->created_at->format('Y/m') : '' }}</span>
                     </div>
 
                     <!-- Follow Button (زر المتابعة لتصلك إشعارات بالسلع الجديدة) -->
@@ -560,7 +564,7 @@
                             @csrf
                             <button type="submit" class="w-full py-2.5 rounded-xl font-bold text-xs transition shadow flex items-center justify-center gap-2 {{ $isFollowingSeller ? 'bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300' : 'bg-brand-500 hover:bg-brand-600 text-white' }}">
                                 <i class="fa-solid {{ $isFollowingSeller ? 'fa-user-check text-emerald-600' : 'fa-bell text-amber-300' }}"></i>
-                                <span>{{ $isFollowingSeller ? 'أنت تتابع هذا البائع (إلغاء)' : 'متابعة البائع (إشعارات السلع الجديدة)' }}</span>
+                                <span>{{ $isFollowingSeller ? __('أنت تتابع هذا البائع (إلغاء)') : __('متابعة البائع (إشعارات السلع الجديدة)') }}</span>
                             </button>
                         </form>
                     @endif
@@ -576,7 +580,7 @@
                     @if($phone)
                         <a href="tel:{{ $phone }}" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs py-3 rounded-xl transition shadow flex items-center justify-center gap-2">
                             <i class="fa-solid fa-phone text-amber-400"></i>
-                            <span>اتصال بالهاتف ({{ $phone }})</span>
+                            <span>{{ __('اتصال بالهاتف (') }}{{ $phone }})</span>
                         </a>
                     @endif
 
@@ -587,21 +591,21 @@
                                 $waDigits = '963' . substr($waDigits, 1);
                             }
                             $listingUrl = route('listings.show', $listing->slug);
-                            $waMsg = "مرحباً، أستفسر بخصوص إعلانكم على صفقه Safqah:\n" . $listing->title . "\nرابط الإعلان: " . $listingUrl;
+                            $waMsg = __('مرحباً، أستفسر بخصوص إعلانكم على صفقه Safqah:') . "\n" . $listing->title . "\n" . __('رابط الإعلان:') . ' ' . $listingUrl;
                         @endphp
                         <a href="https://wa.me/{{ $waDigits }}?text={{ urlencode($waMsg) }}" 
                            target="_blank"
                            onclick="if(navigator.clipboard){navigator.clipboard.writeText({{ \Illuminate\Support\Js::from($listingUrl) }}).catch(()=>{});}"
                            class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs py-3 rounded-xl transition shadow flex items-center justify-center gap-2">
                             <i class="fa-brands fa-whatsapp text-lg"></i>
-                            <span>مراسلة عبر واتساب (مع رابط الإعلان)</span>
+                            <span>{{ __('مراسلة عبر واتساب (مع رابط الإعلان)') }}</span>
                         </a>
                     @endif
 
                     @if($listing->user)
                         <a href="{{ route('sellers.show', $listing->user->id) }}" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs py-2.5 rounded-xl transition flex items-center justify-center gap-1.5 border border-slate-200">
                             <i class="fa-solid fa-store text-brand-500"></i>
-                            <span>مشاهدة كافة معروضات هذا البائع</span>
+                            <span>{{ __('مشاهدة كافة معروضات هذا البائع') }}</span>
                         </a>
                     @endif
                 </div>
@@ -609,11 +613,11 @@
                 <!-- Safety Note -->
                 <div class="mt-6 bg-slate-50 p-3.5 rounded-xl border border-slate-100 text-[11px] text-slate-500 leading-relaxed">
                     <p class="font-bold text-slate-700 mb-1 flex items-center gap-1">
-                        <i class="fa-solid fa-shield-halved text-emerald-600"></i> نصائح للأمان:
+                        <i class="fa-solid fa-shield-halved text-emerald-600"></i> {{ __('نصائح للأمان:') }}
                     </p>
                     <ul class="list-disc list-inside space-y-0.5">
-                        <li>عاين السلعة وتأكد من مطابقة المواصفات قبل الدفع.</li>
-                        <li>لا تقم بتحويل أي عربون مالي قبل المعاينة على أرض الواقع.</li>
+                        <li>{{ __('عاين السلعة وتأكد من مطابقة المواصفات قبل الدفع.') }}</li>
+                        <li>{{ __('لا تقم بتحويل أي عربون مالي قبل المعاينة على أرض الواقع.') }}</li>
                     </ul>
                 </div>
             </div>
@@ -627,14 +631,14 @@ function shareListing(title, url) {
     if (navigator.share) {
         navigator.share({
             title: title,
-            text: 'شاهد هذا الإعلان على منصة صفقه Safqah: ' + title,
+            text: {{ \Illuminate\Support\Js::from(__('شاهد هذا الإعلان على منصة صفقه Safqah:')) }} + ' ' + title,
             url: url
         }).catch(() => {});
     } else {
         navigator.clipboard.writeText(url).then(() => {
-            alert('تم نسخ رابط الإعلان بنجاح إلى الحافظة! يمكنك الآن مشاركته في أي تطبيق.');
+            alert({{ \Illuminate\Support\Js::from(__('تم نسخ رابط الإعلان بنجاح إلى الحافظة! يمكنك الآن مشاركته في أي تطبيق.')) }});
         }).catch(() => {
-            prompt('انسخ رابط الإعلان لمشاركته:', url);
+            prompt({{ \Illuminate\Support\Js::from(__('انسخ رابط الإعلان لمشاركته:')) }}, url);
         });
     }
 }
