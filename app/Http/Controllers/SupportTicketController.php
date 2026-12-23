@@ -34,7 +34,7 @@ class SupportTicketController extends Controller
         $ticket = $this->support->open($request->user(), $data);
 
         return redirect()->route('support.show', $ticket->id)
-            ->with('success', 'تم فتح تذكرتك بنجاح، وسيصلك إشعار عند رد الإدارة.');
+            ->with('success', __('تم فتح تذكرتك بنجاح، وسيصلك إشعار عند رد الإدارة.'));
     }
 
     public function show(Request $request, int $id): View
@@ -49,19 +49,19 @@ class SupportTicketController extends Controller
         $ticket = $this->support->ownedBy($request->user(), $id);
 
         if ($ticket->isClosed()) {
-            return back()->with('error', 'هذه التذكرة مغلقة. افتح تذكرة جديدة إن احتجت إلى مساعدة.');
+            return back()->with('error', __('هذه التذكرة مغلقة. افتح تذكرة جديدة إن احتجت إلى مساعدة.'));
         }
 
         $data = $request->validate(['body' => 'required|string|min:2|max:3000'], SupportTicketService::messages());
         $this->support->reply($ticket, $request->user(), $data['body']);
 
-        return back()->with('success', 'تم إرسال ردك.');
+        return back()->with('success', __('تم إرسال ردك.'));
     }
 
     public function close(Request $request, int $id): RedirectResponse
     {
         $this->support->ownedBy($request->user(), $id)->update(['status' => 'closed']);
 
-        return back()->with('success', 'تم إغلاق التذكرة.');
+        return back()->with('success', __('تم إغلاق التذكرة.'));
     }
 }

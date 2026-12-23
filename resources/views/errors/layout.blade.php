@@ -1,9 +1,10 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+@php $isEn = app()->getLocale() === 'en'; @endphp
+<html lang="{{ $isEn ? 'en' : 'ar' }}" dir="{{ $isEn ? 'ltr' : 'rtl' }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@yield('title', 'حدث خطأ') | صفقه Safqah</title>
+    <title>@yield('title', __('حدث خطأ')) | {{ __('صفقه Safqah') }}</title>
     <link rel="icon" type="image/png" href="{{ asset('images/safqahicon.png') }}">
     <link rel="shortcut icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
     
@@ -52,13 +53,13 @@
                     <i class="fa-solid fa-gavel text-amber-400"></i>
                 </div>
                 <div>
-                    <span class="text-xl font-black text-slate-900 group-hover:text-brand-500 transition">مزاد <span class="text-brand-500">سوريا</span></span>
+                    <span class="text-xl font-black text-slate-900 group-hover:text-brand-500 transition">{{ __('صفقه Safqah') }}</span>
                 </div>
             </a>
 
             <div class="flex items-center gap-2">
                 <a href="{{ route('home') }}" class="text-xs font-bold text-slate-600 hover:text-brand-500 px-3 py-1.5 rounded-lg border border-slate-200 transition">
-                    <i class="fa-solid fa-house ml-1"></i> الرئيسية
+                    <i class="fa-solid fa-house ml-1"></i> {{ __('الرئيسية') }}
                 </a>
             </div>
         </div>
@@ -76,7 +77,7 @@
             <div class="mt-8 pt-6 border-t border-slate-100 bg-slate-50/70 -mx-8 -mb-8 p-6 rounded-b-3xl text-xs text-slate-500">
                 <p class="font-bold text-slate-700 mb-1.5 flex items-center justify-center gap-1.5">
                     <i class="fa-solid fa-headset text-brand-500"></i>
-                    <span>يرجى الاتصال بإدارة النظام إذا استمر هذا الخطأ:</span>
+                    <span>{{ __('يرجى الاتصال بإدارة النظام إذا استمر هذا الخطأ:') }}</span>
                 </p>
                 <div class="flex flex-wrap items-center justify-center gap-4 mt-2">
                     <a href="mailto:info@ahmadinsights.online" class="text-brand-500 font-bold hover:underline flex items-center gap-1">
@@ -84,7 +85,7 @@
                     </a>
                     <span class="text-slate-300">•</span>
                     <a href="{{ url('/contact') }}" class="text-emerald-600 font-bold hover:underline flex items-center gap-1">
-                        <i class="fa-solid fa-headset"></i> اتصل بنا
+                        <i class="fa-solid fa-headset"></i> {{ __('اتصل بنا') }}
                     </a>
                 </div>
             </div>
@@ -93,7 +94,7 @@
 
     <!-- Footer Minimal -->
     <footer class="py-4 text-center text-xs text-slate-400 border-t border-slate-200 bg-white">
-        © {{ date('Y') }} منصة صفقه Safqah - جميع الحقوق محفوظة
+        © {{ date('Y') }} {{ __('منصة صفقه Safqah. جميع الحقوق محفوظة.') }}
     </footer>
 
 </body>

@@ -105,7 +105,7 @@ class ListingService
                 if (!$inspection['is_safe']) {
                     \Illuminate\Support\Facades\Log::warning("Blocked unsafe file upload for listing {$listing->id}: " . $inspection['reason']);
                     throw ValidationException::withMessages([
-                        'images' => [$inspection['reason'] ?? 'تم رفض الصورة المرفوعة لأنها غير صالحة.'],
+                        'images' => [$inspection['reason'] ?? __('تم رفض الصورة المرفوعة لأنها غير صالحة.')],
                     ]);
                 }
 
