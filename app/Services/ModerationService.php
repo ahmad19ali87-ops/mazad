@@ -33,7 +33,7 @@ class ModerationService
             : Listing::findOrFail($data['listing_id']);
 
         if ($target->user_id === $reporter->id) {
-            throw ValidationException::withMessages(['reason' => 'لا يمكنك الإبلاغ عن محتواك.']);
+            throw ValidationException::withMessages(['reason' => __('لا يمكنك الإبلاغ عن محتواك.')]);
         }
 
         // بلاغ مفتوح واحد لكل مستخدم على نفس المحتوى
@@ -72,7 +72,7 @@ class ModerationService
         $blocked = User::findOrFail($blockedId);
 
         if ($blocked->id === $user->id || $blocked->isAdmin()) {
-            throw ValidationException::withMessages(['user' => 'لا يمكن حظر هذا الحساب.']);
+            throw ValidationException::withMessages(['user' => __('لا يمكن حظر هذا الحساب.')]);
         }
 
         DB::table('user_blocks')->insertOrIgnore([

@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'أضف إعلانك الجديد | صفقه Safqah')
+@section('title', __('أضف إعلانك الجديد | صفقه Safqah'))
 
 @section('content')
 
@@ -10,11 +10,11 @@
     <div class="text-center mb-6">
         <div class="inline-flex items-center gap-2 bg-brand-50 text-brand-600 px-3.5 py-1.5 rounded-full text-xs font-bold mb-2">
             <i class="fa-solid fa-wand-magic-sparkles text-amber-500"></i>
-            <span>نظام الإضافة الذكي خطوة بخطوة</span>
+            <span>{{ __('نظام الإضافة الذكي خطوة بخطوة') }}</span>
         </div>
-        <h1 class="text-2xl md:text-3xl font-black text-slate-900" id="wizardHeaderTitle">أضف إعلانك في صفقه Safqah</h1>
+        <h1 class="text-2xl md:text-3xl font-black text-slate-900" id="wizardHeaderTitle">{{ __('أضف إعلانك في صفقه Safqah') }}</h1>
         <p class="text-xs md:text-sm text-slate-500 mt-1 max-w-lg mx-auto">
-            اختر نوع الإعلان أولاً، ثم أكمل البيانات المخصصة لقسمك واختيارك، وأخيراً أضف الصور ووافق على الشروط
+            {{ __('اختر نوع الإعلان أولاً، ثم أكمل البيانات المخصصة لقسمك واختيارك، وأخيراً أضف الصور ووافق على الشروط') }}
         </p>
     </div>
 
@@ -22,21 +22,21 @@
     <div class="flex items-center justify-between max-w-xl mx-auto mb-8 px-2">
         <div class="flex items-center gap-2" id="stepInd1">
             <span class="w-8 h-8 rounded-full bg-brand-500 text-white flex items-center justify-center text-xs font-black shadow">1</span>
-            <span class="text-xs font-bold text-slate-900">نوع الإعلان</span>
+            <span class="text-xs font-bold text-slate-900">{{ __('نوع الإعلان') }}</span>
         </div>
         <div class="flex-1 h-1 bg-slate-200 mx-3 rounded-full overflow-hidden">
             <div id="stepBar1" class="h-full bg-brand-500 transition-all duration-300 w-0"></div>
         </div>
         <div class="flex items-center gap-2" id="stepInd2">
             <span class="w-8 h-8 rounded-full bg-slate-200 text-slate-500 flex items-center justify-center text-xs font-black">2</span>
-            <span class="text-xs font-bold text-slate-500">القسم والمواصفات</span>
+            <span class="text-xs font-bold text-slate-500">{{ __('القسم والمواصفات') }}</span>
         </div>
         <div class="flex-1 h-1 bg-slate-200 mx-3 rounded-full overflow-hidden">
             <div id="stepBar2" class="h-full bg-brand-500 transition-all duration-300 w-0"></div>
         </div>
         <div class="flex items-center gap-2" id="stepInd3">
             <span class="w-8 h-8 rounded-full bg-slate-200 text-slate-500 flex items-center justify-center text-xs font-black">3</span>
-            <span class="text-xs font-bold text-slate-500">الصور والتعهد</span>
+            <span class="text-xs font-bold text-slate-500">{{ __('الصور والتعهد') }}</span>
         </div>
     </div>
 
@@ -45,7 +45,7 @@
         
         @if ($errors->any())
             <div class="bg-red-50 border-r-4 border-red-500 p-4 rounded-xl mb-6">
-                <p class="text-xs font-bold text-red-800 mb-1">يرجى تصحيح الأخطاء التالية:</p>
+                <p class="text-xs font-bold text-red-800 mb-1">{{ __('يرجى تصحيح الأخطاء التالية:') }}</p>
                 <ul class="list-disc list-inside text-xs text-red-700 space-y-0.5">
                     @foreach ($errors->all() as $error)
                         <li>{{ $error }}</li>
@@ -61,19 +61,19 @@
             <!-- ================= STEP 1: SELECT AD TYPE ================= -->
             <div id="wizardStep1" class="space-y-6">
                 <div class="border-b border-slate-100 pb-3">
-                    <h3 class="text-base font-black text-slate-900">الخطوة 1: اختر نوع الإعلان الذي تريد نشره</h3>
-                    <p class="text-xs text-slate-500 mt-1">سيتم تخصيص الحقول (السعر / الراتب / الميزانية / المواصفات) تلقائياً حسب اختيارك</p>
+                    <h3 class="text-base font-black text-slate-900">{{ __('الخطوة 1: اختر نوع الإعلان الذي تريد نشره') }}</h3>
+                    <p class="text-xs text-slate-500 mt-1">{{ __('سيتم تخصيص الحقول (السعر / الراتب / الميزانية / المواصفات) تلقائياً حسب اختيارك') }}</p>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                     @php
                         $adTypes = [
-                            ['value' => 'sale', 'title' => 'بيع', 'sub' => 'عرض سيارة، عقار، هاتف أو أي سلعة للبيع', 'icon' => 'fa-tag', 'color' => 'emerald'],
-                            ['value' => 'wanted', 'title' => 'شراء (مطلوب)', 'sub' => 'البحث عن سلعة معينة ترغب بشرائها', 'icon' => 'fa-hand-holding-dollar', 'color' => 'amber'],
-                            ['value' => 'rent', 'title' => 'تأجير', 'sub' => 'عرض عقار، مكتب، سيارة أو معدات للإيجار', 'icon' => 'fa-key', 'color' => 'blue'],
-                            ['value' => 'rent_wanted', 'title' => 'استئجار (مطلوب)', 'sub' => 'طلب استئجار شقة، محل أو سيارة بميزانيتك', 'icon' => 'fa-house-chimney-user', 'color' => 'purple'],
-                            ['value' => 'job_seek', 'title' => 'بحث عن وظيفة', 'sub' => 'عرض خبراتك وسيرتك الذاتية والراتب المتوقع', 'icon' => 'fa-user-tie', 'color' => 'indigo'],
-                            ['value' => 'job_offer', 'title' => 'عرض عمل (توظيف)', 'sub' => 'إعلان عن شاغر وظيفي ومواصفات والراتب المعروض', 'icon' => 'fa-briefcase', 'color' => 'rose'],
+                            ['value' => 'sale', 'title' => __('بيع'), 'sub' => __('عرض سيارة، عقار، هاتف أو أي سلعة للبيع'), 'icon' => 'fa-tag', 'color' => 'emerald'],
+                            ['value' => 'wanted', 'title' => __('شراء (مطلوب)'), 'sub' => __('البحث عن سلعة معينة ترغب بشرائها'), 'icon' => 'fa-hand-holding-dollar', 'color' => 'amber'],
+                            ['value' => 'rent', 'title' => __('تأجير'), 'sub' => __('عرض عقار، مكتب، سيارة أو معدات للإيجار'), 'icon' => 'fa-key', 'color' => 'blue'],
+                            ['value' => 'rent_wanted', 'title' => __('استئجار (مطلوب)'), 'sub' => __('طلب استئجار شقة، محل أو سيارة بميزانيتك'), 'icon' => 'fa-house-chimney-user', 'color' => 'purple'],
+                            ['value' => 'job_seek', 'title' => __('بحث عن وظيفة'), 'sub' => __('عرض خبراتك وسيرتك الذاتية والراتب المتوقع'), 'icon' => 'fa-user-tie', 'color' => 'indigo'],
+                            ['value' => 'job_offer', 'title' => __('عرض عمل (توظيف)'), 'sub' => __('إعلان عن شاغر وظيفي ومواصفات والراتب المعروض'), 'icon' => 'fa-briefcase', 'color' => 'rose'],
                         ];
                         $oldType = old('listing_type', 'sale');
                     @endphp
@@ -97,7 +97,7 @@
 
                 <div class="pt-4 border-t border-slate-100 flex justify-end">
                     <button type="button" onclick="goToStep(2)" class="bg-brand-500 hover:bg-brand-600 text-white font-black text-xs px-8 py-3 rounded-xl transition shadow-lg flex items-center gap-2">
-                        <span>التالي: اختيار القسم والتفاصيل</span>
+                        <span>{{ __('التالي: اختيار القسم والتفاصيل') }}</span>
                         <i class="fa-solid fa-arrow-left"></i>
                     </button>
                 </div>
@@ -107,18 +107,18 @@
             <div id="wizardStep2" class="space-y-6 hidden">
                 <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
                     <div>
-                        <h3 class="text-base font-black text-slate-900" id="step2Heading">الخطوة 2: القسم والبيانات المخصصة</h3>
-                        <p class="text-xs text-slate-500 mt-0.5" id="step2Subheading">أكمل التفاصيل المناسبة لنوع إعلانك</p>
+                        <h3 class="text-base font-black text-slate-900" id="step2Heading">{{ __('الخطوة 2: القسم والبيانات المخصصة') }}</h3>
+                        <p class="text-xs text-slate-500 mt-0.5" id="step2Subheading">{{ __('أكمل التفاصيل المناسبة لنوع إعلانك') }}</p>
                     </div>
-                    <span id="selectedTypePill" class="px-3 py-1 rounded-full bg-brand-50 text-brand-700 text-xs font-black border border-brand-200">بيع</span>
+                    <span id="selectedTypePill" class="px-3 py-1 rounded-full bg-brand-50 text-brand-700 text-xs font-black border border-brand-200">{{ __('بيع') }}</span>
                 </div>
 
                 <!-- Category & Subcategory -->
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-2xl border border-slate-200/80">
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">القسم الرئيسي <span class="text-red-500">*</span></label>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">{{ __('القسم الرئيسي') }} <span class="text-red-500">*</span></label>
                         <select name="category_id" id="categorySelect" class="w-full bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-xs focus:ring-2 focus:ring-brand-500 focus:outline-none cursor-pointer" required>
-                            <option value="">-- اختر القسم المناسب --</option>
+                            <option value="">{{ __('-- اختر القسم المناسب --') }}</option>
                             @foreach($categories as $category)
                                 <option value="{{ $category->id }}" data-slug="{{ $category->slug }}" {{ old('category_id') == $category->id ? 'selected' : '' }}>
                                     {{ $category->name_ar }}
@@ -128,9 +128,9 @@
                     </div>
 
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">القسم الفرعي</label>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">{{ __('القسم الفرعي') }}</label>
                         <select name="subcategory_id" id="subcategorySelect" class="w-full bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-xs focus:ring-2 focus:ring-brand-500 focus:outline-none cursor-pointer">
-                            <option value="">-- اختر القسم الفرعي --</option>
+                            <option value="">{{ __('-- اختر القسم الفرعي --') }}</option>
                         </select>
                     </div>
                 </div>
@@ -138,31 +138,31 @@
                 <!-- Title & Price/Salary/Budget -->
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div class="md:col-span-2">
-                        <label class="block text-xs font-bold text-slate-700 mb-1" id="titleLabel">عنوان الإعلان <span class="text-red-500">*</span></label>
-                        <input type="text" name="title" id="titleInput" value="{{ old('title') }}" placeholder="أدخل عنواناً واضحاً وجذاباً"
+                        <label class="block text-xs font-bold text-slate-700 mb-1" id="titleLabel">{{ __('عنوان الإعلان') }} <span class="text-red-500">*</span></label>
+                        <input type="text" name="title" id="titleInput" value="{{ old('title') }}" placeholder="{{ __('أدخل عنواناً واضحاً وجذاباً') }}"
                                class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs focus:ring-2 focus:ring-brand-500 focus:bg-white focus:outline-none" required>
                     </div>
 
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1" id="priceLabel">السعر المطلوب <span class="text-red-500">*</span></label>
-                        <input type="number" step="any" name="price" id="priceInput" value="{{ old('price') }}" placeholder="أدخل القيمة بالأرقام"
+                        <label class="block text-xs font-bold text-slate-700 mb-1" id="priceLabel">{{ __('السعر المطلوب') }} <span class="text-red-500">*</span></label>
+                        <input type="number" step="any" name="price" id="priceInput" value="{{ old('price') }}" placeholder="{{ __('أدخل القيمة بالأرقام') }}"
                                class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs focus:ring-2 focus:ring-brand-500 focus:outline-none" required>
                     </div>
 
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">العملة وخيار التفاوض <span class="text-red-500">*</span></label>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">{{ __('العملة وخيار التفاوض') }} <span class="text-red-500">*</span></label>
                         <div class="flex gap-4 items-center pt-2">
                             <label class="flex items-center gap-1.5 text-xs font-bold cursor-pointer">
                                 <input type="radio" name="currency" value="SYP" {{ old('currency', 'SYP') === 'SYP' ? 'checked' : '' }} class="text-brand-500">
-                                <span>ليرة سورية (ل.س)</span>
+                                <span>{{ __('ليرة سورية (ل.س)') }}</span>
                             </label>
                             <label class="flex items-center gap-1.5 text-xs font-bold cursor-pointer">
                                 <input type="radio" name="currency" value="USD" {{ old('currency') === 'USD' ? 'checked' : '' }} class="text-brand-500">
-                                <span>دولار أمريكي ($)</span>
+                                <span>{{ __('دولار أمريكي ($)') }}</span>
                             </label>
                             <label class="flex items-center gap-1.5 text-xs text-slate-600 cursor-pointer mr-auto">
                                 <input type="checkbox" name="is_negotiable" value="1" {{ old('is_negotiable') ? 'checked' : '' }} class="rounded text-brand-500">
-                                <span class="font-bold text-emerald-700">قابل للتفاوض</span>
+                                <span class="font-bold text-emerald-700">{{ __('قابل للتفاوض') }}</span>
                             </label>
                         </div>
                     </div>
@@ -170,20 +170,20 @@
 
                 <!-- Condition (Hidden for Jobs / Rent-Wanted when irrelevant, defaulted automatically) -->
                 <div id="conditionBox">
-                    <label class="block text-xs font-bold text-slate-700 mb-2" id="conditionLabel">حالة القطعة (جديد أم مستعمل) <span class="text-red-500">*</span></label>
+                    <label class="block text-xs font-bold text-slate-700 mb-2" id="conditionLabel">{{ __('حالة القطعة (جديد أم مستعمل)') }} <span class="text-red-500">*</span></label>
                     <div class="grid grid-cols-2 gap-4">
                         <label class="relative flex items-center p-3 rounded-2xl border cursor-pointer border-slate-200 hover:bg-slate-50 transition">
                             <input type="radio" name="condition" value="new" {{ old('condition') === 'new' ? 'checked' : '' }} class="text-emerald-600 focus:ring-emerald-500">
                             <div class="mr-3">
-                                <span class="block text-xs font-bold text-slate-900">جديد بالكامل (زيرو)</span>
-                                <span class="block text-[10px] text-slate-500">سلعة جديدة غير مستخدمة</span>
+                                <span class="block text-xs font-bold text-slate-900">{{ __('جديد بالكامل (زيرو)') }}</span>
+                                <span class="block text-[10px] text-slate-500">{{ __('سلعة جديدة غير مستخدمة') }}</span>
                             </div>
                         </label>
                         <label class="relative flex items-center p-3 rounded-2xl border cursor-pointer border-slate-200 hover:bg-slate-50 transition">
                             <input type="radio" name="condition" value="used" {{ old('condition', 'used') === 'used' ? 'checked' : '' }} class="text-blue-600 focus:ring-blue-500">
                             <div class="mr-3">
-                                <span class="block text-xs font-bold text-slate-900">مستعمل</span>
-                                <span class="block text-[10px] text-slate-500">حالة ممتازة أو جيدة</span>
+                                <span class="block text-xs font-bold text-slate-900">{{ __('مستعمل') }}</span>
+                                <span class="block text-[10px] text-slate-500">{{ __('حالة ممتازة أو جيدة') }}</span>
                             </div>
                         </label>
                     </div>
@@ -193,7 +193,7 @@
                 <div id="dynamicFieldsContainer" class="bg-amber-50/50 border border-amber-200/80 rounded-2xl p-4 space-y-3">
                     <h4 class="text-xs font-black text-amber-900 flex items-center gap-1.5">
                         <i class="fa-solid fa-sliders text-brand-500"></i>
-                        <span id="dynamicFieldsTitle">حقول مخصصة لنوع الإعلان والقسم</span>
+                        <span id="dynamicFieldsTitle">{{ __('حقول مخصصة لنوع الإعلان والقسم') }}</span>
                     </h4>
                     <div id="dynamicFieldsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs"></div>
                 </div>
@@ -201,9 +201,9 @@
                 <!-- Custom Extra Specs -->
                 <div>
                     <div class="flex justify-between items-center mb-2">
-                        <label class="block text-xs font-bold text-slate-700">مواصفات إضافية أخرى (اختياري)</label>
+                        <label class="block text-xs font-bold text-slate-700">{{ __('مواصفات إضافية أخرى (اختياري)') }}</label>
                         <button type="button" id="addSpecBtn" class="text-xs font-bold text-brand-500 hover:underline flex items-center gap-1">
-                            <i class="fa-solid fa-plus"></i> إضافة صف مواصفة
+                            <i class="fa-solid fa-plus"></i> {{ __('إضافة صف مواصفة') }}
                         </button>
                     </div>
                     <div id="specsContainer" class="space-y-2"></div>
@@ -212,44 +212,44 @@
                 <!-- Location & Contact -->
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2 border-t border-slate-100">
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">المحافظة السورية <span class="text-red-500">*</span></label>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">{{ __('المحافظة السورية') }} <span class="text-red-500">*</span></label>
                         <select name="governorate_id" id="governorateSelect" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs focus:ring-2 focus:ring-brand-500 focus:outline-none cursor-pointer" required>
-                            <option value="">-- اختر المحافظة --</option>
+                            <option value="">{{ __('-- اختر المحافظة --') }}</option>
                             @foreach($governorates as $gov)
                                 <option value="{{ $gov->id }}" {{ old('governorate_id') == $gov->id ? 'selected' : '' }}>
-                                    {{ $gov->name_ar }}
+                                    {{ $gov->local_name }}
                                 </option>
                             @endforeach
                         </select>
                     </div>
 
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">المنطقة / المدينة</label>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">{{ __('المنطقة / المدينة') }}</label>
                         <select name="region_id" id="regionSelect" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs focus:ring-2 focus:ring-brand-500 focus:outline-none cursor-pointer">
-                            <option value="">-- اختر المنطقة --</option>
+                            <option value="">{{ __('-- اختر المنطقة --') }}</option>
                         </select>
                     </div>
 
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">الحي</label>
-                        <input type="text" name="district_name" value="{{ old('district_name') }}" placeholder="مثال: الميدان، الفيلات..."
+                        <label class="block text-xs font-bold text-slate-700 mb-1">{{ __('الحي') }}</label>
+                        <input type="text" name="district_name" value="{{ old('district_name') }}" placeholder="{{ __('مثال: الميدان، الفيلات...') }}"
                                class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs focus:ring-2 focus:ring-brand-500 focus:outline-none">
                     </div>
 
                     <div class="md:col-span-3">
-                        <label class="block text-xs font-bold text-slate-700 mb-1">تفاصيل العنوان</label>
-                        <input type="text" name="street_address" value="{{ old('street_address') }}" placeholder="اسم الشارع أو أقرب معلم..."
+                        <label class="block text-xs font-bold text-slate-700 mb-1">{{ __('تفاصيل العنوان') }}</label>
+                        <input type="text" name="street_address" value="{{ old('street_address') }}" placeholder="{{ __('اسم الشارع أو أقرب معلم...') }}"
                                class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs focus:ring-2 focus:ring-brand-500 focus:outline-none">
                     </div>
 
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">رقم الهاتف للتواصل</label>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">{{ __('رقم الهاتف للتواصل') }}</label>
                         <input type="text" name="phone" value="{{ old('phone', auth()->user()->phone) }}" placeholder="09xxxxxxxx"
                                class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs focus:ring-2 focus:ring-brand-500 focus:outline-none">
                     </div>
 
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">رقم الواتساب</label>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">{{ __('رقم الواتساب') }}</label>
                         <input type="text" name="whatsapp" value="{{ old('whatsapp', auth()->user()->whatsapp) }}" placeholder="09xxxxxxxx"
                                class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs focus:ring-2 focus:ring-brand-500 focus:outline-none">
                     </div>
@@ -257,18 +257,18 @@
 
                 <!-- Description -->
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">الوصف الكامل والملاحظات <span class="text-red-500">*</span></label>
-                    <textarea name="description" id="descInput" rows="4" placeholder="اكتب كافة التفاصيل التي تهم الطرف الآخر (15 حرفاً على الأقل)..."
+                    <label class="block text-xs font-bold text-slate-700 mb-1">{{ __('الوصف الكامل والملاحظات') }} <span class="text-red-500">*</span></label>
+                    <textarea name="description" id="descInput" rows="4" placeholder="{{ __('اكتب كافة التفاصيل التي تهم الطرف الآخر (15 حرفاً على الأقل)...') }}"
                               class="w-full bg-slate-50 border border-slate-200 rounded-xl p-4 text-xs focus:ring-2 focus:ring-brand-500 focus:bg-white focus:outline-none leading-relaxed" required>{{ old('description') }}</textarea>
                 </div>
 
                 <div class="pt-4 border-t border-slate-100 flex justify-between gap-3">
                     <button type="button" onclick="goToStep(1)" class="px-6 py-3 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 transition flex items-center gap-2">
                         <i class="fa-solid fa-arrow-right"></i>
-                        <span>السابق</span>
+                        <span>{{ __('السابق') }}</span>
                     </button>
                     <button type="button" onclick="validateAndGoStep3()" class="bg-brand-500 hover:bg-brand-600 text-white font-black text-xs px-8 py-3 rounded-xl transition shadow-lg flex items-center gap-2">
-                        <span>التالي: الصور والموافقة</span>
+                        <span>{{ __('التالي: الصور والموافقة') }}</span>
                         <i class="fa-solid fa-arrow-left"></i>
                     </button>
                 </div>
@@ -277,8 +277,8 @@
             <!-- ================= STEP 3: IMAGES & DISCLAIMER AGREEMENT ================= -->
             <div id="wizardStep3" class="space-y-6 hidden">
                 <div class="border-b border-slate-100 pb-3">
-                    <h3 class="text-base font-black text-slate-900">الخطوة 3: اختيار الصور والموافقة على المسؤولية</h3>
-                    <p class="text-xs text-slate-500 mt-0.5" id="step3ImageHint">أضف صوراً واضحة لزيادة سرعة التفاعل مع إعلانك</p>
+                    <h3 class="text-base font-black text-slate-900">{{ __('الخطوة 3: اختيار الصور والموافقة على المسؤولية') }}</h3>
+                    <p class="text-xs text-slate-500 mt-0.5" id="step3ImageHint">{{ __('أضف صوراً واضحة لزيادة سرعة التفاعل مع إعلانك') }}</p>
                 </div>
 
                 <!-- Images Upload -->
@@ -288,8 +288,8 @@
                         <div class="w-14 h-14 bg-brand-50 text-brand-600 rounded-2xl flex items-center justify-center mx-auto mb-3 text-2xl shadow-sm">
                             <i class="fa-solid fa-cloud-arrow-up"></i>
                         </div>
-                        <p class="text-xs font-bold text-slate-800 mb-1">اضغط هنا لاختيار الصور (حتى 10 صور)</p>
-                        <p class="text-[11px] text-slate-600">صيغ مسموحة: JPG, PNG, WEBP</p>
+                        <p class="text-xs font-bold text-slate-800 mb-1">{{ __('اضغط هنا لاختيار الصور (حتى 10 صور)') }}</p>
+                        <p class="text-[11px] text-slate-600">{{ __('صيغ مسموحة: JPG, PNG, WEBP') }}</p>
                     </label>
                     <div id="imagesPreview" class="flex flex-wrap gap-3 mt-4 justify-center"></div>
                 </div>
@@ -297,19 +297,19 @@
                 <!-- Comments Option -->
                 <label class="flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
                     <input type="checkbox" name="allow_comments" value="1" {{ old('allow_comments', '1') ? 'checked' : '' }} class="rounded text-brand-500">
-                    <span>السماح للمستخدمين بكتابة تعليقات واستفسارات على هذا الإعلان</span>
+                    <span>{{ __('السماح للمستخدمين بكتابة تعليقات واستفسارات على هذا الإعلان') }}</span>
                 </label>
 
                 <!-- Mandatory Legal Disclaimer Agreement -->
                 <div class="bg-rose-50 border-2 border-rose-200 rounded-2xl p-5 space-y-3">
                     <div class="flex items-center gap-2 text-rose-800 font-black text-xs">
                         <i class="fa-solid fa-shield-halved text-base"></i>
-                        <span>إقرار إخلاء المسؤولية والتعهد القانوني للمعلن</span>
+                        <span>{{ __('إقرار إخلاء المسؤولية والتعهد القانوني للمعلن') }}</span>
                     </div>
                     <label class="flex items-start gap-3 cursor-pointer">
                         <input type="checkbox" name="terms_accepted" id="termsAcceptedCheckbox" value="1" class="mt-0.5 w-5 h-5 rounded text-brand-600 focus:ring-brand-500" required>
                         <span class="text-xs text-slate-800 leading-relaxed font-bold">
-                            أقر وأتعهد أنا المعلن/البائع بأنني المسؤول الوحيد والمباشر عن صحة المعلومات وجودة المعروض وتفاصيل الإعلان، وأن منصة وموقع <strong class="text-brand-600">صفقه Safqah</strong> وسيط عرض إلكتروني فقط ولا يتحمل أي مسؤولية قانونية أو مالية أو مادية تجاه أي طرف.
+                            {{ __('أقر وأتعهد أنا المعلن/البائع بأنني المسؤول الوحيد والمباشر عن صحة المعلومات وجودة المعروض وتفاصيل الإعلان، وأن منصة وموقع') }} <strong class="text-brand-600">{{ __('صفقه Safqah') }}</strong> {{ __('وسيط عرض إلكتروني فقط ولا يتحمل أي مسؤولية قانونية أو مالية أو مادية تجاه أي طرف.') }}
                         </span>
                     </label>
                 </div>
@@ -317,11 +317,11 @@
                 <div class="pt-4 border-t border-slate-100 flex justify-between gap-3">
                     <button type="button" onclick="goToStep(2)" class="px-6 py-3 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 transition flex items-center gap-2">
                         <i class="fa-solid fa-arrow-right"></i>
-                        <span>السابق</span>
+                        <span>{{ __('السابق') }}</span>
                     </button>
                     <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs px-8 py-3 rounded-xl transition shadow-lg flex items-center gap-2">
                         <i class="fa-solid fa-check-double"></i>
-                        <span>الموافقة ونشر الإعلان الآن</span>
+                        <span>{{ __('الموافقة ونشر الإعلان الآن') }}</span>
                     </button>
                 </div>
             </div>
@@ -330,7 +330,125 @@
 </div>
 
 @push('scripts')
+@php
+    $jsText = [
+        '-- اختر القسم الفرعي --',
+        '-- اختر المنطقة --',
+        '-- اختر المنطقة / المدينة --',
+        'أوتوماتيك',
+        'إكساء سوبر ديلوكس',
+        'ارفع صورة واحدة على الأقل للسلعة المعروضة للبيع (حتى 10 صور).',
+        'ارفع صورة واحدة على الأقل للعقار أو الشيء المعروض للإيجار.',
+        'استئجار (مطلوب)',
+        'اسم الخاصية',
+        'اسم الشركة / الجهة',
+        'اسم القطعة أو السلعة المعروضة للبيع *',
+        'البطارية والملحقات',
+        'التأمين المسترد',
+        'الرئيسية',
+        'الراتب المتوقع *',
+        'الراتب المعروض *',
+        'السعر المطلوب *',
+        'الصور اختيارية في طلبات الشراء (يمكنك إضافة صورة توضيحية إن وجدت).',
+        'الصور اختيارية لطلبات الاستئجار.',
+        'الطابق',
+        'الفرش والجاهزية',
+        'القيمة',
+        'اللغات والمهارات',
+        'المؤهل العلمي / المهاري',
+        'المؤهل المطلوب',
+        'الماركة والموديل',
+        'المساحة (م²)',
+        'المسمى الوظيفي أو التخصص المطلوب *',
+        'المسمى الوظيفي الشاغر *',
+        'الممشى (كم)',
+        'المواصفات المطلوبة',
+        'الميزانية المتوقعة للشراء *',
+        'بحث عن وظيفة',
+        'بنزين',
+        'بيع',
+        'تأجير',
+        'تعذر تحميل المناطق',
+        'تيبترونيك',
+        'جاري تحميل المناطق...',
+        'دوام جزئي',
+        'دوام كامل',
+        'ديزل',
+        'سعة التخزين والرام',
+        'سنة الصنع / الموديل',
+        'سنوات الخبرة',
+        'سنوات الخبرة المطلوبة',
+        'سنوي',
+        'شراء (مطلوب)',
+        'شهري',
+        'طريقة الدفع المفضلة',
+        'عادي',
+        'عدد الأشخاص / الغرض',
+        'عدد الغرف',
+        'عدد القطع والأبعاد',
+        'عرض عمل (توظيف)',
+        'عمل حر',
+        'عن بُعد (Remote)',
+        'عنوان العقار أو السلعة المعروضة للإيجار *',
+        'عنوان طلب الاستئجار *',
+        'غير مفروش (على العظم/بلاط)',
+        'قيمة الإيجار المطلوب *',
+        'كهرباء',
+        'ما الذي تبحث عن شرائه؟ *',
+        'مثال: 140 م²',
+        'مثال: 2022',
+        'مثال: 256GB / 8GB RAM',
+        'مثال: 3 سنوات',
+        'مثال: 3 غرف وصالون',
+        'مثال: 45,000 كم',
+        'مثال: Samsung S24 / iPhone 15',
+        'مثال: إجازة في الاقتصاد / دبلوم برمجة',
+        'مثال: إكسل متقدم، لغة إنجليزية',
+        'مثال: الطابق الثاني مع مصعد',
+        'مثال: الكرتونة والشاحن الأصلي',
+        'مثال: زان، قماش تركي',
+        'مثال: سنتان على الأقل / حديث تخرج',
+        'مثال: شركة النور للتجارة',
+        'مثال: شقة مفروشة للإيجار في المالكي 3 غرف وصالون...',
+        'مثال: شهادة جامعية أو خبرة عملية',
+        'مثال: شهر واحد أو لا يوجد',
+        'مثال: طقم 7 مقاعد',
+        'مثال: عائلة صغيرة، مكتب شركة...',
+        'مثال: لون معين، موديل 2020 فما فوق',
+        'مثال: محاسب مالي بخبرة 5 سنوات، أو مبرمج تطبيقات، سائق...',
+        'مثال: مطلوب سيارة كيا فورتي نظيفة أو لابتوب برمجة...',
+        'مثال: مطلوب شقة سكنية أو مكتب للاستئجار السنوي...',
+        'مثال: مطلوب موظف مبيعات لشركة تجارية، أو محاسب بدوام كامل...',
+        'مثال: نقدي فوري عند المعاينة',
+        'مثال: هيونداي توسان 2023 خالية العلام، أو آيفون 16 برو...',
+        'مدة الإيجار',
+        'مدة الإيجار المطلوبة',
+        'معاينة الصورة المرفوعة',
+        'مفروش بالكامل',
+        'موسمي',
+        'ميزانية الإيجار المتوقعة *',
+        'ناقل الحركة',
+        'نظام ورديات',
+        'نوع الخشب / الخامة',
+        'نوع الدوام',
+        'نوع الدوام المطلوب',
+        'نوع الوقود',
+        'هايبرد',
+        'يرجى إدخال السعر أو الراتب أو الميزانية',
+        'يرجى اختيار القسم الرئيسي أولاً',
+        'يرجى اختيار المحافظة السورية',
+        'يرجى كتابة عنوان واضح (5 أحرف على الأقل)',
+        'يرجى كتابة وصف تفصيلي (15 حرفاً على الأقل)',
+        'يمكنك رفع شعار الشركة أو صورة بوستر الوظيفة (اختياري).',
+        'يمكنك رفع صورة السيرة الذاتية أو شهادة الخبرة (اختياري).',
+        'يومي',
+    ];
+    $jsText = collect($jsText)->mapWithKeys(fn ($text) => [$text => __($text)]);
+@endphp
 <script>
+    const uiText = @json($jsText);
+    const tx = text => uiText[text] ?? text;
+    const localName = row => @json(app()->getLocale() === 'en') && row.name_en ? row.name_en : row.name_ar;
     const categoriesData = @json($categories);
     const categorySelect = document.getElementById('categorySelect');
     const subcategorySelect = document.getElementById('subcategorySelect');
@@ -473,12 +591,12 @@
         const selectedCatOpt = categorySelect.options[categorySelect.selectedIndex];
         const catSlug = selectedCatOpt ? (selectedCatOpt.getAttribute('data-slug') || '') : '';
 
-        document.getElementById('selectedTypePill').textContent = meta.label;
-        document.getElementById('titleLabel').textContent = meta.titleLabel;
-        document.getElementById('titleInput').placeholder = meta.titlePlaceholder;
-        document.getElementById('priceLabel').textContent = meta.priceLabel;
+        document.getElementById('selectedTypePill').textContent = tx(meta.label);
+        document.getElementById('titleLabel').textContent = tx(meta.titleLabel);
+        document.getElementById('titleInput').placeholder = tx(meta.titlePlaceholder);
+        document.getElementById('priceLabel').textContent = tx(meta.priceLabel);
         document.getElementById('conditionBox').style.display = meta.showCondition ? 'block' : 'none';
-        document.getElementById('step3ImageHint').textContent = meta.imageHint;
+        document.getElementById('step3ImageHint').textContent = tx(meta.imageHint);
         document.getElementById('imagesInput').required = meta.requireImages;
 
         // Combine type fields + category fields (avoid category fields for job types if job category already has them)
@@ -499,7 +617,7 @@
                 const wrapper = document.createElement('div');
                 const label = document.createElement('label');
                 label.className = 'block text-xs font-bold text-slate-700 mb-1';
-                label.textContent = f.key;
+                label.textContent = tx(f.key);
                 wrapper.appendChild(label);
 
                 if (f.type === 'select') {
@@ -509,7 +627,7 @@
                     f.options.forEach(optText => {
                         const opt = document.createElement('option');
                         opt.value = optText;
-                        opt.textContent = optText;
+                        opt.textContent = tx(optText);
                         sel.appendChild(opt);
                     });
                     wrapper.appendChild(sel);
@@ -517,7 +635,7 @@
                     const inp = document.createElement('input');
                     inp.type = 'text';
                     inp.name = `dynamic_specs[${f.key}]`;
-                    inp.placeholder = f.placeholder || '';
+                    inp.placeholder = tx(f.placeholder || '');
                     inp.className = 'w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs';
                     wrapper.appendChild(inp);
                 }
@@ -551,11 +669,11 @@
         const gov = governorateSelect.value;
         const desc = document.getElementById('descInput').value.trim();
 
-        if (!cat) { alert('يرجى اختيار القسم الرئيسي أولاً'); categorySelect.focus(); return; }
-        if (title.length < 5) { alert('يرجى كتابة عنوان واضح (5 أحرف على الأقل)'); document.getElementById('titleInput').focus(); return; }
-        if (price === '') { alert('يرجى إدخال السعر أو الراتب أو الميزانية'); document.getElementById('priceInput').focus(); return; }
-        if (!gov) { alert('يرجى اختيار المحافظة السورية'); governorateSelect.focus(); return; }
-        if (desc.length < 15) { alert('يرجى كتابة وصف تفصيلي (15 حرفاً على الأقل)'); document.getElementById('descInput').focus(); return; }
+        if (!cat) { alert(tx('يرجى اختيار القسم الرئيسي أولاً')); categorySelect.focus(); return; }
+        if (title.length < 5) { alert(tx('يرجى كتابة عنوان واضح (5 أحرف على الأقل)')); document.getElementById('titleInput').focus(); return; }
+        if (price === '') { alert(tx('يرجى إدخال السعر أو الراتب أو الميزانية')); document.getElementById('priceInput').focus(); return; }
+        if (!gov) { alert(tx('يرجى اختيار المحافظة السورية')); governorateSelect.focus(); return; }
+        if (desc.length < 15) { alert(tx('يرجى كتابة وصف تفصيلي (15 حرفاً على الأقل)')); document.getElementById('descInput').focus(); return; }
 
         goToStep(3);
     }
@@ -564,13 +682,13 @@
 
     categorySelect.addEventListener('change', function() {
         const catId = parseInt(this.value);
-        subcategorySelect.innerHTML = '<option value="">-- اختر القسم الفرعي --</option>';
+        subcategorySelect.innerHTML = '<option value="">' + tx('-- اختر القسم الفرعي --') + '</option>';
         const cat = categoriesData.find(c => c.id === catId);
         if (cat && cat.subcategories) {
             cat.subcategories.forEach(sub => {
                 const opt = document.createElement('option');
                 opt.value = sub.id;
-                opt.textContent = sub.name_ar;
+                opt.textContent = localName(sub);
                 subcategorySelect.appendChild(opt);
             });
         }
@@ -579,23 +697,23 @@
 
     governorateSelect.addEventListener('change', function() {
         const govId = this.value;
-        regionSelect.innerHTML = '<option value="">جاري تحميل المناطق...</option>';
+        regionSelect.innerHTML = '<option value="">' + tx('جاري تحميل المناطق...') + '</option>';
         if (!govId) {
-            regionSelect.innerHTML = '<option value="">-- اختر المنطقة --</option>';
+            regionSelect.innerHTML = '<option value="">' + tx('-- اختر المنطقة --') + '</option>';
             return;
         }
         fetch(`/locations/regions/${govId}`)
             .then(res => res.json())
             .then(regions => {
-                regionSelect.innerHTML = '<option value="">-- اختر المنطقة / المدينة --</option>';
+                regionSelect.innerHTML = '<option value="">' + tx('-- اختر المنطقة / المدينة --') + '</option>';
                 regions.forEach(r => {
                     const opt = document.createElement('option');
                     opt.value = r.id;
-                    opt.textContent = r.name_ar;
+                    opt.textContent = localName(r);
                     regionSelect.appendChild(opt);
                 });
             })
-            .catch(() => { regionSelect.innerHTML = '<option value="">تعذر تحميل المناطق</option>'; });
+            .catch(() => { regionSelect.innerHTML = '<option value="">' + tx('تعذر تحميل المناطق') + '</option>'; });
     });
 
     const imagesInput = document.getElementById('imagesInput');
@@ -622,8 +740,8 @@
                 const div = document.createElement('div');
                 div.className = 'w-24 h-24 rounded-2xl overflow-hidden border-2 border-slate-200 relative bg-slate-100 shadow-sm';
                 div.innerHTML = `
-                    <img src="${e.target.result}" alt="معاينة الصورة المرفوعة" class="w-full h-full object-cover">
-                    ${index === 0 ? '<span class="absolute bottom-0 inset-x-0 bg-brand-500 text-white text-[9px] text-center font-bold py-0.5">الرئيسية</span>' : ''}
+                    <img src="${e.target.result}" alt="${tx('معاينة الصورة المرفوعة')}" class="w-full h-full object-cover">
+                    ${index === 0 ? '<span class="absolute bottom-0 inset-x-0 bg-brand-500 text-white text-[9px] text-center font-bold py-0.5">' + tx('الرئيسية') + '</span>' : ''}
                     <button type="button" onclick="removeImage(${index})" class="absolute top-1.5 left-1.5 w-6 h-6 rounded-full bg-rose-600 text-white flex items-center justify-center text-xs shadow-md">
                         <i class="fa-solid fa-xmark"></i>
                     </button>
@@ -644,8 +762,8 @@
         const div = document.createElement('div');
         div.className = 'grid grid-cols-2 gap-2 spec-row';
         div.innerHTML = `
-            <input type="text" name="specs_keys[]" placeholder="اسم الخاصية" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs">
-            <input type="text" name="specs_values[]" placeholder="القيمة" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs">
+            <input type="text" name="specs_keys[]" placeholder="${tx('اسم الخاصية')}" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs">
+            <input type="text" name="specs_values[]" placeholder="${tx('القيمة')}" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs">
         `;
         container.appendChild(div);
     });

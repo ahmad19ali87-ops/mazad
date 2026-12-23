@@ -69,7 +69,7 @@ class SecureFileUploadService
         if (!$file->isValid() || !file_exists($realPath)) {
             return [
                 'is_safe' => false,
-                'reason' => 'الملف المرفوع غير صالح أو تم قطعه أثناء الرفع.',
+                'reason' => __('الملف المرفوع غير صالح أو تم قطعه أثناء الرفع.'),
                 'safe_extension' => null,
                 'safe_mime' => null,
             ];
@@ -80,7 +80,7 @@ class SecureFileUploadService
             $this->logThreat($ip, 'null_byte_injection', "محاولة حقن Null Byte في اسم الملف: {$originalName}");
             return [
                 'is_safe' => false,
-                'reason' => 'تم رفض الملف: تم رصد محاولة تلاعب بالاسم والامتداد (Null Byte).',
+                'reason' => __('تم رفض الملف: تم رصد محاولة تلاعب بالاسم والامتداد (Null Byte).'),
                 'safe_extension' => null,
                 'safe_mime' => null,
             ];
@@ -97,7 +97,7 @@ class SecureFileUploadService
                 $this->logThreat($ip, 'double_extension_attack', "محاولة رفع ملف بامتداد مزدوج أو خطر: {$originalName}");
                 return [
                     'is_safe' => false,
-                    'reason' => 'تم رفض الملف: يحتوي على امتداد محظور أو امتداد مزدوج مشبوه.',
+                    'reason' => __('تم رفض الملف: يحتوي على امتداد محظور أو امتداد مزدوج مشبوه.'),
                     'safe_extension' => null,
                     'safe_mime' => null,
                 ];
@@ -109,7 +109,7 @@ class SecureFileUploadService
         if ($clientExt !== '' && !array_key_exists($clientExt, self::ALLOWED_EXTENSIONS)) {
             return [
                 'is_safe' => false,
-                'reason' => "الامتداد (.{$clientExt}) غير مسموح به. الامتدادات المسموحة فقط: JPG, JPEG, PNG, WEBP.",
+                'reason' => __('الامتداد (.:ext) غير مسموح به. الامتدادات المسموحة فقط: JPG, JPEG, PNG, WEBP.', ['ext' => $clientExt]),
                 'safe_extension' => null,
                 'safe_mime' => null,
             ];
@@ -148,7 +148,7 @@ class SecureFileUploadService
 
                 return [
                     'is_safe' => false,
-                    'reason' => 'تم رفض الملف: نوع الملف الفعلي لا يتطابق مع امتداده كصورة صالحة. يرجى اختيار ملف صورة حقيقي (JPG, PNG, WEBP).',
+                    'reason' => __('تم رفض الملف: نوع الملف الفعلي لا يتطابق مع امتداده كصورة صالحة. يرجى اختيار ملف صورة حقيقي (JPG, PNG, WEBP).'),
                     'safe_extension' => null,
                     'safe_mime' => null,
                 ];
@@ -161,7 +161,7 @@ class SecureFileUploadService
         if ($fileSize > 10 * 1024 * 1024) { // 10MB limit
             return [
                 'is_safe' => false,
-                'reason' => 'حجم الصورة يتجاوز الحد الأقصى المسموح (10 ميجابايت).',
+                'reason' => __('حجم الصورة يتجاوز الحد الأقصى المسموح (10 ميجابايت).'),
                 'safe_extension' => null,
                 'safe_mime' => null,
             ];
@@ -186,7 +186,7 @@ class SecureFileUploadService
                     $this->logThreat($ip, 'embedded_code_in_image', "رصد أكواد برمجية خبيثة مدمجة داخل الصورة: {$originalName}");
                     return [
                         'is_safe' => false,
-                        'reason' => 'تم رفض الملف فورياً: تم رصد شيفرات أو نصوص برمجية مخفية داخل الصورة (Webshell / Polyglot Payload).',
+                        'reason' => __('تم رفض الملف فورياً: تم رصد شيفرات أو نصوص برمجية مخفية داخل الصورة (Webshell / Polyglot Payload).'),
                         'safe_extension' => null,
                         'safe_mime' => null,
                     ];
@@ -210,7 +210,7 @@ class SecureFileUploadService
             );
             return [
                 'is_safe' => false,
-                'reason' => 'الملف ليس صورة صالحة أو يحتوي على رأس تالف. يرجى اختيار صورة بصيغة JPG أو PNG أو WEBP.',
+                'reason' => __('الملف ليس صورة صالحة أو يحتوي على رأس تالف. يرجى اختيار صورة بصيغة JPG أو PNG أو WEBP.'),
                 'safe_extension' => null,
                 'safe_mime' => null,
             ];
@@ -220,7 +220,7 @@ class SecureFileUploadService
         if ($width <= 0 || $height <= 0) {
             return [
                 'is_safe' => false,
-                'reason' => 'أبعاد الصورة غير صالحة.',
+                'reason' => __('أبعاد الصورة غير صالحة.'),
                 'safe_extension' => null,
                 'safe_mime' => null,
             ];
@@ -233,7 +233,7 @@ class SecureFileUploadService
         if (!in_array($imageType, $validTypes, true)) {
             return [
                 'is_safe' => false,
-                'reason' => 'صيغة الصورة الداخلية غير مدعومة.',
+                'reason' => __('صيغة الصورة الداخلية غير مدعومة.'),
                 'safe_extension' => null,
                 'safe_mime' => null,
             ];

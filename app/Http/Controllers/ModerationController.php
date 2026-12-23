@@ -17,7 +17,7 @@ class ModerationController extends Controller
     {
         $this->moderation->report($request->user(), $request->validate(ModerationService::reportRules()));
 
-        return back()->with('success', 'وصلنا بلاغك وستراجعه الإدارة. شكراً لك.');
+        return back()->with('success', __('وصلنا بلاغك وستراجعه الإدارة. شكراً لك.'));
     }
 
     public function blocked(Request $request): View
@@ -29,13 +29,13 @@ class ModerationController extends Controller
     {
         $this->moderation->block($request->user(), $id);
 
-        return redirect()->route('blocks.index')->with('success', 'تم الحظر، ولن يظهر لك محتوى هذا المستخدم.');
+        return redirect()->route('blocks.index')->with('success', __('تم الحظر، ولن يظهر لك محتوى هذا المستخدم.'));
     }
 
     public function unblock(Request $request, int $id): RedirectResponse
     {
         $this->moderation->unblock($request->user(), $id);
 
-        return back()->with('success', 'تم إلغاء الحظر.');
+        return back()->with('success', __('تم إلغاء الحظر.'));
     }
 }

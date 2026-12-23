@@ -13,9 +13,12 @@ class SetLocale
 
     public function handle(Request $request, Closure $next): Response
     {
-        $locale = $request->session()->get('locale', $request->cookie('locale'));
+        // تعمل مرتين: عامةً (قبل الجلسة، من الكوكي) ليشمل ذلك صفحات 404 والحظر، ثم ضمن مجموعة web من الجلسة.
+        $locale = $request->hasSession()
+            ? $request->session()->get('locale', $request->cookie('locale'))
+            : $request->cookie('locale');
 
-        if ($request->is('admin', 'admin/*') || !in_array($locale, self::SUPPORTED, true)) {
+        if ($request->is('admin', 'admin/*', 'api/*') || !in_array($locale, self::SUPPORTED, true)) {
             $locale = 'ar';
         }
 

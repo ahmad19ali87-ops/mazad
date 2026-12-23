@@ -1,18 +1,18 @@
 @extends('layouts.app')
 
-@section('title', 'إعلاناتي وسلعي المعروضة | صفقه Safqah')
+@section('title', __('إعلاناتي وسلعي المعروضة | صفقه Safqah'))
 
 @section('content')
 
 <div class="max-w-7xl mx-auto px-4 py-10">
     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8 pb-4 border-b border-slate-200">
         <div>
-            <h1 class="text-2xl font-black text-slate-900">إعلاناتي وسلعي</h1>
-            <p class="text-xs text-slate-500 mt-1">إدارة البضائع التي قمت بعرضها للبيع وتتبع حالتها</p>
+            <h1 class="text-2xl font-black text-slate-900">{{ __('إعلاناتي وسلعي') }}</h1>
+            <p class="text-xs text-slate-500 mt-1">{{ __('إدارة البضائع التي قمت بعرضها للبيع وتتبع حالتها') }}</p>
         </div>
         <a href="{{ route('listings.create') }}" class="mzad-gradient text-white text-xs font-bold px-5 py-2.5 rounded-xl shadow flex items-center gap-2">
             <i class="fa-solid fa-plus"></i>
-            <span>إضافة سلعة جديدة</span>
+            <span>{{ __('إضافة سلعة جديدة') }}</span>
         </a>
     </div>
 
@@ -22,13 +22,13 @@
                 <table class="w-full text-right text-xs">
                     <thead class="bg-slate-50 border-b border-slate-200 text-slate-700 font-bold">
                         <tr>
-                            <th class="p-3.5">السلعة</th>
-                            <th class="p-3.5">القسم</th>
-                            <th class="p-3.5">الحالة</th>
-                            <th class="p-3.5">السعر</th>
-                            <th class="p-3.5">الموقع</th>
-                            <th class="p-3.5">المشاهدات</th>
-                            <th class="p-3.5 text-center">الإجراءات</th>
+                            <th class="p-3.5">{{ __('السلعة') }}</th>
+                            <th class="p-3.5">{{ __('القسم') }}</th>
+                            <th class="p-3.5">{{ __('الحالة') }}</th>
+                            <th class="p-3.5">{{ __('السعر') }}</th>
+                            <th class="p-3.5">{{ __('الموقع') }}</th>
+                            <th class="p-3.5">{{ __('المشاهدات') }}</th>
+                            <th class="p-3.5 text-center">{{ __('الإجراءات') }}</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100">
@@ -44,7 +44,7 @@
                                             <a href="{{ route('listings.show', $item->slug) }}" class="font-bold text-slate-900 hover:text-brand-500 line-clamp-1">
                                                 {{ $item->title }}
                                             </a>
-                                            <span class="text-[10px] text-slate-600 block mt-0.5">نشر {{ $item->created_at->format('Y/m/d') }}</span>
+                                            <span class="text-[10px] text-slate-600 block mt-0.5">{{ __('نشر') }} {{ $item->created_at->format('Y/m/d') }}</span>
                                         </div>
                                     </div>
                                 </td>
@@ -53,16 +53,16 @@
                                 </td>
                                 <td class="p-3.5">
                                     @if($item->condition === 'new')
-                                        <span class="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded">جديد</span>
+                                        <span class="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded">{{ __('جديد') }}</span>
                                     @else
-                                        <span class="bg-blue-100 text-blue-800 text-[10px] font-bold px-2 py-0.5 rounded">مستعمل</span>
+                                        <span class="bg-blue-100 text-blue-800 text-[10px] font-bold px-2 py-0.5 rounded">{{ __('مستعمل') }}</span>
                                     @endif
                                     <span class="mr-1 text-[10px] {{ $item->status === 'active' ? 'text-emerald-600 font-bold' : 'text-slate-500' }}">
-                                        ({{ $item->status === 'active' ? 'نشط' : $item->status }})
+                                        ({{ $item->status === 'active' ? __('نشط') : $item->status }})
                                     </span>
                                 </td>
                                 <td class="p-3.5 font-bold text-brand-600">
-                                    {{ number_format($item->price, 0) }} {{ $item->currency === 'USD' ? '$' : 'ل.س' }}
+                                    {{ number_format($item->price, 0) }} {{ $item->currency === 'USD' ? '$' : __('ل.س') }}
                                 </td>
                                 <td class="p-3.5 text-slate-600">
                                     {{ $item->governorate->name_ar ?? '' }}
@@ -72,16 +72,16 @@
                                 </td>
                                 <td class="p-3.5 text-center">
                                     <div class="flex items-center justify-center gap-1.5">
-                                        <a href="{{ route('listings.show', $item->slug) }}" class="p-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg" title="عرض">
+                                        <a href="{{ route('listings.show', $item->slug) }}" class="p-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg" title="{{ __('عرض') }}">
                                             <i class="fa-solid fa-eye"></i>
                                         </a>
-                                        <a href="{{ route('listings.edit', $item->id) }}" class="p-1.5 bg-blue-50 hover:bg-blue-100 text-blue-600 rounded-lg" title="تعديل">
+                                        <a href="{{ route('listings.edit', $item->id) }}" class="p-1.5 bg-blue-50 hover:bg-blue-100 text-blue-600 rounded-lg" title="{{ __('تعديل') }}">
                                             <i class="fa-solid fa-pen"></i>
                                         </a>
-                                        <form action="{{ route('listings.destroy', $item->id) }}" method="POST" onsubmit="return confirm('هل تريد بالتأكيد حذف هذه السلعة؟');" class="inline">
+                                        <form action="{{ route('listings.destroy', $item->id) }}" method="POST" onsubmit="return confirm({{ \Illuminate\Support\Js::from(__('هل تريد بالتأكيد حذف هذه السلعة؟')) }});" class="inline">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="p-1.5 bg-red-50 hover:bg-red-100 text-red-600 rounded-lg" title="حذف">
+                                            <button type="submit" class="p-1.5 bg-red-50 hover:bg-red-100 text-red-600 rounded-lg" title="{{ __('حذف') }}">
                                                 <i class="fa-solid fa-trash"></i>
                                             </button>
                                         </form>
@@ -102,12 +102,12 @@
             <div class="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center text-slate-400 text-2xl mx-auto mb-4">
                 <i class="fa-solid fa-box-archive"></i>
             </div>
-            <h3 class="text-base font-black text-slate-800 mb-1">لم تقم بعرض أي سلع للبيع حتى الآن</h3>
+            <h3 class="text-base font-black text-slate-800 mb-1">{{ __('لم تقم بعرض أي سلع للبيع حتى الآن') }}</h3>
             <p class="text-xs text-slate-500 max-w-sm mx-auto mb-6">
-                هل لديك سيارة، عقار، موبايل، أو أثاث ترغب في بيعه؟ اعرضه الآن مجاناً بسهولة وسرعة.
+                {{ __('هل لديك سيارة، عقار، موبايل، أو أثاث ترغب في بيعه؟ اعرضه الآن مجاناً بسهولة وسرعة.') }}
             </p>
             <a href="{{ route('listings.create') }}" class="mzad-gradient text-white text-xs font-bold px-6 py-3 rounded-xl shadow">
-                أضف إعلانك الأول مجاناً
+                {{ __('أضف إعلانك الأول مجاناً') }}
             </a>
         </div>
     @endif

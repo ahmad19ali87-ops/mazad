@@ -25,16 +25,16 @@ class SupportTicketService
     public static function messages(): array
     {
         return [
-            'subject.required' => 'يرجى كتابة عنوان التذكرة',
-            'subject.min' => 'العنوان قصير جداً',
-            'body.required' => 'يرجى كتابة التفاصيل',
-            'body.min' => 'النص قصير جداً، اكتب تفاصيل أكثر',
+            'subject.required' => __('يرجى كتابة عنوان التذكرة'),
+            'subject.min' => __('العنوان قصير جداً'),
+            'body.required' => __('يرجى كتابة التفاصيل'),
+            'body.min' => __('النص قصير جداً، اكتب تفاصيل أكثر'),
         ];
     }
 
     public function limitMessage(): string
     {
-        return 'لديك ' . self::MAX_UNCLOSED . ' تذاكر مفتوحة. أغلق إحداها أو تابع عليها قبل فتح تذكرة جديدة.';
+        return __('لديك :count تذاكر مفتوحة. أغلق إحداها أو تابع عليها قبل فتح تذكرة جديدة.', ['count' => self::MAX_UNCLOSED]);
     }
 
     public function limitReached(User $user): bool

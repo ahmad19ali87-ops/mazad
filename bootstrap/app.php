@@ -25,6 +25,9 @@ return Application::configure(basePath: dirname(__DIR__))
     '2400:cb00::/32', '2606:4700::/32', '2803:f800::/32', '2405:b500::/32',
     '2405:8100::/32', '2a06:98c0::/29', '2c0f:f248::/32',
 ]);
+        // كوكي اللغة غير مشفّر كي يُقرأ قبل EncryptCookies (صفحات الحظر و404)
+        $middleware->encryptCookies(except: ['locale']);
+        $middleware->append(\App\Http\Middleware\SetLocale::class);
         $middleware->append(\App\Http\Middleware\SecurityFirewallMiddleware::class);
         $middleware->web(append: [\App\Http\Middleware\SetLocale::class, \App\Http\Middleware\RejectBannedUsers::class]);
         $middleware->api(append: [\App\Http\Middleware\RejectBannedUsers::class]);

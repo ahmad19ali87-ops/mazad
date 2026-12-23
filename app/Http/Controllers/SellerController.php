@@ -38,7 +38,7 @@ class SellerController extends Controller
             if ($request->wantsJson()) {
                 return response()->json(['error' => 'Unauthenticated'], 401);
             }
-            return redirect()->route('login')->with('info', 'يرجى تسجيل الدخول لتتمكن من متابعة البائع.');
+            return redirect()->route('login')->with('info', __('يرجى تسجيل الدخول لتتمكن من متابعة البائع.'));
         }
 
         $follower = Auth::user();
@@ -47,7 +47,7 @@ class SellerController extends Controller
             if ($request->wantsJson()) {
                 return response()->json(['error' => 'Cannot follow yourself'], 422);
             }
-            return back()->with('error', 'لا يمكنك متابعة نفسك!');
+            return back()->with('error', __('لا يمكنك متابعة نفسك!'));
         }
 
         $seller = User::findOrFail($id);
@@ -59,14 +59,14 @@ class SellerController extends Controller
         if ($existing) {
             $existing->delete();
             $isFollowing = false;
-            $msg = 'تم إلغاء متابعة ' . $seller->name;
+            $msg = __('تم إلغاء متابعة :name', ['name' => $seller->name]);
         } else {
             Follow::create([
                 'follower_id' => $follower->id,
                 'seller_id' => $seller->id,
             ]);
             $isFollowing = true;
-            $msg = 'تمت متابعة ' . $seller->name . ' بنجاح! ستصلك إشعارات عند إضافة أي سلعة جديدة.';
+            $msg = __('تمت متابعة :name بنجاح! ستصلك إشعارات عند إضافة أي سلعة جديدة.', ['name' => $seller->name]);
 
             // Notify the seller that someone followed them
             InAppNotification::create([
