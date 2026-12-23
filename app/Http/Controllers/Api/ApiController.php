@@ -514,6 +514,8 @@ class ApiController extends Controller
             ->where(is_numeric($idOrSlug) ? 'id' : 'slug', $idOrSlug)
             ->firstOrFail();
 
+        abort_unless($listing->isViewableBy($request->user('sanctum')), 404, 'الإعلان غير موجود أو غير متاح');
+
         $listing->timestamps = false;
         $listing->increment('views_count');
         $listing->timestamps = true;
@@ -692,11 +694,12 @@ class ApiController extends Controller
         if (!empty($validated['delete_image_ids'])) {
             ListingImage::where('listing_id', $listing->id)
                 ->whereIn('id', $validated['delete_image_ids'])
-                ->delete();
+                ->get()
+                ->each->deleteWithFile();
         }
 
         $images = $request->file('images', []);
-        $updatedListing = $this->listingService->updateListing($listing, $validated, $images);
+        $updatedListing = $this->listingService->updateListing($listing, $validated, $images, $user);
         Cache::forget('api_categories_v1');
 
         return response()->json([
@@ -716,6 +719,9 @@ class ApiController extends Controller
             return response()->json(['success' => false, 'message' => 'غير مصرح بحذف هذا الإعلان'], 403);
         }
 
+        if ($user->id === $listing->user_id) {
+            $listing->purgeImages();
+        }
         $listing->delete();
 
         return response()->json([
@@ -735,6 +741,7 @@ class ApiController extends Controller
         ]);
 
         $listing = Listing::findOrFail($listingId);
+        abort_unless($listing->isViewableBy($user), 404, 'الإعلان غير موجود أو غير متاح');
 
         if (!$listing->allow_comments) {
             return response()->json(['success' => false, 'message' => 'التعليقات مغلقة على هذه السلعة'], 403);
@@ -1109,6 +1116,10 @@ if (!$user && $googleId) {
             return response()->json(['success' => false, 'message' => 'غير مصرح'], 403);
         }
 
+        if (!$request->user()->isAdmin() && $listing->isUnderModeration()) {
+            return response()->json(['success' => false, 'message' => 'لا يمكن تغيير حالة إعلان قيد المراجعة أو مرفوض.'], 403);
+        }
+
         $listing->is_sold = !$listing->is_sold;
         $listing->status = $listing->is_sold ? 'sold' : 'active';
         $listing->save();
@@ -1132,6 +1143,7 @@ if (!$user && $googleId) {
             $isFavorited = false;
             $msg = 'تمت إزالة السلعة من المفضلة';
         } else {
+            abort_unless($listing->isViewableBy($user), 404, 'الإعلان غير موجود أو غير متاح');
             $user->savedListings()->attach($listing->id);
             $isFavorited = true;
             $msg = 'تمت إضافة السلعة إلى المفضلة';
@@ -1149,6 +1161,7 @@ if (!$user && $googleId) {
     {
         $user = $request->user();
         $favorites = $user->savedListings()
+            ->visible()
             ->with(['category', 'governorate', 'images', 'user'])
             ->latest()
             ->paginate(20);
@@ -1179,7 +1192,7 @@ if (!$user && $googleId) {
             'following_count' => $user->following()->count(),
         ];
 
-        $savedListings = $user->savedListings()->with(['category', 'images', 'governorate'])->take(10)->get();
+        $savedListings = $user->savedListings()->visible()->with(['category', 'images', 'governorate'])->take(10)->get();
         $followingSellers = $user->following()->withCount('listings')->take(10)->get();
 
         return response()->json([
@@ -1250,6 +1263,9 @@ if (!$user && $googleId) {
             ], 403);
         }
 
+        // ملفات صور إعلاناته (ومنها المحذوفة سابقاً) تُمسح بعد نجاح حذف الحساب
+        $images = \App\Models\ListingImage::whereIn('listing_id', Listing::withTrashed()->withoutGlobalScopes()->where('user_id', $user->id)->pluck('id'))->get();
+
         DB::transaction(function () use ($user) {
             $user->tokens()->delete();
             Listing::where('user_id', $user->id)->delete();
@@ -1259,6 +1275,8 @@ if (!$user && $googleId) {
             $user->savedListings()->detach();
             $user->delete();
         });
+
+        $images->each->deleteWithFile();
 
         Cache::forget('web_persistent_vip_v1');
         Cache::forget('seo_sitemap_xml_v1');

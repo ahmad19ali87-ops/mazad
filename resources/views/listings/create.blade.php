@@ -296,7 +296,8 @@
 
                 <!-- Comments Option -->
                 <label class="flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
-                    <input type="checkbox" name="allow_comments" value="1" {{ old('allow_comments', '1') ? 'checked' : '' }} class="rounded text-brand-500">
+                    <input type="hidden" name="allow_comments" value="0">
+                        <input type="checkbox" name="allow_comments" value="1" {{ old('allow_comments', '1') ? 'checked' : '' }} class="rounded text-brand-500">
                     <span>{{ __('السماح للمستخدمين بكتابة تعليقات واستفسارات على هذا الإعلان') }}</span>
                 </label>
 

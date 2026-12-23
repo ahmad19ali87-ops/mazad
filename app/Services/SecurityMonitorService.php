@@ -97,29 +97,30 @@ class SecurityMonitorService
      */
     public function inspectRequest(Request $request): ?string
     {
-        $uri = $request->getRequestUri();
-        // Inspect text inputs only (exclude UploadedFile binary objects which are inspected by SecureFileUploadService)
-        $payload = json_encode($request->input(), JSON_UNESCAPED_UNICODE) ?: '';
-        $userAgent = $request->userAgent() ?? '';
+        // المسار وحده يُفحص من العنوان؛ ونصوص المستخدم الحرة لا تُفحص إطلاقاً
+        // (الاستعلامات مُعلَّمة بالمعاملات والمخرجات مهرّبة في القوالب)
+        $path = rawurldecode($request->getPathInfo());
+        $inputs = $this->withoutFreeText($request->input());
+        $payload = $inputs ? (json_encode($inputs, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?: '') : '';
         $ip = $request->ip();
 
         // 1. Scanner probes
         $scannerPatterns = [
-            '/\.(env|git|svn|hg|bzr)/i',
-            '/(wp-admin|wp-login|xmlrpc\.php)/i',
-            '/(phpmyadmin|pma|adminer|sqlweb)/i',
-            '/(eval-stdin\.php|setup\.php|install\.php)/i',
-            '/(cgi-bin|solr|actuator|api-docs)/i',
+            '#/\.(env|git|svn|hg|bzr)(/|\.|$)#i',
+            '#/(wp-admin|wp-login|xmlrpc\.php)#i',
+            '#/(phpmyadmin|pma|adminer|sqlweb)(/|\.|$)#i',
+            '#/(eval-stdin\.php|setup\.php|install\.php)#i',
+            '#/(cgi-bin|solr|actuator|api-docs)(/|$)#i',
         ];
         foreach ($scannerPatterns as $pattern) {
-            if (preg_match($pattern, $uri)) {
+            if (preg_match($pattern, $path)) {
                 $this->handleDetectedAttack($ip, 'scanner_probe', 'high', $request, 'محاولة فحص ملفات حساسة ومسارات محظورة');
                 return 'scanner_probe';
             }
         }
 
         // 2. Path Traversal
-        if (preg_match('/(\.\.[\/\\\\])+/i', $uri) || preg_match('/(\.\.[\/\\\\])+/i', $payload)) {
+        if (preg_match('#\.\.[/\\\\]#', $path) || preg_match('#\.\.[/\\\\]#', $payload)) {
             $this->handleDetectedAttack($ip, 'path_traversal', 'critical', $request, 'محاولة اختراق مسار الخادم (Directory Traversal)');
             return 'path_traversal';
         }
@@ -132,8 +133,8 @@ class SecurityMonitorService
             '/(\%27|\')\s*(or|and)\s+[\'"]?\d+[\'"]?\s*=\s*[\'"]?\d+/i',
         ];
         foreach ($sqliPatterns as $pattern) {
-            if (preg_match($pattern, $payload) || preg_match($pattern, $uri)) {
-                $this->handleDetectedAttack($ip, 'sql_injection', 'critical', $request, 'رصد محاولة حقن استعلامات SQL مشبوهة');
+            if (preg_match($pattern, $payload) || preg_match($pattern, $path)) {
+                $this->handleDetectedAttack($ip, 'sql_injection', 'high', $request, 'رصد محاولة حقن استعلامات SQL مشبوهة');
                 return 'sql_injection';
             }
         }
@@ -145,13 +146,25 @@ class SecurityMonitorService
             '/(onload|onerror|onclick|onmouseover)\s*=/i',
         ];
         foreach ($xssPatterns as $pattern) {
-            if (preg_match($pattern, $uri) || preg_match($pattern, $payload)) {
+            if (preg_match($pattern, $path) || preg_match($pattern, $payload)) {
                 $this->handleDetectedAttack($ip, 'xss_attempt', 'high', $request, 'رصد محاولة حقن نصوص برمجية خبيثة (XSS)');
                 return 'xss_attempt';
             }
         }
 
         return null;
+    }
+
+    /** حقول يكتب فيها المستخدم كلاماً حراً أو كلمة مرور. */
+    private const FREE_TEXT_FIELDS = [
+        'q', 'search', 'keyword', 'title', 'description', 'comment', 'message', 'subject', 'bio', 'name',
+        'reason', 'details', 'specs', 'specs_keys', 'specs_values', 'dynamic_specs', 'street_address',
+        'district_name', 'password', 'password_confirmation', 'new_password',
+    ];
+
+    private function withoutFreeText(array $inputs): array
+    {
+        return array_diff_key($inputs, array_flip(self::FREE_TEXT_FIELDS));
     }
 
     /**

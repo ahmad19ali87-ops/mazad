@@ -366,7 +366,7 @@ class ListingController extends Controller
             'phone' => 'nullable|string|max:30',
             'whatsapp' => 'nullable|string|max:30',
             'allow_comments' => 'nullable|boolean',
-            'status' => 'required|in:active,sold,pending',
+            'status' => 'nullable|in:active,sold,pending',
             'specs_keys' => 'nullable|array',
             'specs_values' => 'nullable|array',
             'images' => 'nullable|array|max:10',
@@ -394,7 +394,7 @@ class ListingController extends Controller
         $validated['specs'] = !empty($specs) ? $specs : null;
 
         $images = $request->file('images', []);
-        $this->listingService->updateListing($listing, $validated, $images);
+        $this->listingService->updateListing($listing, $validated, $images, Auth::user());
 
         return redirect()->route('listings.show', $listing->slug)->with('success', __('تم حفظ تعديلات الإعلان بنجاح.'));
     }
@@ -407,6 +407,10 @@ class ListingController extends Controller
             abort(403);
         }
 
+        // حذف الإدارة يُبقي الصور دليلاً للبلاغات
+        if (Auth::id() === $listing->user_id) {
+            $listing->purgeImages();
+        }
         $listing->delete();
 
         $referer = $request->headers->get('referer', '');
@@ -441,6 +445,10 @@ class ListingController extends Controller
 
         if (!Auth::check() || (Auth::id() !== $listing->user_id && !Auth::user()->isAdmin())) {
             abort(403);
+        }
+
+        if (!Auth::user()->isAdmin() && $listing->isUnderModeration()) {
+            return back()->with('error', __('لا يمكن تغيير حالة إعلان قيد المراجعة أو مرفوض.'));
         }
 
         $listing->is_sold = !$listing->is_sold;
