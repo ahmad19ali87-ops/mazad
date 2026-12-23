@@ -1,3 +1,4 @@
+import '../i18n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart' as intl;
 import 'shimmer_cards.dart';
@@ -37,17 +38,17 @@ class MazadListingCard extends StatelessWidget {
     final String? jobType = item['job_type']?.toString();
 
     final double price = double.tryParse(item['price']?.toString() ?? '0') ?? 0;
-    final String currency = item['currency'] == 'USD' ? '\$' : 'ل.س';
+    final String currency = item['currency'] == 'USD' ? '\$' : tr('ل.س');
     final formatter = intl.NumberFormat('#,###');
 
     Color badgeColor;
     String badgeLabel;
     if (isSold) {
       badgeColor = Colors.black87;
-      badgeLabel = 'تم البيع';
+      badgeLabel = tr('تم البيع');
     } else if (isPinned) {
       badgeColor = maroon;
-      badgeLabel = '📌 مثبت بالأعلى';
+      badgeLabel = tr('📌 مثبت بالأعلى');
     } else if (isFeatured) {
       badgeColor = amber;
       badgeLabel = 'VIP ⭐';
@@ -55,39 +56,39 @@ class MazadListingCard extends StatelessWidget {
       switch (listingType) {
         case 'wanted':
           badgeColor = purple;
-          badgeLabel = 'مطلوب شراء';
+          badgeLabel = tr('مطلوب شراء');
           break;
         case 'rent':
           badgeColor = Colors.teal;
-          badgeLabel = 'للإيجار';
+          badgeLabel = tr('للإيجار');
           break;
         case 'rent_wanted':
           badgeColor = Colors.indigo;
-          badgeLabel = 'مطلوب إيجار';
+          badgeLabel = tr('مطلوب إيجار');
           break;
         case 'job_seek':
           badgeColor = const Color(0xFF4F46E5);
-          badgeLabel = 'باحث عن عمل';
+          badgeLabel = tr('باحث عن عمل');
           break;
         case 'job_offer':
           badgeColor = Colors.deepOrange;
-          badgeLabel = 'فرصة عمل';
+          badgeLabel = tr('فرصة عمل');
           break;
         default:
           badgeColor = isNew ? emerald : blue;
-          badgeLabel = isNew ? 'جديد' : 'مستعمل';
+          badgeLabel = isNew ? tr('جديد') : tr('مستعمل');
       }
     }
 
     String pricePrefix = '';
     if (listingType == 'job_seek') {
-      pricePrefix = 'الراتب المتوقع: ';
+      pricePrefix = tr('الراتب المتوقع: ');
     } else if (listingType == 'job_offer') {
-      pricePrefix = 'الراتب: ';
+      pricePrefix = tr('الراتب: ');
     } else if (listingType == 'wanted' || listingType == 'rent_wanted') {
-      pricePrefix = 'الميزانية: ';
+      pricePrefix = tr('الميزانية: ');
     } else if (listingType == 'rent') {
-      pricePrefix = 'الإيجار: ';
+      pricePrefix = tr('الإيجار: ');
     }
 
     return Container(
@@ -155,7 +156,7 @@ class MazadListingCard extends StatelessWidget {
                           borderRadius: BorderRadius.circular(4),
                         ),
                         child: Text(
-                          jobType == 'vacancy' ? '🏢 فرصة عمل شاغرة' : '👨‍💼 باحث عن عمل',
+                          jobType == 'vacancy' ? tr('🏢 فرصة عمل شاغرة') : tr('👨‍💼 باحث عن عمل'),
                           style: TextStyle(
                             fontSize: 9,
                             fontWeight: FontWeight.bold,
@@ -176,7 +177,7 @@ class MazadListingCard extends StatelessWidget {
                         const SizedBox(width: 2),
                         Expanded(
                           child: Text(
-                            '${item['governorate']?['name_ar'] ?? ''}${item['region'] != null ? ' - ${item['region']['name_ar']}' : ''}',
+                            '${nameOf(item['governorate']) ?? ''}${item['region'] != null ? ' - ${nameOf(item['region'])}' : ''}',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(fontSize: 11, color: Colors.grey.shade600),
@@ -207,8 +208,8 @@ class MazadListingCard extends StatelessWidget {
                               color: emerald.withValues(alpha: 0.12),
                               borderRadius: BorderRadius.circular(4),
                             ),
-                            child: const Text(
-                              'قابل للتفاوض',
+                            child: Text(
+                              tr('قابل للتفاوض'),
                               style: TextStyle(color: emerald, fontSize: 9, fontWeight: FontWeight.bold),
                             ),
                           ),

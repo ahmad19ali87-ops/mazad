@@ -1,3 +1,4 @@
+import '../i18n/l10n.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
@@ -78,7 +79,10 @@ class AppNotificationService {
   static const String _channelId = 'mazad_syria_alerts';
   static const String _channelName = 'إشعارات صفقه Safqah';
 
+  static VoidCallback? _onTap;
+
   static Future<void> init({VoidCallback? onNotificationTap}) async {
+    _onTap = onNotificationTap;
     if (_initialized) return;
     _initialized = true;
 
@@ -94,7 +98,7 @@ class AppNotificationService {
       await _plugin.initialize(
         settings: initSettings,
         onDidReceiveNotificationResponse: (_) {
-          onNotificationTap?.call();
+          _onTap?.call();
         },
       );
 
@@ -102,10 +106,10 @@ class AppNotificationService {
           .resolvePlatformSpecificImplementation<
               AndroidFlutterLocalNotificationsPlugin>();
 
-      const channel = AndroidNotificationChannel(
+      final channel = AndroidNotificationChannel(
         _channelId,
         _channelName,
-        description: 'إشعارات العروض والمتابعات ورسائل الإدارة',
+        description: tr('إشعارات العروض والمتابعات ورسائل الإدارة'),
         importance: Importance.high,
         playSound: true,
         enableVibration: true,
@@ -182,7 +186,7 @@ class AppNotificationService {
         final feedKey = raw['feed_key']?.toString() ?? '';
         final itemId = (raw['id'] as num?)?.toInt() ?? 0;
         final isRead = raw['is_read'] == true;
-        final title = raw['title']?.toString() ?? 'إشعار جديد من صفقه Safqah';
+        final title = raw['title']?.toString() ?? tr('إشعار جديد من صفقه Safqah');
         final message = raw['message']?.toString() ?? '';
 
         final isNewPersonal = feedKey.startsWith('user_') && !isRead && itemId > lastSeenUserNotifId;
@@ -222,10 +226,10 @@ class AppNotificationService {
     required String body,
   }) async {
     try {
-      const androidDetails = AndroidNotificationDetails(
+      final androidDetails = AndroidNotificationDetails(
         _channelId,
         _channelName,
-        channelDescription: 'إشعارات العروض والمتابعات ورسائل الإدارة',
+        channelDescription: tr('إشعارات العروض والمتابعات ورسائل الإدارة'),
         importance: Importance.high,
         priority: Priority.high,
         playSound: true,
@@ -235,7 +239,7 @@ class AppNotificationService {
         id: id,
         title: title,
         body: body,
-        notificationDetails: const NotificationDetails(
+        notificationDetails: NotificationDetails(
           android: androidDetails,
           iOS: DarwinNotificationDetails(),
         ),

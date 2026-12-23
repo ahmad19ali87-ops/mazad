@@ -1,3 +1,4 @@
+import 'i18n/l10n.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -35,7 +36,7 @@ void main() {
       return true;
     };
     ErrorWidget.builder = (FlutterErrorDetails details) {
-      return const Center(
+      return Center(
         child: Padding(
           padding: EdgeInsets.all(20),
           child: Column(
@@ -44,7 +45,7 @@ void main() {
               Icon(Icons.sync_problem_rounded, size: 42, color: Color(0xFF8B1D30)),
               SizedBox(height: 8),
               Text(
-                'حدث عارض بسيط في العرض، يرجى السحب للتحديث',
+                tr('حدث عارض بسيط في العرض، يرجى السحب للتحديث'),
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
               ),
@@ -54,6 +55,7 @@ void main() {
       );
     };
 
+    await L10n.load();
     await AppState.init();
     runApp(const MazadApp());
   }, (error, stack) {
@@ -83,13 +85,14 @@ class AppConfig {
   static String developerUrl = 'https://ahmadinsights.online';
   static const String localAppVersion = '1.2.0+3';
   static String appVersion = localAppVersion;
-  static String termsOfUseText =
+  static const String defaultTermsText =
       'تعليمات وشروط استخدام منصة صفقه Safqah:\n\n'
       '1. يُمنع منعاً باتاً نشر أي إعلانات مخالفة للقوانين، أو سلع مسروقة أو وهمية، أو محتوى مسيء.\n'
       '2. يقر المعلن عند نشر أي إعلان (بيع، شراء، تأجير، استئجار، أو عمل) بأنه المسؤول الوحيد عن دقة وصحة البيانات والصور والأسعار المدرجة، وأن المنصة لا تتحمل أي مسؤولية قانونية أو مالية عن التعاملات.\n'
       '3. يجب وضع الإعلان في القسم المناسب وتحديد نوع الإعلان بدقة وتوضيح الحالة.\n'
       '4. المعاينة الفعلية قبل الدفع هي الضمان الأساسي لحماية المشتري والبائع.';
-  static String privacyPolicyText =
+  static String termsOfUseText = defaultTermsText;
+  static const String defaultPrivacyText =
       'مرحباً بكم في منصة صفقه Safqah. نحن نولي أهمية قصوى لحماية خصوصيتكم وأمن بياناتكم الشخصية والمالية:\n\n'
       '1. البيانات التي نقوم بجمعها:\n'
       '• معلومات الحساب الأساسية مثل الاسم الكامل، البريد الإلكتروني، رقم الهاتف، والمحافظة لتسهيل التواصل المباشر.\n'
@@ -105,6 +108,7 @@ class AppConfig {
       '• منصة صفقه Safqah وسيط عرض إلكتروني فقط، ويتحمل المعلن أو البائع المسؤولية الكاملة عن المعروض.\n\n'
       '5. حقوقك والتواصل:\n'
       '• للاستفسار أو طلب حذف البيانات: info@ahmadinsights.online';
+  static String privacyPolicyText = defaultPrivacyText;
 
   // الخادم الحي المباشر لمنصة صفقه Safqah
   static const String liveHost = 'https://mazad.ahmadinsights.online';
@@ -147,10 +151,18 @@ class MazadApp extends StatefulWidget {
 class _MazadAppState extends State<MazadApp> {
   @override
   Widget build(BuildContext context) {
+    return ValueListenableBuilder<String>(
+      valueListenable: L10n.code,
+      builder: (context, language, _) => _buildApp(language),
+    );
+  }
+
+  Widget _buildApp(String language) {
     return MaterialApp(
-      title: AppConfig.siteName,
+      key: ValueKey(language),
+      title: tr(AppConfig.siteName),
       debugShowCheckedModeBanner: false,
-      locale: const Locale('ar', 'SY'),
+      locale: language == 'en' ? const Locale('en', 'US') : const Locale('ar', 'SY'),
       supportedLocales: const [
         Locale('ar', 'SY'),
         Locale('en', 'US'),
@@ -347,7 +359,7 @@ class BannerItem {
       id: json['id'] ?? 0,
       title: json['title'] ?? '',
       subtitle: json['subtitle'],
-      badgeText: json['badge_text'] ?? 'إعلان ممول ⭐',
+      badgeText: json['badge_text'] ?? tr('إعلان ممول ⭐'),
       imageUrl: AppConfig.resolveUrl(json['image_path']),
       linkType: json['link_type'] ?? 'none',
       listingId: json['listing_id'] is int ? json['listing_id'] : int.tryParse(json['listing_id']?.toString() ?? ''),
@@ -604,7 +616,7 @@ class ShellSubHeader extends StatelessWidget {
                 color: Colors.grey.shade100,
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: const Icon(Icons.arrow_forward_rounded, size: 18, color: AppColors.maroon),
+              child: Icon((L10n.en ? Icons.arrow_back_rounded : Icons.arrow_forward_rounded), size: 18, color: AppColors.maroon),
             ),
           ),
           const SizedBox(width: 10),
@@ -999,9 +1011,9 @@ Future<void> _handleListingDeepLink(Uri uri) async {
   void _openPrivacyPolicy() {
     _pushInner(
       PrivacyPolicyView(
-        privacyText: AppConfig.privacyPolicyText,
-        termsText: AppConfig.termsOfUseText,
-        developerName: AppConfig.developerName,
+        privacyText: L10n.en ? tr(AppConfig.defaultPrivacyText) : AppConfig.privacyPolicyText,
+        termsText: L10n.en ? tr(AppConfig.defaultTermsText) : AppConfig.termsOfUseText,
+        developerName: tr(AppConfig.developerName),
         developerUrl: AppConfig.developerUrl,
         appVersion: AppConfig.appVersion,
         onBack: () => _innerNavKey.currentState?.maybePop(),
@@ -1068,7 +1080,7 @@ Future<void> _handleListingDeepLink(Uri uri) async {
           leading: Builder(
             builder: (ctx) => IconButton(
               icon: const Icon(Icons.menu_rounded, size: 28),
-              tooltip: 'الأقسام والفروع',
+              tooltip: tr('الأقسام والفروع'),
               onPressed: () => Scaffold.of(ctx).openDrawer(),
             ),
           ),
@@ -1096,7 +1108,7 @@ Future<void> _handleListingDeepLink(Uri uri) async {
                 const SizedBox(width: 8),
                 Flexible(
                   child: Text(
-                    AppConfig.siteName,
+                    tr(AppConfig.siteName),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16),
@@ -1108,12 +1120,12 @@ Future<void> _handleListingDeepLink(Uri uri) async {
           actions: [
             IconButton(
               icon: const Icon(Icons.person_outline_rounded),
-              tooltip: 'حسابي',
+              tooltip: tr('حسابي'),
               onPressed: _openUserAccount,
             ),
             IconButton(
               icon: const Icon(Icons.search_rounded),
-              tooltip: 'بحث في السلع',
+              tooltip: tr('بحث في السلع'),
               onPressed: () => _openSearchScreen(_searchController.text.trim()),
             ),
             ValueListenableBuilder<int>(
@@ -1124,7 +1136,7 @@ Future<void> _handleListingDeepLink(Uri uri) async {
                   children: [
                     IconButton(
                       icon: const Icon(Icons.notifications_none_rounded),
-                      tooltip: 'الإشعارات',
+                      tooltip: tr('الإشعارات'),
                       onPressed: _openNotifications,
                     ),
                     if (count > 0)
@@ -1164,16 +1176,16 @@ Future<void> _handleListingDeepLink(Uri uri) async {
                   children: [
                     const Icon(Icons.wifi_off_rounded, size: 18, color: Colors.brown),
                     const SizedBox(width: 8),
-                    const Expanded(
+                    Expanded(
                       child: Text(
-                        'الاتصال بالخادم بطيء أو مزدحم حالياً، يتم استعراض البيانات بأمان.',
+                        tr('الاتصال بالخادم بطيء أو مزدحم حالياً، يتم استعراض البيانات بأمان.'),
                         style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.brown),
                       ),
                     ),
                     TextButton(
                       onPressed: _fetchInitialData,
                       style: TextButton.styleFrom(padding: EdgeInsets.zero),
-                      child: const Text('تحديث', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w900)),
+                      child: Text(tr('تحديث'), style: TextStyle(fontSize: 11, fontWeight: FontWeight.w900)),
                     ),
                   ],
                 ),
@@ -1225,8 +1237,8 @@ Future<void> _handleListingDeepLink(Uri uri) async {
             }
           },
           items: [
-            const BottomNavigationBarItem(icon: Icon(Icons.home_filled), label: 'الرئيسية'),
-            const BottomNavigationBarItem(icon: Icon(Icons.grid_view_rounded), label: 'الأقسام'),
+            BottomNavigationBarItem(icon: Icon(Icons.home_filled), label: tr('الرئيسية')),
+            BottomNavigationBarItem(icon: Icon(Icons.grid_view_rounded), label: tr('الأقسام')),
             BottomNavigationBarItem(
               icon: Container(
                 padding: const EdgeInsets.all(5),
@@ -1243,10 +1255,10 @@ Future<void> _handleListingDeepLink(Uri uri) async {
                 ),
                 child: const Icon(Icons.add, color: Colors.white, size: 20),
               ),
-              label: 'أضف إعلان',
+              label: tr('أضف إعلان'),
             ),
-            const BottomNavigationBarItem(icon: Icon(Icons.inventory_2_outlined), label: 'إعلاناتي'),
-            const BottomNavigationBarItem(icon: Icon(Icons.more_horiz_rounded), label: 'المزيد'),
+            BottomNavigationBarItem(icon: Icon(Icons.inventory_2_outlined), label: tr('إعلاناتي')),
+            BottomNavigationBarItem(icon: Icon(Icons.more_horiz_rounded), label: tr('المزيد')),
           ],
         ),
       ),
@@ -1296,8 +1308,8 @@ Future<void> _handleListingDeepLink(Uri uri) async {
                       ),
                     ),
                     const SizedBox(width: 6),
-                    const Text(
-                      'الإعلانات المميزة',
+                    Text(
+                      tr('الإعلانات المميزة'),
                       style: TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: Colors.black87),
                     ),
                   ],
@@ -1308,7 +1320,7 @@ Future<void> _handleListingDeepLink(Uri uri) async {
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
                     child: Text(
-                      'عرض الكل ←',
+                      tr('عرض الكل ←'),
                       style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.bold, color: AppColors.maroon),
                     ),
                   ),
@@ -1332,7 +1344,7 @@ Future<void> _handleListingDeepLink(Uri uri) async {
                   imgUrl = AppConfig.resolveUrl(images[0]['image_path'].toString());
                 }
                 final double price = double.tryParse(vip['price']?.toString() ?? '0') ?? 0;
-                final String currency = vip['currency'] == 'USD' ? '\$' : 'ل.س';
+                final String currency = vip['currency'] == 'USD' ? '\$' : tr('ل.س');
 
                 return InkWell(
                   onTap: () {
@@ -1426,7 +1438,7 @@ Future<void> _handleListingDeepLink(Uri uri) async {
                 textInputAction: TextInputAction.search,
                 onSubmitted: (val) => _openSearchScreen(val.trim()),
                 decoration: InputDecoration(
-                  hintText: 'ابحث في صفقه Safqah (سيارات، عقارات، وظائف...)',
+                  hintText: tr('ابحث في صفقه Safqah (سيارات، عقارات، وظائف...)'),
                   hintStyle: const TextStyle(fontSize: 11.5, color: Colors.grey),
                   prefixIcon: const Icon(Icons.search_rounded, color: AppColors.maroon),
                   suffixIcon: IconButton(
@@ -1448,12 +1460,12 @@ Future<void> _handleListingDeepLink(Uri uri) async {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Row(
+                Row(
                   children: [
                     Icon(Icons.category_rounded, size: 18, color: AppColors.maroon),
                     SizedBox(width: 6),
                     Text(
-                      'تصفح الأقسام',
+                      tr('تصفح الأقسام'),
                       style: TextStyle(fontSize: 15, fontWeight: FontWeight.w900),
                     ),
                   ],
@@ -1465,7 +1477,7 @@ Future<void> _handleListingDeepLink(Uri uri) async {
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Text(
-                    '${_categories.length} قسم',
+                    tr('{0} قسم', [_categories.length]),
                     style: const TextStyle(fontSize: 11, color: AppColors.maroon, fontWeight: FontWeight.bold),
                   ),
                 ),
@@ -1485,12 +1497,12 @@ Future<void> _handleListingDeepLink(Uri uri) async {
                 children: [
                   const Icon(Icons.cloud_off_rounded, size: 48, color: Colors.grey),
                   const SizedBox(height: 10),
-                  const Text('تعذر تحميل الأقسام حالياً', style: TextStyle(fontWeight: FontWeight.bold)),
+                  Text(tr('تعذر تحميل الأقسام حالياً'), style: TextStyle(fontWeight: FontWeight.bold)),
                   const SizedBox(height: 8),
                   ElevatedButton.icon(
                     onPressed: _fetchInitialData,
                     icon: const Icon(Icons.refresh_rounded, size: 16),
-                    label: const Text('إعادة المحاولة'),
+                    label: Text(tr('إعادة المحاولة')),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.maroon,
                       foregroundColor: Colors.white,
@@ -1592,7 +1604,7 @@ Future<void> _handleListingDeepLink(Uri uri) async {
                             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
                             child: Center(
                               child: Text(
-                                cat['name_ar']?.toString() ?? '',
+                                nameOf(cat)?.toString() ?? '',
                                 textAlign: TextAlign.center,
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
@@ -1687,8 +1699,8 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
     return Column(
       children: [
         ShellSubHeader(
-          title: 'نتائج البحث',
-          subtitle: _ctrl.text.trim().isEmpty ? 'تصفح أحدث الإعلانات' : 'البحث عن: "${_ctrl.text.trim()}"',
+          title: tr('نتائج البحث'),
+          subtitle: _ctrl.text.trim().isEmpty ? tr('تصفح أحدث الإعلانات') : tr('البحث عن: "{0}"', [_ctrl.text.trim()]),
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(14, 10, 14, 6),
@@ -1700,7 +1712,7 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
                   textInputAction: TextInputAction.search,
                   onSubmitted: (_) => _search(),
                   decoration: InputDecoration(
-                    hintText: 'ابحث عن أي سلعة أو وظيفة...',
+                    hintText: tr('ابحث عن أي سلعة أو وظيفة...'),
                     filled: true,
                     fillColor: Colors.white,
                     contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -1728,10 +1740,10 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
                   _search();
                 },
                 itemBuilder: (_) => [
-                  const PopupMenuItem<int?>(value: null, child: Text('كل المحافظات')),
+                  PopupMenuItem<int?>(value: null, child: Text(tr('كل المحافظات'))),
                   ...widget.governorates.map((g) => PopupMenuItem<int?>(
                         value: g['id'],
-                        child: Text(g['name_ar'] ?? ''),
+                        child: Text(nameOf(g) ?? ''),
                       )),
                 ],
               ),
@@ -1742,7 +1754,7 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
           child: _loading
               ? const ListingsFeedShimmer(itemCount: 5)
               : _results.isEmpty
-                  ? const Center(child: Text('لا توجد إعلانات مطابقة لبحثك', style: TextStyle(color: Colors.grey)))
+                  ? Center(child: Text(tr('لا توجد إعلانات مطابقة لبحثك'), style: TextStyle(color: Colors.grey)))
                   : RefreshIndicator(
                       onRefresh: _search,
                       color: AppColors.maroon,
@@ -1853,8 +1865,8 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
     return Column(
       children: [
         ShellSubHeader(
-          title: _currentCategory['name_ar'] ?? 'القسم',
-          subtitle: '${_listings.length} إعلان متاح',
+          title: nameOf(_currentCategory) ?? tr('القسم'),
+          subtitle: tr('{0} إعلان متاح', [_listings.length]),
           actions: [
             IconButton(
               icon: const Icon(Icons.refresh_rounded, size: 20, color: AppColors.maroon),
@@ -1875,7 +1887,7 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
                 Padding(
                   padding: const EdgeInsets.only(left: 8),
                   child: ChoiceChip(
-                    label: const Text('الكل', style: TextStyle(fontSize: 11)),
+                    label: Text(tr('الكل'), style: TextStyle(fontSize: 11)),
                     selected: _selectedSubcategoryId == null,
                     selectedColor: AppColors.maroon,
                     labelStyle: TextStyle(
@@ -1893,7 +1905,7 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
                   return Padding(
                     padding: const EdgeInsets.only(left: 8),
                     child: ChoiceChip(
-                      label: Text(sub['name_ar'] ?? '', style: const TextStyle(fontSize: 11)),
+                      label: Text(nameOf(sub) ?? '', style: const TextStyle(fontSize: 11)),
                       selected: isSel,
                       selectedColor: AppColors.maroon,
                       labelStyle: TextStyle(
@@ -1919,23 +1931,23 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
             scrollDirection: Axis.horizontal,
             child: Row(
               children: [
-                _buildTypePill('الكل', ''),
+                _buildTypePill(tr('الكل'), ''),
                 const SizedBox(width: 6),
-                _buildTypePill('🏷️ بيع', 'sale'),
+                _buildTypePill(tr('🏷️ بيع'), 'sale'),
                 const SizedBox(width: 6),
-                _buildTypePill('🔍 شراء', 'wanted', color: AppColors.purple),
+                _buildTypePill(tr('🔍 شراء'), 'wanted', color: AppColors.purple),
                 const SizedBox(width: 6),
-                _buildTypePill('🔑 تأجير', 'rent', color: Colors.teal),
+                _buildTypePill(tr('🔑 تأجير'), 'rent', color: Colors.teal),
                 const SizedBox(width: 6),
-                _buildTypePill('🏠 استئجار', 'rent_wanted', color: Colors.indigo),
+                _buildTypePill(tr('🏠 استئجار'), 'rent_wanted', color: Colors.indigo),
                 const SizedBox(width: 6),
-                _buildTypePill('👔 بحث عن وظيفة', 'job_seek', color: const Color(0xFF4F46E5)),
+                _buildTypePill(tr('👔 بحث عن وظيفة'), 'job_seek', color: const Color(0xFF4F46E5)),
                 const SizedBox(width: 6),
-                _buildTypePill('💼 عرض عمل', 'job_offer', color: Colors.deepOrange),
+                _buildTypePill(tr('💼 عرض عمل'), 'job_offer', color: Colors.deepOrange),
                 const SizedBox(width: 10),
-                _buildConditionPill('جديد', 'new', color: AppColors.emerald),
+                _buildConditionPill(tr('جديد'), 'new', color: AppColors.emerald),
                 const SizedBox(width: 6),
-                _buildConditionPill('مستعمل', 'used', color: AppColors.blue),
+                _buildConditionPill(tr('مستعمل'), 'used', color: AppColors.blue),
               ],
             ),
           ),
@@ -1950,12 +1962,12 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
                   color: AppColors.maroon,
                   child: _listings.isEmpty
                       ? ListView(
-                          children: const [
+                          children: [
                             SizedBox(height: 80),
                             Icon(Icons.inventory_2_outlined, size: 52, color: Colors.grey),
                             SizedBox(height: 10),
                             Text(
-                              'لا توجد إعلانات في هذا الفرع حالياً',
+                              tr('لا توجد إعلانات في هذا الفرع حالياً'),
                               textAlign: TextAlign.center,
                               style: TextStyle(fontSize: 13, color: Colors.grey, fontWeight: FontWeight.bold),
                             ),
@@ -2091,7 +2103,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
   Future<void> _toggleFavorite() async {
     if (!AppState.isLoggedIn) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('يرجى تسجيل الدخول أولاً لحفظ السلعة في المفضلة')),
+        SnackBar(content: Text(tr('يرجى تسجيل الدخول أولاً لحفظ السلعة في المفضلة'))),
       );
       return;
     }
@@ -2108,7 +2120,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
         });
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(data['message'] ?? 'تم تحديث المفضلة')),
+            SnackBar(content: Text(serverText(data['message']) ?? tr('تم تحديث المفضلة'))),
           );
         }
       }
@@ -2121,14 +2133,14 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('تأكيد حذف الإعلان', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-        content: const Text('هل أنت متأكد من حذف هذا الإعلان نهائياً؟ لا يمكن التراجع عن هذه الخطوة.'),
+        title: Text(tr('تأكيد حذف الإعلان'), style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+        content: Text(tr('هل أنت متأكد من حذف هذا الإعلان نهائياً؟ لا يمكن التراجع عن هذه الخطوة.')),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('إلغاء')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('إلغاء'))),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: ElevatedButton.styleFrom(backgroundColor: Colors.red, foregroundColor: Colors.white),
-            child: const Text('حذف نهائي'),
+            child: Text(tr('حذف نهائي')),
           ),
         ],
       ),
@@ -2143,7 +2155,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
         if (res.statusCode == 200) {
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('تم حذف الإعلان بنجاح')),
+              SnackBar(content: Text(tr('تم حذف الإعلان بنجاح'))),
             );
             Navigator.pop(context, true);
           }
@@ -2157,7 +2169,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
   Future<void> _toggleFollowSeller() async {
     if (!AppState.isLoggedIn) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('يرجى تسجيل الدخول أولاً لمتابعة البائع')),
+        SnackBar(content: Text(tr('يرجى تسجيل الدخول أولاً لمتابعة البائع'))),
       );
       return;
     }
@@ -2177,7 +2189,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
         });
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(data['message'] ?? 'تم تحديث المتابعة')),
+            SnackBar(content: Text(serverText(data['message']) ?? tr('تم تحديث المتابعة'))),
           );
         }
       }
@@ -2196,7 +2208,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
         final data = jsonDecode(res.body);
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(data['message'] ?? 'تم تحديث حالة السلعة')),
+            SnackBar(content: Text(serverText(data['message']) ?? tr('تم تحديث حالة السلعة'))),
           );
         }
         _fetchListingDetails();
@@ -2212,7 +2224,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
 
     if (!AppState.isLoggedIn) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('يرجى تسجيل الدخول لكتابة تعليق')),
+        SnackBar(content: Text(tr('يرجى تسجيل الدخول لكتابة تعليق'))),
       );
       return;
     }
@@ -2228,7 +2240,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
         _fetchListingDetails();
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('تمت إضافة تعليقك بنجاح')),
+            SnackBar(content: Text(tr('تمت إضافة تعليقك بنجاح'))),
           );
         }
       }
@@ -2242,7 +2254,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
   bool _requireLogin() {
     if (AppState.isLoggedIn) return true;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('يرجى تسجيل الدخول أولاً')),
+      SnackBar(content: Text(tr('يرجى تسجيل الدخول أولاً'))),
     );
     return false;
   }
@@ -2266,13 +2278,13 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
   }
 
   void _shareListing() {
-    final title = _listing?['title'] ?? 'سلعة على صفقه Safqah';
+    final title = _listing?['title'] ?? tr('سلعة على صفقه Safqah');
     final id = widget.listingId;
     final slug = _listing?['slug'] ?? id.toString();
     final shareUrl = '${AppConfig.host}/listings/$slug';
     SharePlus.instance.share(
       ShareParams(
-        text: 'شاهد هذا الإعلان على منصة صفقه Safqah:\n$title\n$shareUrl',
+        text: tr('شاهد هذا الإعلان على منصة صفقه Safqah:\n{0}\n{1}', [title, shareUrl]),
         subject: title,
       ),
     );
@@ -2293,21 +2305,21 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
     final digits = _formatWhatsAppDigits(rawPhone);
     if (digits.isEmpty) return;
 
-    final title = _listing?['title']?.toString() ?? 'إعلان على صفقه Safqah';
+    final title = _listing?['title']?.toString() ?? tr('إعلان على صفقه Safqah');
     final slug = _listing?['slug']?.toString() ?? widget.listingId.toString();
     final listingUrl = '${AppConfig.host}/listings/$slug';
 
     await Clipboard.setData(ClipboardData(text: listingUrl));
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('تم نسخ رابط الإعلان والانتقال إلى واتساب لمراسلة البائع'),
+        SnackBar(
+          content: Text(tr('تم نسخ رابط الإعلان والانتقال إلى واتساب لمراسلة البائع')),
           duration: Duration(seconds: 2),
         ),
       );
     }
 
-    final message = 'مرحباً، أستفسر بخصوص إعلانكم على صفقه Safqah:\n$title\nرابط الإعلان: $listingUrl';
+    final message = tr('مرحباً، أستفسر بخصوص إعلانكم على صفقه Safqah:\n{0}\nرابط الإعلان: {1}', [title, listingUrl]);
     final waUri = Uri.parse('https://wa.me/$digits?text=${Uri.encodeComponent(message)}');
     try {
       final launched = await launchUrl(waUri, mode: LaunchMode.externalApplication);
@@ -2334,8 +2346,8 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
   Widget build(BuildContext context) {
     if (_isLoading) {
       return Column(
-        children: const [
-          ShellSubHeader(title: 'تفاصيل الإعلان'),
+        children: [
+          ShellSubHeader(title: tr('تفاصيل الإعلان')),
           Expanded(child: ListingsFeedShimmer(itemCount: 3)),
         ],
       );
@@ -2344,7 +2356,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
     if (_listing == null) {
       return Column(
         children: [
-          const ShellSubHeader(title: 'تفاصيل الإعلان'),
+          ShellSubHeader(title: tr('تفاصيل الإعلان')),
           Expanded(
             child: Center(
               child: Column(
@@ -2352,12 +2364,12 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                 children: [
                   const Icon(Icons.cloud_off_rounded, size: 44, color: Colors.grey),
                   const SizedBox(height: 8),
-                  const Text('تعذر تحميل تفاصيل الإعلان حالياً'),
+                  Text(tr('تعذر تحميل تفاصيل الإعلان حالياً')),
                   const SizedBox(height: 8),
                   ElevatedButton(
                     onPressed: _fetchListingDetails,
                     style: ElevatedButton.styleFrom(backgroundColor: AppColors.maroon, foregroundColor: Colors.white),
-                    child: const Text('إعادة المحاولة'),
+                    child: Text(tr('إعادة المحاولة')),
                   ),
                 ],
               ),
@@ -2377,21 +2389,21 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
     final jobType = _listing!['job_type'];
 
     final String priceCaption = switch (listingType) {
-      'wanted' => 'الميزانية المتوقعة للشراء',
-      'rent' => 'قيمة الإيجار المطلوب',
-      'rent_wanted' => 'ميزانية الإيجار المتوقعة',
-      'job_seek' => 'الراتب المتوقع',
-      'job_offer' => 'الراتب المعروض',
-      _ => 'السعر المطلوب',
+      'wanted' => tr('الميزانية المتوقعة للشراء'),
+      'rent' => tr('قيمة الإيجار المطلوب'),
+      'rent_wanted' => tr('ميزانية الإيجار المتوقعة'),
+      'job_seek' => tr('الراتب المتوقع'),
+      'job_offer' => tr('الراتب المعروض'),
+      _ => tr('السعر المطلوب'),
     };
 
     final String typeLabel = switch (listingType) {
-      'wanted' => '🔍 مطلوب للشراء',
-      'rent' => '🔑 معروض للإيجار',
-      'rent_wanted' => '🏠 مطلوب للاستئجار',
-      'job_seek' => '👔 باحث عن وظيفة',
-      'job_offer' => '💼 عرض عمل',
-      _ => '🏷️ معروض للبيع',
+      'wanted' => tr('🔍 مطلوب للشراء'),
+      'rent' => tr('🔑 معروض للإيجار'),
+      'rent_wanted' => tr('🏠 مطلوب للاستئجار'),
+      'job_seek' => tr('👔 باحث عن وظيفة'),
+      'job_offer' => tr('💼 عرض عمل'),
+      _ => tr('🏷️ معروض للبيع'),
     };
 
     final Color typeColor = switch (listingType) {
@@ -2404,7 +2416,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
     };
 
     final price = double.tryParse(_listing!['price']?.toString() ?? '0') ?? 0;
-    final currency = _listing!['currency'] == 'USD' ? '\$' : 'ل.س';
+    final currency = _listing!['currency'] == 'USD' ? '\$' : tr('ل.س');
     final formatter = intl.NumberFormat('#,###');
     final images = _listing!['images'] as List<dynamic>? ?? [];
     final seller = _listing!['user'];
@@ -2416,20 +2428,20 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
     return Column(
       children: [
         ShellSubHeader(
-          title: _listing!['title'] ?? 'تفاصيل الإعلان',
+          title: _listing!['title'] ?? tr('تفاصيل الإعلان'),
           actions: [
             IconButton(
               icon: const Icon(Icons.share_rounded, color: AppColors.maroon, size: 20),
-              tooltip: 'مشاركة الإعلان',
+              tooltip: tr('مشاركة الإعلان'),
               onPressed: _shareListing,
             ),
             if (!isOwner)
               PopupMenuButton<String>(
                 icon: const Icon(Icons.more_vert_rounded, color: AppColors.maroon, size: 20),
                 onSelected: _onModerationAction,
-                itemBuilder: (_) => const [
-                  PopupMenuItem(value: 'report', child: Text('إبلاغ عن الإعلان')),
-                  PopupMenuItem(value: 'block', child: Text('حظر المعلن')),
+                itemBuilder: (_) => [
+                  PopupMenuItem(value: 'report', child: Text(tr('إبلاغ عن الإعلان'))),
+                  PopupMenuItem(value: 'block', child: Text(tr('حظر المعلن'))),
                 ],
               ),
             IconButton(
@@ -2438,13 +2450,13 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                 color: _isFavorited ? Colors.redAccent : Colors.grey.shade700,
                 size: 20,
               ),
-              tooltip: _isFavorited ? 'إزالة من المفضلة' : 'حفظ في المفضلة',
+              tooltip: _isFavorited ? tr('إزالة من المفضلة') : tr('حفظ في المفضلة'),
               onPressed: _toggleFavorite,
             ),
             if (isOwner)
               IconButton(
                 icon: const Icon(Icons.edit_rounded, color: AppColors.blue, size: 20),
-                tooltip: 'تعديل الإعلان',
+                tooltip: tr('تعديل الإعلان'),
                 onPressed: () {
                   Navigator.push(
                     context,
@@ -2461,13 +2473,13 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                   color: Colors.amber.shade800,
-                  child: const Row(
+                  child: Row(
                     children: [
                       Icon(Icons.hourglass_top_rounded, color: Colors.white, size: 20),
                       SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          'هذا الإعلان قيد المراجعة الإدارية والتدقيق، وسيتم نشره للجميع فور اعتماده.',
+                          tr('هذا الإعلان قيد المراجعة الإدارية والتدقيق، وسيتم نشره للجميع فور اعتماده.'),
                           style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12),
                         ),
                       ),
@@ -2479,13 +2491,13 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                 Container(
                   padding: const EdgeInsets.all(10),
                   color: Colors.red.shade900,
-                  child: const Row(
+                  child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Icon(Icons.check_circle_rounded, color: Colors.white, size: 18),
                       SizedBox(width: 8),
                       Text(
-                        'تم البيع وإتمام الصفقة بنجاح - الإعلان غير متاح حالياً',
+                        tr('تم البيع وإتمام الصفقة بنجاح - الإعلان غير متاح حالياً'),
                         style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12),
                       ),
                     ],
@@ -2528,12 +2540,12 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                               color: AppColors.amber,
                               borderRadius: BorderRadius.circular(8),
                             ),
-                            child: const Row(
+                            child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 Icon(Icons.workspace_premium, size: 13, color: Colors.black87),
                                 SizedBox(width: 3),
-                                Text('مميز VIP', style: TextStyle(color: Colors.black87, fontSize: 11, fontWeight: FontWeight.bold)),
+                                Text(tr('مميز VIP'), style: TextStyle(color: Colors.black87, fontSize: 11, fontWeight: FontWeight.bold)),
                               ],
                             ),
                           ),
@@ -2556,7 +2568,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                               borderRadius: BorderRadius.circular(8),
                             ),
                             child: Text(
-                              isNew ? 'جديد بالكرتونة (زيرو)' : 'مستعمل',
+                              isNew ? tr('جديد بالكرتونة (زيرو)') : tr('مستعمل'),
                               style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
                             ),
                           ),
@@ -2568,7 +2580,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                               borderRadius: BorderRadius.circular(8),
                             ),
                             child: Text(
-                              jobType == 'vacancy' ? 'فرصة عمل 🏢' : 'باحث عن عمل 👨‍💼',
+                              jobType == 'vacancy' ? tr('فرصة عمل 🏢') : tr('باحث عن عمل 👨‍💼'),
                               style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
                             ),
                           ),
@@ -2617,7 +2629,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                                 color: AppColors.emerald.withValues(alpha: 0.12),
                                 borderRadius: BorderRadius.circular(6),
                               ),
-                              child: const Text('قابل للتفاوض', style: TextStyle(color: AppColors.emerald, fontWeight: FontWeight.bold, fontSize: 11)),
+                              child: Text(tr('قابل للتفاوض'), style: TextStyle(color: AppColors.emerald, fontWeight: FontWeight.bold, fontSize: 11)),
                             ),
                         ],
                       ),
@@ -2636,12 +2648,12 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Row(
+                        Row(
                           children: [
                             Icon(Icons.admin_panel_settings_rounded, color: AppColors.maroon, size: 18),
                             SizedBox(width: 6),
                             Text(
-                              'لوحة تحكم صاحب الإعلان (إجراءات الإعلان)',
+                              tr('لوحة تحكم صاحب الإعلان (إجراءات الإعلان)'),
                               style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: AppColors.maroon),
                             ),
                           ],
@@ -2654,7 +2666,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                               child: ElevatedButton.icon(
                                 onPressed: _toggleSoldStatus,
                                 icon: Icon(isSold ? Icons.replay_rounded : Icons.check_circle_outline_rounded, size: 15),
-                                label: Text(isSold ? 'إعادة العرض' : 'تمييز كـ تم البيع', style: const TextStyle(fontSize: 11)),
+                                label: Text(isSold ? tr('إعادة العرض') : tr('تمييز كـ تم البيع'), style: const TextStyle(fontSize: 11)),
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: isSold ? AppColors.emerald : Colors.brown,
                                   foregroundColor: Colors.white,
@@ -2674,7 +2686,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                                   ).then((_) => _fetchListingDetails());
                                 },
                                 icon: const Icon(Icons.edit_rounded, size: 15),
-                                label: const Text('تعديل الإعلان', style: TextStyle(fontSize: 11)),
+                                label: Text(tr('تعديل الإعلان'), style: TextStyle(fontSize: 11)),
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: AppColors.blue,
                                   foregroundColor: Colors.white,
@@ -2687,7 +2699,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                             IconButton(
                               onPressed: _deleteListing,
                               icon: const Icon(Icons.delete_forever_rounded, color: Colors.red),
-                              tooltip: 'حذف الإعلان نهائياً',
+                              tooltip: tr('حذف الإعلان نهائياً'),
                               style: IconButton.styleFrom(
                                 backgroundColor: Colors.red.shade100,
                               ),
@@ -2716,18 +2728,18 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                         children: [
                           Icon(Icons.location_on, color: AppColors.maroon, size: 16),
                           const SizedBox(width: 4),
-                          const Text('الموقع والعنوان في سوريا:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                          Text(tr('الموقع والعنوان في سوريا:'), style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
                         ],
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        'المحافظة: ${_listing!['governorate']?['name_ar'] ?? ''} - المنطقة: ${_listing!['region']?['name_ar'] ?? ''} - الحي: ${_listing!['district_name'] ?? _listing!['district']?['name_ar'] ?? ''}',
+                        tr('المحافظة: {0} - المنطقة: {1} - الحي: {2}', [nameOf(_listing!['governorate']) ?? '', nameOf(_listing!['region']) ?? '', _listing!['district_name'] ?? nameOf(_listing!['district']) ?? '']),
                         style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
                       ),
                       if (_listing!['street_address'] != null && _listing!['street_address'].toString().isNotEmpty) ...[
                         const SizedBox(height: 4),
                         Text(
-                          'العنوان ومعلم قريب: ${_listing!['street_address']}',
+                          tr('العنوان ومعلم قريب: {0}', [_listing!['street_address']]),
                           style: TextStyle(fontSize: 11, color: Colors.grey.shade800),
                         ),
                       ],
@@ -2739,7 +2751,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
 
                 // Specs Table
                 if (specs.isNotEmpty) ...[
-                  const Text('المواصفات الفنية', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                  Text(tr('المواصفات الفنية'), style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
                   const SizedBox(height: 6),
                   Container(
                     decoration: BoxDecoration(
@@ -2757,8 +2769,8 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text(e.key, style: const TextStyle(fontSize: 12, color: Colors.grey)),
-                              Text(e.value.toString(), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                              Text(tr(e.key), style: const TextStyle(fontSize: 12, color: Colors.grey)),
+                              Text(tr(e.value.toString()), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
                             ],
                           ),
                         );
@@ -2769,7 +2781,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                 ],
 
                 // Description
-                const Text('الوصف والتفاصيل', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                Text(tr('الوصف والتفاصيل'), style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
                 const SizedBox(height: 6),
                 Text(
                   _listing!['description'] ?? '',
@@ -2851,13 +2863,13 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                                         ),
                                         const SizedBox(height: 2),
                                         Text(
-                                          '${seller['followers_count'] ?? 0} متابع${seller['governorate'] != null && seller['governorate'].toString().isNotEmpty ? ' • ${seller['governorate']}' : ''}',
+                                          tr('{0} متابع{1}', [seller['followers_count'] ?? 0, seller['governorate'] != null && seller['governorate'].toString().isNotEmpty ? ' • ${seller['governorate']}' : '']),
                                           style: const TextStyle(fontSize: 11, color: Colors.grey),
                                         ),
                                       ],
                                     ),
                                   ),
-                                  Icon(Icons.arrow_back_ios_new_rounded, size: 14, color: Colors.grey.shade500),
+                                  Icon(L10n.en ? Icons.arrow_forward_ios_rounded : Icons.arrow_back_ios_new_rounded, size: 14, color: Colors.grey.shade500),
                                 ],
                               ),
                             ),
@@ -2868,8 +2880,8 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                               ElevatedButton.icon(
                                 onPressed: () => _launchWhatsAppWithListingLink(rawWhatsapp),
                                 icon: const Icon(Icons.chat_rounded, size: 18),
-                                label: const Text(
-                                  'مراسلة البائع عبر واتساب (نسخ رابط الإعلان)',
+                                label: Text(
+                                  tr('مراسلة البائع عبر واتساب (نسخ رابط الإعلان)'),
                                   style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
                                 ),
                                 style: ElevatedButton.styleFrom(
@@ -2921,8 +2933,8 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                                             );
                                           },
                                     icon: Icon(Icons.storefront_rounded, size: 16, color: AppColors.maroon),
-                                    label: const Text(
-                                      'الانتقال إلى متجر البائع',
+                                    label: Text(
+                                      tr('الانتقال إلى متجر البائع'),
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
@@ -2944,7 +2956,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                               onPressed: _toggleFollowSeller,
                               icon: Icon(_isFollowingSeller ? Icons.check : Icons.notification_add, size: 16),
                               label: Text(
-                                _isFollowingSeller ? 'أنت تتابع هذا الحساب (إلغاء)' : 'متابعة صاحب الإعلان (إشعار بالجديد)',
+                                _isFollowingSeller ? tr('أنت تتابع هذا الحساب (إلغاء)') : tr('متابعة صاحب الإعلان (إشعار بالجديد)'),
                                 style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold),
                               ),
                               style: ElevatedButton.styleFrom(
@@ -2967,8 +2979,8 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text('التعليقات والاستفسارات', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
-                    Text('${comments.length} تعليق', style: const TextStyle(fontSize: 12, color: Colors.grey)),
+                    Text(tr('التعليقات والاستفسارات'), style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                    Text(tr('{0} تعليق', [comments.length]), style: const TextStyle(fontSize: 12, color: Colors.grey)),
                   ],
                 ),
                 const SizedBox(height: 8),
@@ -2980,7 +2992,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                       child: TextField(
                         controller: _commentController,
                         decoration: InputDecoration(
-                          hintText: 'اكتب استفسارك هنا لصاحب الإعلان...',
+                          hintText: tr('اكتب استفسارك هنا لصاحب الإعلان...'),
                           hintStyle: const TextStyle(fontSize: 12),
                           contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                           border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
@@ -3013,8 +3025,8 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text(c['user']?['name'] ?? 'مستخدم', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
-                            const Text('منذ قليل', style: TextStyle(fontSize: 10, color: Colors.grey)),
+                            Text(c['user']?['name'] ?? tr('مستخدم'), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                            Text(tr('منذ قليل'), style: TextStyle(fontSize: 10, color: Colors.grey)),
                             if (c['user_id'] != AppState.user?['id'])
                               PopupMenuButton<String>(
                                 padding: EdgeInsets.zero,
@@ -3024,9 +3036,9 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                                   commentId: (c['id'] as num).toInt(),
                                   userId: (c['user_id'] as num).toInt(),
                                 ),
-                                itemBuilder: (_) => const [
-                                  PopupMenuItem(value: 'report', child: Text('إبلاغ عن التعليق')),
-                                  PopupMenuItem(value: 'block', child: Text('حظر صاحب التعليق')),
+                                itemBuilder: (_) => [
+                                  PopupMenuItem(value: 'report', child: Text(tr('إبلاغ عن التعليق'))),
+                                  PopupMenuItem(value: 'block', child: Text(tr('حظر صاحب التعليق'))),
                                 ],
                               ),
                           ],
@@ -3149,7 +3161,7 @@ class _SellerProfileScreenState extends State<SellerProfileScreen> {
   Future<void> _toggleFollow() async {
     if (!AppState.isLoggedIn) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('يرجى تسجيل الدخول أولاً لمتابعة هذا المتجر')),
+        SnackBar(content: Text(tr('يرجى تسجيل الدخول أولاً لمتابعة هذا المتجر'))),
       );
       return;
     }
@@ -3165,7 +3177,7 @@ class _SellerProfileScreenState extends State<SellerProfileScreen> {
         _fetchSellerStore();
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(data['message'] ?? 'تم تحديث حالة المتابعة')),
+            SnackBar(content: Text(serverText(data['message']) ?? tr('تم تحديث حالة المتابعة'))),
           );
         }
       }
@@ -3183,7 +3195,7 @@ class _SellerProfileScreenState extends State<SellerProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final sellerName = _seller?['name']?.toString() ?? widget.initialSellerName ?? 'متجر البائع';
+    final sellerName = _seller?['name']?.toString() ?? widget.initialSellerName ?? tr('متجر البائع');
     final rawPhone = _seller?['phone']?.toString().trim() ?? '';
     final rawWhatsapp = (_seller?['whatsapp']?.toString().trim().isNotEmpty == true)
         ? _seller!['whatsapp'].toString().trim()
@@ -3194,12 +3206,12 @@ class _SellerProfileScreenState extends State<SellerProfileScreen> {
       child: Column(
         children: [
           ShellSubHeader(
-            title: 'متجر $sellerName',
+            title: tr('متجر {0}', [sellerName]),
             actions: [
               if (AppState.isLoggedIn && AppState.user?['id'] != widget.sellerId)
                 IconButton(
                   icon: const Icon(Icons.block_rounded, color: AppColors.maroon, size: 20),
-                  tooltip: 'حظر هذا البائع',
+                  tooltip: tr('حظر هذا البائع'),
                   onPressed: () async {
                     final api = SupportApi(baseUrl: AppConfig.baseUrl, headers: AppState.authHeaders);
                     if (await confirmAndBlock(context, api, widget.sellerId) && context.mounted) {
@@ -3258,12 +3270,12 @@ class _SellerProfileScreenState extends State<SellerProfileScreen> {
                                         ),
                                         const SizedBox(height: 4),
                                         Text(
-                                          '${_seller!['listings_count'] ?? _listings.length} إعلان نشط • ${_seller!['followers_count'] ?? 0} متابع',
+                                          tr('{0} إعلان نشط • {1} متابع', [_seller!['listings_count'] ?? _listings.length, _seller!['followers_count'] ?? 0]),
                                           style: const TextStyle(fontSize: 11, color: Colors.grey, fontWeight: FontWeight.w600),
                                         ),
                                         if (_seller!['governorate'] != null && _seller!['governorate'].toString().isNotEmpty)
                                           Text(
-                                            'المحافظة: ${_seller!['governorate']}',
+                                            tr('المحافظة: {0}', [_seller!['governorate']]),
                                             style: const TextStyle(fontSize: 11, color: Colors.black54),
                                           ),
                                       ],
@@ -3298,17 +3310,17 @@ class _SellerProfileScreenState extends State<SellerProfileScreen> {
                                           await Clipboard.setData(ClipboardData(text: storeUrl));
                                           if (context.mounted) {
                                             ScaffoldMessenger.of(context).showSnackBar(
-                                              const SnackBar(content: Text('تم نسخ رابط المتجر والانتقال إلى واتساب')),
+                                              SnackBar(content: Text(tr('تم نسخ رابط المتجر والانتقال إلى واتساب'))),
                                             );
                                           }
-                                          final msg = 'مرحباً، أتواصل معكم بخصوص متجركم على صفقه Safqah:\n$storeUrl';
+                                          final msg = tr('مرحباً، أتواصل معكم بخصوص متجركم على صفقه Safqah:\n{0}', [storeUrl]);
                                           await launchUrl(
                                             Uri.parse('https://wa.me/$digits?text=${Uri.encodeComponent(msg)}'),
                                             mode: LaunchMode.externalApplication,
                                           );
                                         },
                                         icon: const Icon(Icons.chat_rounded, size: 16),
-                                        label: const Text('واتساب', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                                        label: Text(tr('واتساب'), style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
                                         style: ElevatedButton.styleFrom(
                                           backgroundColor: const Color(0xFF059669),
                                           foregroundColor: Colors.white,
@@ -3326,7 +3338,7 @@ class _SellerProfileScreenState extends State<SellerProfileScreen> {
                                           mode: LaunchMode.externalApplication,
                                         ),
                                         icon: const Icon(Icons.phone_rounded, size: 16, color: AppColors.amber),
-                                        label: const Text('اتصال', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                                        label: Text(tr('اتصال'), style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
                                         style: ElevatedButton.styleFrom(
                                           backgroundColor: const Color(0xFF0F172A),
                                           foregroundColor: Colors.white,
@@ -3340,7 +3352,7 @@ class _SellerProfileScreenState extends State<SellerProfileScreen> {
                                     child: ElevatedButton.icon(
                                       onPressed: _toggleFollow,
                                       icon: Icon(_isFollowing ? Icons.check : Icons.notification_add, size: 16),
-                                      label: Text(_isFollowing ? 'متابَع' : 'متابعة', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                                      label: Text(_isFollowing ? tr('متابَع') : tr('متابعة'), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
                                       style: ElevatedButton.styleFrom(
                                         backgroundColor: _isFollowing ? Colors.grey.shade200 : AppColors.maroon,
                                         foregroundColor: _isFollowing ? Colors.black87 : Colors.white,
@@ -3357,8 +3369,8 @@ class _SellerProfileScreenState extends State<SellerProfileScreen> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text('معروضات $sellerName', style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 14)),
-                          Text('${_listings.length} إعلان', style: const TextStyle(fontSize: 11, color: Colors.grey, fontWeight: FontWeight.bold)),
+                          Text(tr('معروضات {0}', [sellerName]), style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 14)),
+                          Text(tr('{0} إعلان', [_listings.length]), style: const TextStyle(fontSize: 11, color: Colors.grey, fontWeight: FontWeight.bold)),
                         ],
                       ),
                       const SizedBox(height: 10),
@@ -3369,8 +3381,8 @@ class _SellerProfileScreenState extends State<SellerProfileScreen> {
                             color: Colors.white,
                             borderRadius: BorderRadius.circular(14),
                           ),
-                          child: const Text(
-                            'لا توجد إعلانات نشطة لهذا البائع حالياً.',
+                          child: Text(
+                            tr('لا توجد إعلانات نشطة لهذا البائع حالياً.'),
                             textAlign: TextAlign.center,
                             style: TextStyle(color: Colors.grey, fontSize: 12),
                           ),
@@ -3491,7 +3503,7 @@ class _UserDashboardScreenState extends State<UserDashboardScreen> {
   Future<void> _updateProfile() async {
     if (_nameCtrl.text.trim().length < 3) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('يرجى إدخال الاسم الكامل (3 أحرف على الأقل)')),
+        SnackBar(content: Text(tr('يرجى إدخال الاسم الكامل (3 أحرف على الأقل)'))),
       );
       return;
     }
@@ -3525,14 +3537,14 @@ class _UserDashboardScreenState extends State<UserDashboardScreen> {
         _newPasswordCtrl.clear();
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('تم حفظ وتحديث بيانات الحساب بنجاح ✅')),
+            SnackBar(content: Text(tr('تم حفظ وتحديث بيانات الحساب بنجاح ✅'))),
           );
           _loadDashboard();
         }
       } else {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(data['message']?.toString() ?? 'تعذر حفظ التعديلات، تحقق من البيانات')),
+            SnackBar(content: Text(serverText(data['message']) ?? tr('تعذر حفظ التعديلات، تحقق من البيانات'))),
           );
         }
       }
@@ -3540,7 +3552,7 @@ class _UserDashboardScreenState extends State<UserDashboardScreen> {
       debugPrint('Profile update error: $e');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('حدث خطأ في الاتصال أثناء حفظ التعديلات')),
+          SnackBar(content: Text(tr('حدث خطأ في الاتصال أثناء حفظ التعديلات'))),
         );
       }
     } finally {
@@ -3556,21 +3568,21 @@ class _UserDashboardScreenState extends State<UserDashboardScreen> {
           children: [
             Icon(Icons.warning_amber_rounded, color: Colors.red.shade700),
             const SizedBox(width: 8),
-            const Expanded(
-              child: Text('حذف الحساب نهائياً', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
+            Expanded(
+              child: Text(tr('حذف الحساب نهائياً'), style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
             ),
           ],
         ),
-        content: const Text(
-          'هل أنت متأكد تماماً من رغبتك في حذف حسابك نهائياً؟ سيتم حذف كافة إعلاناتك وبياناتك الشخصية ولا يمكن التراجع عن هذا الإجراء.',
+        content: Text(
+          tr('هل أنت متأكد تماماً من رغبتك في حذف حسابك نهائياً؟ سيتم حذف كافة إعلاناتك وبياناتك الشخصية ولا يمكن التراجع عن هذا الإجراء.'),
           style: TextStyle(fontSize: 13, height: 1.5),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('تراجع')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('تراجع'))),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: ElevatedButton.styleFrom(backgroundColor: Colors.red.shade700, foregroundColor: Colors.white),
-            child: const Text('نعم، احذف حسابي'),
+            child: Text(tr('نعم، احذف حسابي')),
           ),
         ],
       ),
@@ -3589,14 +3601,14 @@ class _UserDashboardScreenState extends State<UserDashboardScreen> {
         await AppState.logout();
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(data['message']?.toString() ?? 'تم حذف حسابك بنجاح')),
+            SnackBar(content: Text(serverText(data['message']) ?? tr('تم حذف حسابك بنجاح'))),
           );
           Navigator.of(context).popUntil((route) => route.isFirst);
         }
       } else {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(data['message']?.toString() ?? 'تعذر حذف الحساب حالياً')),
+            SnackBar(content: Text(serverText(data['message']) ?? tr('تعذر حذف الحساب حالياً'))),
           );
         }
       }
@@ -3604,7 +3616,7 @@ class _UserDashboardScreenState extends State<UserDashboardScreen> {
       debugPrint('Delete account error: $e');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('تعذر الاتصال بالخادم لحذف الحساب')),
+          SnackBar(content: Text(tr('تعذر الاتصال بالخادم لحذف الحساب'))),
         );
       }
     } finally {
@@ -3630,14 +3642,14 @@ class _UserDashboardScreenState extends State<UserDashboardScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('تأكيد حذف الإعلان', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-        content: const Text('هل أنت متأكد من حذف هذا الإعلان نهائياً من حسابك؟'),
+        title: Text(tr('تأكيد حذف الإعلان'), style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+        content: Text(tr('هل أنت متأكد من حذف هذا الإعلان نهائياً من حسابك؟')),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('إلغاء')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('إلغاء'))),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: ElevatedButton.styleFrom(backgroundColor: Colors.red, foregroundColor: Colors.white),
-            child: const Text('حذف'),
+            child: Text(tr('حذف')),
           ),
         ],
       ),
@@ -3669,11 +3681,11 @@ class _UserDashboardScreenState extends State<UserDashboardScreen> {
       child: Column(
         children: [
           ShellSubHeader(
-            title: 'حسابي وإعدادات المستخدم',
+            title: tr('حسابي وإعدادات المستخدم'),
             actions: [
               IconButton(
                 icon: Icon(Icons.logout, color: AppColors.maroon),
-                tooltip: 'تسجيل الخروج',
+                tooltip: tr('تسجيل الخروج'),
                 onPressed: () async {
                   await AppState.logout();
                   if (context.mounted) {
@@ -3741,10 +3753,10 @@ class _UserDashboardScreenState extends State<UserDashboardScreen> {
                           color: Colors.grey.shade100,
                           child: Row(
                             children: [
-                              _buildStatItem('إعلاناتي', '${counts['total_listings'] ?? 0}', Icons.inventory_2_outlined),
-                              _buildStatItem('تم بيعها', '${counts['sold_listings'] ?? 0}', Icons.check_circle_outline, color: AppColors.emerald),
-                              _buildStatItem('طلبات شراء', '${counts['wanted_listings'] ?? 0}', Icons.search_rounded, color: AppColors.purple),
-                              _buildStatItem('أتابعهم', '${counts['following_count'] ?? 0}', Icons.people_outline, color: AppColors.blue),
+                              _buildStatItem(tr('إعلاناتي'), '${counts['total_listings'] ?? 0}', Icons.inventory_2_outlined),
+                              _buildStatItem(tr('تم بيعها'), '${counts['sold_listings'] ?? 0}', Icons.check_circle_outline, color: AppColors.emerald),
+                              _buildStatItem(tr('طلبات شراء'), '${counts['wanted_listings'] ?? 0}', Icons.search_rounded, color: AppColors.purple),
+                              _buildStatItem(tr('أتابعهم'), '${counts['following_count'] ?? 0}', Icons.people_outline, color: AppColors.blue),
                             ],
                           ),
                         ),
@@ -3754,11 +3766,11 @@ class _UserDashboardScreenState extends State<UserDashboardScreen> {
                           padding: const EdgeInsets.fromLTRB(14, 12, 14, 6),
                           child: Row(
                             children: [
-                              _buildSectionPill(0, 'تعديل الحساب', Icons.manage_accounts_rounded),
+                              _buildSectionPill(0, tr('تعديل الحساب'), Icons.manage_accounts_rounded),
                               const SizedBox(width: 6),
-                              _buildSectionPill(1, 'إعلاناتي (${_myListings.length})', Icons.inventory_2_outlined),
+                              _buildSectionPill(1, tr('إعلاناتي ({0})', [_myListings.length]), Icons.inventory_2_outlined),
                               const SizedBox(width: 6),
-                              _buildSectionPill(2, 'المتابَعون (${followingSellers.length})', Icons.people_outline),
+                              _buildSectionPill(2, tr('المتابَعون ({0})', [followingSellers.length]), Icons.people_outline),
                             ],
                           ),
                         ),
@@ -3785,9 +3797,9 @@ class _UserDashboardScreenState extends State<UserDashboardScreen> {
                                         child: Column(
                                           crossAxisAlignment: CrossAxisAlignment.start,
                                           children: [
-                                            const Text('خاصية "تذكر معلوماتي"', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                                            Text(tr('خاصية "تذكر معلوماتي"'), style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
                                             Text(
-                                              'عند تفعيلها، يتم تعبئة هاتفك وواتسابك ومحافظتك تلقائياً عند إضافة أي إعلان جديد!',
+                                              tr('عند تفعيلها، يتم تعبئة هاتفك وواتسابك ومحافظتك تلقائياً عند إضافة أي إعلان جديد!'),
                                               style: TextStyle(fontSize: 11, color: Colors.grey.shade800),
                                             ),
                                           ],
@@ -3807,7 +3819,7 @@ class _UserDashboardScreenState extends State<UserDashboardScreen> {
                                   decoration: InputDecoration(
                                     filled: true,
                                     fillColor: Colors.white,
-                                    labelText: 'الاسم الكامل *',
+                                    labelText: tr('الاسم الكامل *'),
                                     prefixIcon: const Icon(Icons.person_outline_rounded),
                                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                                   ),
@@ -3819,7 +3831,7 @@ class _UserDashboardScreenState extends State<UserDashboardScreen> {
                                   decoration: InputDecoration(
                                     filled: true,
                                     fillColor: Colors.white,
-                                    labelText: 'رقم الهاتف للتواصل المباشر',
+                                    labelText: tr('رقم الهاتف للتواصل المباشر'),
                                     prefixIcon: const Icon(Icons.phone_outlined),
                                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                                   ),
@@ -3831,7 +3843,7 @@ class _UserDashboardScreenState extends State<UserDashboardScreen> {
                                   decoration: InputDecoration(
                                     filled: true,
                                     fillColor: Colors.white,
-                                    labelText: 'رقم الواتساب (مثال: 09xxxxxxxx)',
+                                    labelText: tr('رقم الواتساب (مثال: 09xxxxxxxx)'),
                                     prefixIcon: const Icon(Icons.chat_outlined),
                                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                                   ),
@@ -3842,7 +3854,7 @@ class _UserDashboardScreenState extends State<UserDashboardScreen> {
                                   decoration: InputDecoration(
                                     filled: true,
                                     fillColor: Colors.white,
-                                    labelText: 'المحافظة / المدينة',
+                                    labelText: tr('المحافظة / المدينة'),
                                     prefixIcon: const Icon(Icons.location_city_outlined),
                                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                                   ),
@@ -3854,7 +3866,7 @@ class _UserDashboardScreenState extends State<UserDashboardScreen> {
                                   decoration: InputDecoration(
                                     filled: true,
                                     fillColor: Colors.white,
-                                    labelText: 'نبذة عنك / اسم متجرك أو معرضك',
+                                    labelText: tr('نبذة عنك / اسم متجرك أو معرضك'),
                                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                                   ),
                                 ),
@@ -3865,7 +3877,7 @@ class _UserDashboardScreenState extends State<UserDashboardScreen> {
                                   decoration: InputDecoration(
                                     filled: true,
                                     fillColor: Colors.white,
-                                    labelText: 'كلمة مرور جديدة (اختياري)',
+                                    labelText: tr('كلمة مرور جديدة (اختياري)'),
                                     prefixIcon: const Icon(Icons.lock_outline_rounded),
                                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                                   ),
@@ -3880,7 +3892,7 @@ class _UserDashboardScreenState extends State<UserDashboardScreen> {
                                           child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                                         )
                                       : const Icon(Icons.save_rounded),
-                                  label: const Text('حفظ وتحديث بيانات الحساب', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5)),
+                                  label: Text(tr('حفظ وتحديث بيانات الحساب'), style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5)),
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor: AppColors.maroon,
                                     foregroundColor: Colors.white,
@@ -3906,14 +3918,14 @@ class _UserDashboardScreenState extends State<UserDashboardScreen> {
                                           Icon(Icons.delete_forever_rounded, color: Colors.red.shade700, size: 20),
                                           const SizedBox(width: 8),
                                           Text(
-                                            'حذف الحساب نهائياً',
+                                            tr('حذف الحساب نهائياً'),
                                             style: TextStyle(fontWeight: FontWeight.w900, fontSize: 13, color: Colors.red.shade900),
                                           ),
                                         ],
                                       ),
                                       const SizedBox(height: 6),
                                       Text(
-                                        'عند حذف الحساب سيتم إزالة بياناتك وجميع إعلاناتك بشكل نهائي ولا يمكن استرجاعها.',
+                                        tr('عند حذف الحساب سيتم إزالة بياناتك وجميع إعلاناتك بشكل نهائي ولا يمكن استرجاعها.'),
                                         style: TextStyle(fontSize: 11, color: Colors.red.shade800, height: 1.45),
                                       ),
                                       const SizedBox(height: 10),
@@ -3927,7 +3939,7 @@ class _UserDashboardScreenState extends State<UserDashboardScreen> {
                                               )
                                             : Icon(Icons.person_remove_rounded, size: 17, color: Colors.red.shade700),
                                         label: Text(
-                                          'حذف حسابي نهائياً',
+                                          tr('حذف حسابي نهائياً'),
                                           style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: Colors.red.shade700),
                                         ),
                                         style: OutlinedButton.styleFrom(
@@ -3949,9 +3961,9 @@ class _UserDashboardScreenState extends State<UserDashboardScreen> {
                           Padding(
                             padding: const EdgeInsets.all(14),
                             child: _myListings.isEmpty
-                                ? const Padding(
+                                ? Padding(
                                     padding: EdgeInsets.symmetric(vertical: 32),
-                                    child: Center(child: Text('لا توجد إعلانات منشورة باسمك حتى الآن')),
+                                    child: Center(child: Text(tr('لا توجد إعلانات منشورة باسمك حتى الآن'))),
                                   )
                                 : Column(
                                     children: _myListings.map((item) {
@@ -3970,12 +3982,12 @@ class _UserDashboardScreenState extends State<UserDashboardScreen> {
                                             Text(item['title'] ?? '', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
                                             const SizedBox(height: 3),
                                             Text(
-                                              '${item['price']} ${item['currency'] == 'USD' ? '\$' : 'ل.س'}',
+                                              tr('{0} {1}', [item['price'], item['currency'] == 'USD' ? '\$' : tr('ل.س')]),
                                               style: TextStyle(color: AppColors.maroon, fontWeight: FontWeight.bold),
                                             ),
                                             const SizedBox(height: 4),
                                             Text(
-                                              isSold ? 'الحالة: تم البيع وإغلاق العرض ✅' : 'الحالة: معروض نشط 🟢',
+                                              isSold ? tr('الحالة: تم البيع وإغلاق العرض ✅') : tr('الحالة: معروض نشط 🟢'),
                                               style: TextStyle(fontSize: 11, color: isSold ? Colors.red : Colors.green),
                                             ),
                                             const Divider(height: 16),
@@ -3989,7 +4001,7 @@ class _UserDashboardScreenState extends State<UserDashboardScreen> {
                                                       foregroundColor: Colors.white,
                                                       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
                                                     ),
-                                                    child: Text(isSold ? 'إعادة العرض' : 'تمييز تم البيع', style: const TextStyle(fontSize: 10)),
+                                                    child: Text(isSold ? tr('إعادة العرض') : tr('تمييز تم البيع'), style: const TextStyle(fontSize: 10)),
                                                   ),
                                                 ),
                                                 const SizedBox(width: 6),
@@ -4006,13 +4018,13 @@ class _UserDashboardScreenState extends State<UserDashboardScreen> {
                                                       foregroundColor: Colors.white,
                                                       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
                                                     ),
-                                                    child: const Text('تعديل الإعلان', style: TextStyle(fontSize: 10)),
+                                                    child: Text(tr('تعديل الإعلان'), style: TextStyle(fontSize: 10)),
                                                   ),
                                                 ),
                                                 const SizedBox(width: 6),
                                                 IconButton(
                                                   icon: const Icon(Icons.delete_outline_rounded, color: Colors.red, size: 18),
-                                                  tooltip: 'حذف الإعلان',
+                                                  tooltip: tr('حذف الإعلان'),
                                                   onPressed: () => _deleteListing(item['id']),
                                                 ),
                                               ],
@@ -4029,9 +4041,9 @@ class _UserDashboardScreenState extends State<UserDashboardScreen> {
                           Padding(
                             padding: const EdgeInsets.all(14),
                             child: followingSellers.isEmpty
-                                ? const Padding(
+                                ? Padding(
                                     padding: EdgeInsets.symmetric(vertical: 32),
-                                    child: Center(child: Text('أنت لا تتابع أي حسابات حالياً')),
+                                    child: Center(child: Text(tr('أنت لا تتابع أي حسابات حالياً'))),
                                   )
                                 : Column(
                                     children: followingSellers.map((s) {
@@ -4063,7 +4075,7 @@ class _UserDashboardScreenState extends State<UserDashboardScreen> {
                                             child: Text(s['name']?[0] ?? 'S'),
                                           ),
                                           title: Text(s['name'] ?? '', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-                                          subtitle: Text('${s['listings_count'] ?? 0} إعلان منشور', style: const TextStyle(fontSize: 11)),
+                                          subtitle: Text(tr('{0} إعلان منشور', [s['listings_count'] ?? 0]), style: const TextStyle(fontSize: 11)),
                                           trailing: TextButton(
                                             onPressed: () async {
                                               await http.post(
@@ -4072,7 +4084,7 @@ class _UserDashboardScreenState extends State<UserDashboardScreen> {
                                               );
                                               _loadDashboard();
                                             },
-                                            child: const Text('إلغاء المتابعة', style: TextStyle(color: Colors.red, fontSize: 11)),
+                                            child: Text(tr('إلغاء المتابعة'), style: TextStyle(color: Colors.red, fontSize: 11)),
                                           ),
                                         ),
                                       );
@@ -4241,7 +4253,7 @@ class _AuthDialogState extends State<AuthDialog> {
     final pass = _passCtrl.text.trim();
 
     if (email.isEmpty || pass.isEmpty) {
-      _showMessage('يرجى إدخال البريد الإلكتروني وكلمة المرور', isError: true);
+      _showMessage(tr('يرجى إدخال البريد الإلكتروني وكلمة المرور'), isError: true);
       return;
     }
 
@@ -4259,19 +4271,19 @@ class _AuthDialogState extends State<AuthDialog> {
         await AppState.saveSession(data['token'], data['user']);
         if (mounted) {
           Navigator.pop(context);
-          _showMessage('تم تسجيل الدخول بنجاح! أهلاً بك');
+          _showMessage(tr('تم تسجيل الدخول بنجاح! أهلاً بك'));
         }
       } else if (res.statusCode == 403 && (data['requires_verification'] == true)) {
         setState(() {
           _pendingEmail = data['email'] ?? email;
           _mode = AuthViewMode.verifyEmail;
         });
-        _showMessage(data['message'] ?? 'حسابك بحاجة إلى تفعيل. أدخل الرمز السداسي المرسل لبريدك', isError: true);
+        _showMessage(serverText(data['message']) ?? tr('حسابك بحاجة إلى تفعيل. أدخل الرمز السداسي المرسل لبريدك'), isError: true);
       } else {
-        _showMessage(data['message'] ?? 'فشل تسجيل الدخول. تأكد من البيانات', isError: true);
+        _showMessage(serverText(data['message']) ?? tr('فشل تسجيل الدخول. تأكد من البيانات'), isError: true);
       }
     } catch (e) {
-      _showMessage('تعذر الاتصال بالخادم. يرجى التحقق من الإنترنت', isError: true);
+      _showMessage(tr('تعذر الاتصال بالخادم. يرجى التحقق من الإنترنت'), isError: true);
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -4286,17 +4298,17 @@ class _AuthDialogState extends State<AuthDialog> {
     final confirm = _confirmPassCtrl.text.trim();
 
     if (name.isEmpty || email.isEmpty || phone.isEmpty || pass.isEmpty) {
-      _showMessage('يرجى ملء جميع الحقول المطلوبة', isError: true);
+      _showMessage(tr('يرجى ملء جميع الحقول المطلوبة'), isError: true);
       return;
     }
 
     if (pass.length < 6) {
-      _showMessage('كلمة المرور يجب ألا تقل عن 6 خانات', isError: true);
+      _showMessage(tr('كلمة المرور يجب ألا تقل عن 6 خانات'), isError: true);
       return;
     }
 
     if (pass != confirm) {
-      _showMessage('كلمة المرور وتأكيدها غير متطابقين', isError: true);
+      _showMessage(tr('كلمة المرور وتأكيدها غير متطابقين'), isError: true);
       return;
     }
 
@@ -4323,12 +4335,12 @@ class _AuthDialogState extends State<AuthDialog> {
           _verificationCodeCtrl.clear();
           _mode = AuthViewMode.verifyEmail;
         });
-        _showMessage('تم إرسال كود التفعيل السداسي إلى بريدك من info@ahmadinsights.online');
+        _showMessage(tr('تم إرسال كود التفعيل السداسي إلى بريدك من info@ahmadinsights.online'));
       } else {
-        _showMessage(data['message'] ?? 'تعذر إنشاء الحساب، يرجى التأكد من البيانات', isError: true);
+        _showMessage(serverText(data['message']) ?? tr('تعذر إنشاء الحساب، يرجى التأكد من البيانات'), isError: true);
       }
     } catch (e) {
-      _showMessage('حدث خطأ أثناء التسجيل. تحقق من اتصالك', isError: true);
+      _showMessage(tr('حدث خطأ أثناء التسجيل. تحقق من اتصالك'), isError: true);
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -4338,7 +4350,7 @@ class _AuthDialogState extends State<AuthDialog> {
   Future<void> _submitVerificationCode() async {
     final code = _verificationCodeCtrl.text.trim();
     if (code.length != 6) {
-      _showMessage('يرجى إدخال رمز التحقق السداسي (6 أرقام)', isError: true);
+      _showMessage(tr('يرجى إدخال رمز التحقق السداسي (6 أرقام)'), isError: true);
       return;
     }
 
@@ -4356,13 +4368,13 @@ class _AuthDialogState extends State<AuthDialog> {
         await AppState.saveSession(data['token'], data['user']);
         if (mounted) {
           Navigator.pop(context);
-          _showMessage('تهانينا! تم تفعيل حسابك وتسجيل الدخول بنجاح');
+          _showMessage(tr('تهانينا! تم تفعيل حسابك وتسجيل الدخول بنجاح'));
         }
       } else {
-        _showMessage(data['message'] ?? 'رمز التحقق غير صحيح أو انتهت صلاحيته', isError: true);
+        _showMessage(serverText(data['message']) ?? tr('رمز التحقق غير صحيح أو انتهت صلاحيته'), isError: true);
       }
     } catch (e) {
-      _showMessage('تعذر تأكيد الرمز، يرجى المحاولة لاحقاً', isError: true);
+      _showMessage(tr('تعذر تأكيد الرمز، يرجى المحاولة لاحقاً'), isError: true);
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -4380,12 +4392,12 @@ class _AuthDialogState extends State<AuthDialog> {
 
       final data = jsonDecode(res.body);
       if (res.statusCode == 200) {
-        _showMessage('تم إرسال رمز تحقق سداسي جديد إلى بريدك بنجاح');
+        _showMessage(tr('تم إرسال رمز تحقق سداسي جديد إلى بريدك بنجاح'));
       } else {
-        _showMessage(data['message'] ?? 'تعذر إرسال الرمز مجدداً', isError: true);
+        _showMessage(serverText(data['message']) ?? tr('تعذر إرسال الرمز مجدداً'), isError: true);
       }
     } catch (e) {
-      _showMessage('خطأ في الاتصال بالخادم', isError: true);
+      _showMessage(tr('خطأ في الاتصال بالخادم'), isError: true);
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -4395,7 +4407,7 @@ class _AuthDialogState extends State<AuthDialog> {
   Future<void> _submitForgotPassword() async {
     final email = _forgotEmailCtrl.text.trim();
     if (email.isEmpty) {
-      _showMessage('يرجى إدخال البريد الإلكتروني', isError: true);
+      _showMessage(tr('يرجى إدخال البريد الإلكتروني'), isError: true);
       return;
     }
 
@@ -4416,12 +4428,12 @@ class _AuthDialogState extends State<AuthDialog> {
           _confirmNewPassCtrl.clear();
           _mode = AuthViewMode.resetPassword;
         });
-        _showMessage('تم إرسال كود الاستعادة السداسي ورابط التعيين إلى بريدك بنجاح');
+        _showMessage(tr('تم إرسال كود الاستعادة السداسي ورابط التعيين إلى بريدك بنجاح'));
       } else {
-        _showMessage(data['message'] ?? 'لم يتم العثور على حساب بهذا البريد', isError: true);
+        _showMessage(serverText(data['message']) ?? tr('لم يتم العثور على حساب بهذا البريد'), isError: true);
       }
     } catch (e) {
-      _showMessage('خطأ في إرسال طلب الاستعادة', isError: true);
+      _showMessage(tr('خطأ في إرسال طلب الاستعادة'), isError: true);
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -4434,17 +4446,17 @@ class _AuthDialogState extends State<AuthDialog> {
     final confirm = _confirmNewPassCtrl.text.trim();
 
     if (code.length != 6) {
-      _showMessage('يرجى إدخال كود الاستعادة السداسي', isError: true);
+      _showMessage(tr('يرجى إدخال كود الاستعادة السداسي'), isError: true);
       return;
     }
 
     if (newPass.length < 6) {
-      _showMessage('كلمة المرور يجب ألا تقل عن 6 خانات', isError: true);
+      _showMessage(tr('كلمة المرور يجب ألا تقل عن 6 خانات'), isError: true);
       return;
     }
 
     if (newPass != confirm) {
-      _showMessage('تأكيد كلمة المرور غير متطابق', isError: true);
+      _showMessage(tr('تأكيد كلمة المرور غير متطابق'), isError: true);
       return;
     }
 
@@ -4466,13 +4478,13 @@ class _AuthDialogState extends State<AuthDialog> {
         await AppState.saveSession(data['token'], data['user']);
         if (mounted) {
           Navigator.pop(context);
-          _showMessage('تمت إعادة تعيين كلمة المرور بنجاح وتم تسجيل دخولك!');
+          _showMessage(tr('تمت إعادة تعيين كلمة المرور بنجاح وتم تسجيل دخولك!'));
         }
       } else {
-        _showMessage(data['message'] ?? 'كود الاستعادة غير صحيح أو انتهت صلاحيته', isError: true);
+        _showMessage(serverText(data['message']) ?? tr('كود الاستعادة غير صحيح أو انتهت صلاحيته'), isError: true);
       }
     } catch (e) {
-      _showMessage('خطأ في تعيين كلمة المرور', isError: true);
+      _showMessage(tr('خطأ في تعيين كلمة المرور'), isError: true);
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -4516,9 +4528,9 @@ class _AuthDialogState extends State<AuthDialog> {
       if (!mounted) return;
       if (success) {
         Navigator.of(context).pop();
-        _showMessage('تم تسجيل الدخول بنجاح عبر حساب Google');
+        _showMessage(tr('تم تسجيل الدخول بنجاح عبر حساب Google'));
       } else {
-        _showMessage('تعذر إكمال التحقق من حساب Google على الخادم', isError: true);
+        _showMessage(tr('تعذر إكمال التحقق من حساب Google على الخادم'), isError: true);
       }
     } on GoogleSignInException catch (e) {
 
@@ -4572,14 +4584,14 @@ if (e.code == GoogleSignInExceptionCode.canceled &&
           setState(() => _loading = false);
           if (ok) {
             Navigator.of(context).pop();
-            _showMessage('تم تسجيل الدخول بنجاح عبر حساب Google');
+            _showMessage(tr('تم تسجيل الدخول بنجاح عبر حساب Google'));
           } else {
-            _showMessage('تعذر تحميل بيانات الحساب بعد الدخول', isError: true);
+            _showMessage(tr('تعذر تحميل بيانات الحساب بعد الدخول'), isError: true);
           }
         } else {
           if (!mounted) return;
           setState(() => _loading = false);
-          _showMessage(err ?? 'تعذر إتمام الدخول عبر Google', isError: true);
+          _showMessage(err ?? tr('تعذر إتمام الدخول عبر Google'), isError: true);
         }
       }
     });
@@ -4592,12 +4604,12 @@ if (e.code == GoogleSignInExceptionCode.canceled &&
       );
       if (!launched && mounted) {
         setState(() => _loading = false);
-        _showMessage('تعذر فتح نافذة تسجيل الدخول بحساب Google داخل التطبيق', isError: true);
+        _showMessage(tr('تعذر فتح نافذة تسجيل الدخول بحساب Google داخل التطبيق'), isError: true);
       }
     } catch (e) {
       if (mounted) {
         setState(() => _loading = false);
-        _showMessage('تعذر بدء تسجيل الدخول عبر Google: $e', isError: true);
+        _showMessage(tr('تعذر بدء تسجيل الدخول عبر Google: {0}', [e]), isError: true);
       }
     }
   }
@@ -4630,13 +4642,13 @@ if (e.code == GoogleSignInExceptionCode.canceled &&
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const Text(
-          'تسجيل الدخول',
+        Text(
+          tr('تسجيل الدخول'),
           style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
         ),
         const SizedBox(height: 4),
-        const Text(
-          'أهلاً بك مجدداً في صفقه Safqah',
+        Text(
+          tr('أهلاً بك مجدداً في صفقه Safqah'),
           style: TextStyle(fontSize: 11, color: Colors.grey),
         ),
         const SizedBox(height: 16),
@@ -4649,8 +4661,8 @@ if (e.code == GoogleSignInExceptionCode.canceled &&
             height: 18,
             errorBuilder: (_, error, stack) => const Icon(Icons.g_mobiledata, color: Colors.blue),
           ),
-          label: const Text(
-            'المتابعة باستخدام Google (ضمن التطبيق)',
+          label: Text(
+            tr('المتابعة باستخدام Google (ضمن التطبيق)'),
             style: TextStyle(fontWeight: FontWeight.bold, color: Colors.black87, fontSize: 12),
           ),
           style: OutlinedButton.styleFrom(
@@ -4665,9 +4677,9 @@ if (e.code == GoogleSignInExceptionCode.canceled &&
         Row(
           children: [
             Expanded(child: Divider(color: Colors.grey.shade300)),
-            const Padding(
+            Padding(
               padding: EdgeInsets.symmetric(horizontal: 8),
-              child: Text('أو عبر البريد الإلكتروني', style: TextStyle(fontSize: 11, color: Colors.grey)),
+              child: Text(tr('أو عبر البريد الإلكتروني'), style: TextStyle(fontSize: 11, color: Colors.grey)),
             ),
             Expanded(child: Divider(color: Colors.grey.shade300)),
           ],
@@ -4679,7 +4691,7 @@ if (e.code == GoogleSignInExceptionCode.canceled &&
           controller: _emailCtrl,
           keyboardType: TextInputType.emailAddress,
           decoration: InputDecoration(
-            labelText: 'البريد الإلكتروني',
+            labelText: tr('البريد الإلكتروني'),
             prefixIcon: const Icon(Icons.email_outlined, size: 20),
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
           ),
@@ -4690,7 +4702,7 @@ if (e.code == GoogleSignInExceptionCode.canceled &&
           controller: _passCtrl,
           obscureText: _obscurePass,
           decoration: InputDecoration(
-            labelText: 'كلمة المرور',
+            labelText: tr('كلمة المرور'),
             prefixIcon: const Icon(Icons.lock_outline, size: 20),
             suffixIcon: IconButton(
               icon: Icon(_obscurePass ? Icons.visibility_off : Icons.visibility, size: 20),
@@ -4705,7 +4717,7 @@ if (e.code == GoogleSignInExceptionCode.canceled &&
           child: TextButton(
             onPressed: () => setState(() => _mode = AuthViewMode.forgotPassword),
             style: TextButton.styleFrom(padding: EdgeInsets.zero),
-            child: const Text('نسيت كلمة المرور؟', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.maroon)),
+            child: Text(tr('نسيت كلمة المرور؟'), style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.maroon)),
           ),
         ),
 
@@ -4721,14 +4733,14 @@ if (e.code == GoogleSignInExceptionCode.canceled &&
           ),
           child: _loading
               ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
-              : const Text('تسجيل الدخول', style: TextStyle(fontWeight: FontWeight.bold)),
+              : Text(tr('تسجيل الدخول'), style: TextStyle(fontWeight: FontWeight.bold)),
         ),
 
         const SizedBox(height: 8),
 
         TextButton(
           onPressed: () => setState(() => _mode = AuthViewMode.register),
-          child: const Text('ليس لديك حساب؟ إنشاء حساب جديد مجاناً', style: TextStyle(fontSize: 12)),
+          child: Text(tr('ليس لديك حساب؟ إنشاء حساب جديد مجاناً'), style: TextStyle(fontSize: 12)),
         ),
       ],
     );
@@ -4739,13 +4751,13 @@ if (e.code == GoogleSignInExceptionCode.canceled &&
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const Text(
-          'إنشاء حساب جديد',
+        Text(
+          tr('إنشاء حساب جديد'),
           style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
         ),
         const SizedBox(height: 4),
-        const Text(
-          'انضم إلى آلاف البائعين والمشترين في صفقه Safqah',
+        Text(
+          tr('انضم إلى آلاف البائعين والمشترين في صفقه Safqah'),
           style: TextStyle(fontSize: 11, color: Colors.grey),
         ),
         const SizedBox(height: 14),
@@ -4758,8 +4770,8 @@ if (e.code == GoogleSignInExceptionCode.canceled &&
             height: 18,
             errorBuilder: (_, error, stack) => const Icon(Icons.g_mobiledata, color: Colors.blue),
           ),
-          label: const Text(
-            'التسجيل المباشر عبر Google (ضمن التطبيق)',
+          label: Text(
+            tr('التسجيل المباشر عبر Google (ضمن التطبيق)'),
             style: TextStyle(fontWeight: FontWeight.bold, color: Colors.black87, fontSize: 11),
           ),
           style: OutlinedButton.styleFrom(
@@ -4778,13 +4790,13 @@ if (e.code == GoogleSignInExceptionCode.canceled &&
             borderRadius: BorderRadius.circular(10),
             border: Border.all(color: Colors.amber.shade200),
           ),
-          child: const Row(
+          child: Row(
             children: [
               Icon(Icons.info_outline, color: Colors.amber, size: 16),
               SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'سيصلك كود تفعيل سداسي من info@ahmadinsights.online لإكمال التفعيل',
+                  tr('سيصلك كود تفعيل سداسي من info@ahmadinsights.online لإكمال التفعيل'),
                   style: TextStyle(fontSize: 10, color: Colors.brown, fontWeight: FontWeight.bold),
                 ),
               ),
@@ -4797,7 +4809,7 @@ if (e.code == GoogleSignInExceptionCode.canceled &&
         TextField(
           controller: _nameCtrl,
           decoration: InputDecoration(
-            labelText: 'الاسم الكامل أو اسم المتجر *',
+            labelText: tr('الاسم الكامل أو اسم المتجر *'),
             prefixIcon: const Icon(Icons.person_outline, size: 20),
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
             contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -4809,7 +4821,7 @@ if (e.code == GoogleSignInExceptionCode.canceled &&
           controller: _emailCtrl,
           keyboardType: TextInputType.emailAddress,
           decoration: InputDecoration(
-            labelText: 'البريد الإلكتروني *',
+            labelText: tr('البريد الإلكتروني *'),
             prefixIcon: const Icon(Icons.email_outlined, size: 20),
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
             contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -4821,7 +4833,7 @@ if (e.code == GoogleSignInExceptionCode.canceled &&
           controller: _phoneCtrl,
           keyboardType: TextInputType.phone,
           decoration: InputDecoration(
-            labelText: 'رقم الهاتف للتواصل *',
+            labelText: tr('رقم الهاتف للتواصل *'),
             prefixIcon: const Icon(Icons.phone_outlined, size: 20),
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
             contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -4833,7 +4845,7 @@ if (e.code == GoogleSignInExceptionCode.canceled &&
         DropdownButtonFormField<String>(
           initialValue: _selectedGov,
           decoration: InputDecoration(
-            labelText: 'المحافظة السورية',
+            labelText: tr('المحافظة السورية'),
             prefixIcon: const Icon(Icons.location_on_outlined, size: 20),
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
             contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -4841,7 +4853,7 @@ if (e.code == GoogleSignInExceptionCode.canceled &&
           items: _governorates.map((gov) {
             return DropdownMenuItem<String>(
               value: gov,
-              child: Text(gov, style: const TextStyle(fontSize: 13)),
+              child: Text(tr(gov), style: const TextStyle(fontSize: 13)),
             );
           }).toList(),
           onChanged: (val) {
@@ -4854,7 +4866,7 @@ if (e.code == GoogleSignInExceptionCode.canceled &&
           controller: _passCtrl,
           obscureText: _obscurePass,
           decoration: InputDecoration(
-            labelText: 'كلمة المرور *',
+            labelText: tr('كلمة المرور *'),
             prefixIcon: const Icon(Icons.lock_outline, size: 20),
             suffixIcon: IconButton(
               icon: Icon(_obscurePass ? Icons.visibility_off : Icons.visibility, size: 20),
@@ -4870,7 +4882,7 @@ if (e.code == GoogleSignInExceptionCode.canceled &&
           controller: _confirmPassCtrl,
           obscureText: _obscureConfirmPass,
           decoration: InputDecoration(
-            labelText: 'تأكيد كلمة المرور *',
+            labelText: tr('تأكيد كلمة المرور *'),
             prefixIcon: const Icon(Icons.lock_reset_outlined, size: 20),
             suffixIcon: IconButton(
               icon: Icon(_obscureConfirmPass ? Icons.visibility_off : Icons.visibility, size: 20),
@@ -4892,14 +4904,14 @@ if (e.code == GoogleSignInExceptionCode.canceled &&
           ),
           child: _loading
               ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
-              : const Text('إنشاء الحساب وبدء التفعيل', style: TextStyle(fontWeight: FontWeight.bold)),
+              : Text(tr('إنشاء الحساب وبدء التفعيل'), style: TextStyle(fontWeight: FontWeight.bold)),
         ),
 
         const SizedBox(height: 8),
 
         TextButton(
           onPressed: () => setState(() => _mode = AuthViewMode.login),
-          child: const Text('لديك حساب بالفعل؟ سجل دخولك', style: TextStyle(fontSize: 12)),
+          child: Text(tr('لديك حساب بالفعل؟ سجل دخولك'), style: TextStyle(fontSize: 12)),
         ),
       ],
     );
@@ -4916,13 +4928,13 @@ if (e.code == GoogleSignInExceptionCode.canceled &&
           child: Icon(Icons.mark_email_read_outlined, color: AppColors.maroon, size: 30),
         ),
         const SizedBox(height: 12),
-        const Text(
-          'تفعيل الحساب برمز التحقق',
+        Text(
+          tr('تفعيل الحساب برمز التحقق'),
           style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
         ),
         const SizedBox(height: 6),
         Text(
-          'أرسلنا رمز التحقق السداسي من: info@ahmadinsights.online إلى:\n$_pendingEmail',
+          tr('أرسلنا رمز التحقق السداسي من: info@ahmadinsights.online إلى:\n{0}', [_pendingEmail]),
           textAlign: TextAlign.center,
           style: const TextStyle(fontSize: 11, color: Colors.grey, height: 1.5),
         ),
@@ -4960,7 +4972,7 @@ if (e.code == GoogleSignInExceptionCode.canceled &&
           ),
           child: _loading
               ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
-              : const Text('تأكيد الرمز وتفعيل الحساب', style: TextStyle(fontWeight: FontWeight.bold)),
+              : Text(tr('تأكيد الرمز وتفعيل الحساب'), style: TextStyle(fontWeight: FontWeight.bold)),
         ),
 
         const SizedBox(height: 10),
@@ -4968,17 +4980,17 @@ if (e.code == GoogleSignInExceptionCode.canceled &&
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Text('لم يصلك الرمز؟', style: TextStyle(fontSize: 11, color: Colors.grey)),
+            Text(tr('لم يصلك الرمز؟'), style: TextStyle(fontSize: 11, color: Colors.grey)),
             TextButton(
               onPressed: _loading ? null : _resendVerificationCode,
-              child: const Text('إعادة إرسال كود جديد', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.maroon)),
+              child: Text(tr('إعادة إرسال كود جديد'), style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.maroon)),
             ),
           ],
         ),
 
         TextButton(
           onPressed: () => setState(() => _mode = AuthViewMode.login),
-          child: const Text('العودة لتسجيل الدخول', style: TextStyle(fontSize: 11, color: Colors.grey)),
+          child: Text(tr('العودة لتسجيل الدخول'), style: TextStyle(fontSize: 11, color: Colors.grey)),
         ),
       ],
     );
@@ -4995,13 +5007,13 @@ if (e.code == GoogleSignInExceptionCode.canceled &&
           child: Icon(Icons.lock_reset, color: Colors.amber, size: 30),
         ),
         const SizedBox(height: 12),
-        const Text(
-          'استعادة كلمة المرور',
+        Text(
+          tr('استعادة كلمة المرور'),
           style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
         ),
         const SizedBox(height: 6),
-        const Text(
-          'أدخل بريدك الإلكتروني المسجل لنرسل لك كود الاستعادة السداسي ورابط التعيين',
+        Text(
+          tr('أدخل بريدك الإلكتروني المسجل لنرسل لك كود الاستعادة السداسي ورابط التعيين'),
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 11, color: Colors.grey),
         ),
@@ -5011,7 +5023,7 @@ if (e.code == GoogleSignInExceptionCode.canceled &&
           controller: _forgotEmailCtrl,
           keyboardType: TextInputType.emailAddress,
           decoration: InputDecoration(
-            labelText: 'البريد الإلكتروني المسجل',
+            labelText: tr('البريد الإلكتروني المسجل'),
             prefixIcon: const Icon(Icons.email_outlined, size: 20),
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
           ),
@@ -5028,14 +5040,14 @@ if (e.code == GoogleSignInExceptionCode.canceled &&
           ),
           child: _loading
               ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
-              : const Text('إرسال كود ورابط الاستعادة', style: TextStyle(fontWeight: FontWeight.bold)),
+              : Text(tr('إرسال كود ورابط الاستعادة'), style: TextStyle(fontWeight: FontWeight.bold)),
         ),
 
         const SizedBox(height: 10),
 
         TextButton(
           onPressed: () => setState(() => _mode = AuthViewMode.login),
-          child: const Text('العودة لتسجيل الدخول', style: TextStyle(fontSize: 12)),
+          child: Text(tr('العودة لتسجيل الدخول'), style: TextStyle(fontSize: 12)),
         ),
       ],
     );
@@ -5052,13 +5064,13 @@ if (e.code == GoogleSignInExceptionCode.canceled &&
           child: Icon(Icons.shield_outlined, color: Color(0xFF10B981), size: 30),
         ),
         const SizedBox(height: 12),
-        const Text(
-          'تعيين كلمة المرور الجديدة',
+        Text(
+          tr('تعيين كلمة المرور الجديدة'),
           style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
         ),
         const SizedBox(height: 6),
         Text(
-          'أدخل الكود السداسي المرسل من info@ahmadinsights.online وكلمة المرور الجديدة لـ:\n$_pendingEmail',
+          tr('أدخل الكود السداسي المرسل من info@ahmadinsights.online وكلمة المرور الجديدة لـ:\n{0}', [_pendingEmail]),
           textAlign: TextAlign.center,
           style: const TextStyle(fontSize: 11, color: Colors.grey, height: 1.4),
         ),
@@ -5071,7 +5083,7 @@ if (e.code == GoogleSignInExceptionCode.canceled &&
           maxLength: 6,
           style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, letterSpacing: 8, color: AppColors.maroon),
           decoration: InputDecoration(
-            hintText: 'الكود السداسي',
+            hintText: tr('الكود السداسي'),
             counterText: '',
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
           ),
@@ -5082,7 +5094,7 @@ if (e.code == GoogleSignInExceptionCode.canceled &&
           controller: _newPassCtrl,
           obscureText: _obscurePass,
           decoration: InputDecoration(
-            labelText: 'كلمة المرور الجديدة',
+            labelText: tr('كلمة المرور الجديدة'),
             prefixIcon: const Icon(Icons.lock_outline, size: 20),
             suffixIcon: IconButton(
               icon: Icon(_obscurePass ? Icons.visibility_off : Icons.visibility, size: 20),
@@ -5097,7 +5109,7 @@ if (e.code == GoogleSignInExceptionCode.canceled &&
           controller: _confirmNewPassCtrl,
           obscureText: _obscureConfirmPass,
           decoration: InputDecoration(
-            labelText: 'تأكيد كلمة المرور الجديدة',
+            labelText: tr('تأكيد كلمة المرور الجديدة'),
             prefixIcon: const Icon(Icons.lock_reset_outlined, size: 20),
             suffixIcon: IconButton(
               icon: Icon(_obscureConfirmPass ? Icons.visibility_off : Icons.visibility, size: 20),
@@ -5118,14 +5130,14 @@ if (e.code == GoogleSignInExceptionCode.canceled &&
           ),
           child: _loading
               ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
-              : const Text('حفظ كلمة المرور والدخول', style: TextStyle(fontWeight: FontWeight.bold)),
+              : Text(tr('حفظ كلمة المرور والدخول'), style: TextStyle(fontWeight: FontWeight.bold)),
         ),
 
         const SizedBox(height: 8),
 
         TextButton(
           onPressed: () => setState(() => _mode = AuthViewMode.login),
-          child: const Text('إلغاء والعودة لتسجيل الدخول', style: TextStyle(fontSize: 12)),
+          child: Text(tr('إلغاء والعودة لتسجيل الدخول'), style: TextStyle(fontSize: 12)),
         ),
       ],
     );
@@ -5164,10 +5176,10 @@ class _CategoriesDrawerState extends State<CategoriesDrawer> {
   Widget build(BuildContext context) {
     final filteredCategories = widget.categories.where((cat) {
       if (_filter.isEmpty) return true;
-      final name = (cat['name_ar'] ?? '').toString().toLowerCase();
+      final name = (nameOf(cat) ?? '').toString().toLowerCase();
       if (name.contains(_filter)) return true;
       final subs = cat['subcategories'] as List<dynamic>? ?? [];
-      return subs.any((s) => (s['name_ar'] ?? '').toString().toLowerCase().contains(_filter));
+      return subs.any((s) => (nameOf(s) ?? '').toString().toLowerCase().contains(_filter));
     }).toList();
 
     return Drawer(
@@ -5193,8 +5205,8 @@ class _CategoriesDrawerState extends State<CategoriesDrawer> {
                           child: const Icon(Icons.grid_view_rounded, color: AppColors.amber, size: 22),
                         ),
                         const SizedBox(width: 10),
-                        const Text(
-                          'أقسام وفروع صفقه Safqah',
+                        Text(
+                          tr('أقسام وفروع صفقه Safqah'),
                           style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 16),
                         ),
                       ],
@@ -5214,8 +5226,8 @@ class _CategoriesDrawerState extends State<CategoriesDrawer> {
                   child: TextField(
                     controller: _searchCtrl,
                     onChanged: (val) => setState(() => _filter = val.trim().toLowerCase()),
-                    decoration: const InputDecoration(
-                      hintText: 'ابحث عن قسم أو فرع محدد...',
+                    decoration: InputDecoration(
+                      hintText: tr('ابحث عن قسم أو فرع محدد...'),
                       hintStyle: TextStyle(fontSize: 12, color: Colors.grey),
                       prefixIcon: Icon(Icons.search_rounded, color: Colors.grey, size: 18),
                       border: InputBorder.none,
@@ -5243,14 +5255,14 @@ class _CategoriesDrawerState extends State<CategoriesDrawer> {
                     child: Icon(Icons.folder_outlined, color: AppColors.maroon, size: 20),
                   ),
                   title: Text(
-                    cat['name_ar'] ?? '',
+                    nameOf(cat) ?? '',
                     style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
                   ),
                   children: [
                     ListTile(
                       contentPadding: const EdgeInsets.only(right: 36, left: 16),
-                      title: const Text('كافة إعلانات هذا القسم', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.maroon)),
-                      trailing: const Icon(Icons.arrow_back_ios_new, size: 12, color: AppColors.maroon),
+                      title: Text(tr('كافة إعلانات هذا القسم'), style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.maroon)),
+                      trailing: Icon(L10n.en ? Icons.arrow_forward_ios : Icons.arrow_back_ios_new, size: 12, color: AppColors.maroon),
                       onTap: () {
                         Navigator.pop(context);
                         widget.onSelectCategory(cat, null);
@@ -5259,8 +5271,8 @@ class _CategoriesDrawerState extends State<CategoriesDrawer> {
                     ...subs.map((s) {
                       return ListTile(
                         contentPadding: const EdgeInsets.only(right: 36, left: 16),
-                        title: Text(s['name_ar'] ?? '', style: const TextStyle(fontSize: 12)),
-                        trailing: const Icon(Icons.arrow_back_ios_new, size: 12, color: Colors.grey),
+                        title: Text(nameOf(s) ?? '', style: const TextStyle(fontSize: 12)),
+                        trailing: Icon(L10n.en ? Icons.arrow_forward_ios : Icons.arrow_back_ios_new, size: 12, color: Colors.grey),
                         onTap: () {
                           Navigator.pop(context);
                           widget.onSelectCategory(cat, s['id']);
@@ -5305,68 +5317,66 @@ class MoreMenuSheet extends StatelessWidget {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Row(
+        title: Row(
           children: [
             Icon(Icons.help_center_rounded, color: AppColors.maroon),
             SizedBox(width: 8),
-            Text('مركز المساعدة والدعم', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            Text(tr('مركز المساعدة والدعم'), style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
           ],
         ),
-        content: const Column(
+        content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('كيف أبيع أو أعرض سلعتي؟', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+            Text(tr('كيف أبيع أو أعرض سلعتي؟'), style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
             SizedBox(height: 4),
-            Text('اضغط على زر (+) أضف إعلان من الشريط السفلي، املأ المواصفات والسعر والمحافظة السورية والصور، ثم انشر فوراً.', style: TextStyle(fontSize: 12, color: Colors.black87)),
+            Text(tr('اضغط على زر (+) أضف إعلان من الشريط السفلي، املأ المواصفات والسعر والمحافظة السورية والصور، ثم انشر فوراً.'), style: TextStyle(fontSize: 12, color: Colors.black87)),
             Divider(height: 20),
-            Text('كيف أتابع البائعين المفضلين؟', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+            Text(tr('كيف أتابع البائعين المفضلين؟'), style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
             SizedBox(height: 4),
-            Text('في صفحة أي سلعة، اضغط زر (متابعة صاحب الإعلان) لتصلك إشعارات وتنبيهات فور نشر أي جديد.', style: TextStyle(fontSize: 12, color: Colors.black87)),
+            Text(tr('في صفحة أي سلعة، اضغط زر (متابعة صاحب الإعلان) لتصلك إشعارات وتنبيهات فور نشر أي جديد.'), style: TextStyle(fontSize: 12, color: Colors.black87)),
             Divider(height: 20),
-            Text('للتواصل مع فريق صفقه Safqah:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+            Text(tr('للتواصل مع فريق صفقه Safqah:'), style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
             SizedBox(height: 4),
-            Text('واتساب: 97470106555+\nالبريد: info@ahmadinsights.online\nبريد بديل: ahmad19ali87@gmail.com', style: TextStyle(fontSize: 12, color: AppColors.maroon)),
+            Text(tr('واتساب: 97470106555+\nالبريد: info@ahmadinsights.online\nبريد بديل: ahmad19ali87@gmail.com'), style: TextStyle(fontSize: 12, color: AppColors.maroon)),
           ],
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('إغلاق')),
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(tr('إغلاق'))),
         ],
       ),
     );
   }
 
   void _showLanguageDialog(BuildContext context) {
+    Widget option(BuildContext ctx, String value, String label) {
+      final selected = L10n.code.value == value;
+      return SimpleDialogOption(
+        onPressed: () {
+          Navigator.pop(ctx);
+          if (!selected) L10n.set(value);
+        },
+        child: Row(
+          children: [
+            Icon(
+              selected ? Icons.check_circle : Icons.radio_button_unchecked,
+              color: selected ? AppColors.maroon : Colors.grey,
+              size: 18,
+            ),
+            const SizedBox(width: 10),
+            Text(label, style: const TextStyle(fontWeight: FontWeight.bold)),
+          ],
+        ),
+      );
+    }
+
     showDialog(
       context: context,
       builder: (ctx) => SimpleDialog(
         title: const Text('اختر لغة التطبيق / Choose Language', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
         children: [
-          SimpleDialogOption(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Row(
-              children: [
-                Icon(Icons.check_circle, color: AppColors.maroon, size: 18),
-                SizedBox(width: 10),
-                Text('العربية (سوريا)', style: TextStyle(fontWeight: FontWeight.bold)),
-              ],
-            ),
-          ),
-          SimpleDialogOption(
-            onPressed: () {
-              Navigator.pop(ctx);
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('تم تفعيل اللغة الإنجليزية')),
-              );
-            },
-            child: const Row(
-              children: [
-                Icon(Icons.radio_button_unchecked, color: Colors.grey, size: 18),
-                SizedBox(width: 10),
-                Text('English (US)'),
-              ],
-            ),
-          ),
+          option(ctx, 'ar', 'العربية (سوريا)'),
+          option(ctx, 'en', 'English (US)'),
         ],
       ),
     );
@@ -5376,18 +5386,18 @@ class MoreMenuSheet extends StatelessWidget {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Row(
+        title: Row(
           children: [
             Icon(Icons.share_rounded, color: AppColors.maroon),
             SizedBox(width: 8),
-            Text('مشاركة تطبيق صفقه Safqah', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            Text(tr('مشاركة تطبيق صفقه Safqah'), style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
           ],
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('شارك رابط المنصة مع أصدقائك وتجار سوريا عبر واتساب أو تليغرام أو فيسبوك:', style: TextStyle(fontSize: 12)),
+            Text(tr('شارك رابط المنصة مع أصدقائك وتجار سوريا عبر واتساب أو تليغرام أو فيسبوك:'), style: TextStyle(fontSize: 12)),
             const SizedBox(height: 10),
             Container(
               padding: const EdgeInsets.all(10),
@@ -5401,15 +5411,15 @@ class MoreMenuSheet extends StatelessWidget {
             onPressed: () {
               Navigator.pop(ctx);
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('تم نسخ رابط التطبيق')),
+                SnackBar(content: Text(tr('تم نسخ رابط التطبيق'))),
               );
             },
-            child: const Text('نسخ الرابط'),
+            child: Text(tr('نسخ الرابط')),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx),
             style: ElevatedButton.styleFrom(backgroundColor: AppColors.maroon, foregroundColor: Colors.white),
-            child: const Text('تم'),
+            child: Text(tr('تم')),
           ),
         ],
       ),
@@ -5473,18 +5483,18 @@ class MoreMenuSheet extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            AppState.isLoggedIn ? (AppState.user?['name'] ?? 'حسابي الشخصي') : 'مرحباً بك في صفقه Safqah',
+                            AppState.isLoggedIn ? (AppState.user?['name'] ?? tr('حسابي الشخصي')) : tr('مرحباً بك في صفقه Safqah'),
                             style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            AppState.isLoggedIn ? 'عرض لوحة التحكم وإعلاناتك ومبيعاتك' : 'سجل الدخول لعرض سلعك وحفظ إعلاناتك المفضلة',
+                            AppState.isLoggedIn ? tr('عرض لوحة التحكم وإعلاناتك ومبيعاتك') : tr('سجل الدخول لعرض سلعك وحفظ إعلاناتك المفضلة'),
                             style: const TextStyle(color: Colors.white70, fontSize: 11),
                           ),
                         ],
                       ),
                     ),
-                    const Icon(Icons.arrow_back_ios_new, color: Colors.white70, size: 14),
+                    Icon(L10n.en ? Icons.arrow_forward_ios : Icons.arrow_back_ios_new, color: Colors.white70, size: 14),
                   ],
                 ),
               ),
@@ -5499,7 +5509,7 @@ class MoreMenuSheet extends StatelessWidget {
                   context,
                   icon: Icons.add_circle_outline_rounded,
                   color: AppColors.emerald,
-                  title: 'أضف إعلان',
+                  title: tr('أضف إعلان'),
                   onTap: () {
                     Navigator.pop(context);
                     onOpenCreate();
@@ -5510,7 +5520,7 @@ class MoreMenuSheet extends StatelessWidget {
                   context,
                   icon: Icons.inventory_2_outlined,
                   color: AppColors.maroon,
-                  title: 'إعلاناتي',
+                  title: tr('إعلاناتي'),
                   onTap: () {
                     Navigator.pop(context);
                     if (AppState.isLoggedIn) {
@@ -5525,7 +5535,7 @@ class MoreMenuSheet extends StatelessWidget {
                   context,
                   icon: Icons.workspace_premium_outlined,
                   color: AppColors.amber,
-                  title: 'إعلانات مميزة',
+                  title: tr('إعلانات مميزة'),
                   onTap: () {
                     Navigator.pop(context);
                     onOpenPage(const FeaturedListingsScreen());
@@ -5536,7 +5546,7 @@ class MoreMenuSheet extends StatelessWidget {
                   context,
                   icon: Icons.favorite_border_rounded,
                   color: Colors.redAccent,
-                  title: 'المفضلة',
+                  title: tr('المفضلة'),
                   onTap: () {
                     Navigator.pop(context);
                     if (AppState.isLoggedIn) {
@@ -5555,8 +5565,8 @@ class MoreMenuSheet extends StatelessWidget {
             _buildMenuItem(
               icon: Icons.notifications_active_rounded,
               color: Colors.amber.shade800,
-              title: 'التنبيهات وإشعارات الإدارة',
-              subtitle: 'استعرض أحدث التعميمات وتنبيهات البائعين',
+              title: tr('التنبيهات وإشعارات الإدارة'),
+              subtitle: tr('استعرض أحدث التعميمات وتنبيهات البائعين'),
               onTap: () {
                 Navigator.pop(context);
                 onOpenNotifications();
@@ -5565,8 +5575,8 @@ class MoreMenuSheet extends StatelessWidget {
             _buildMenuItem(
               icon: Icons.support_agent_rounded,
               color: Colors.green.shade700,
-              title: 'تذاكر الدعم الفني',
-              subtitle: 'افتح تذكرة وتابع رد الإدارة',
+              title: tr('تذاكر الدعم الفني'),
+              subtitle: tr('افتح تذكرة وتابع رد الإدارة'),
               onTap: () {
                 Navigator.pop(context);
                 onOpenSupport();
@@ -5576,8 +5586,8 @@ class MoreMenuSheet extends StatelessWidget {
               _buildMenuItem(
                 icon: Icons.block_rounded,
                 color: Colors.blueGrey,
-                title: 'المستخدمون المحظورون',
-                subtitle: 'إدارة قائمة الحظر',
+                title: tr('المستخدمون المحظورون'),
+                subtitle: tr('إدارة قائمة الحظر'),
                 onTap: () {
                   Navigator.pop(context);
                   onOpenPage(BlockedUsersScreen(
@@ -5588,29 +5598,29 @@ class MoreMenuSheet extends StatelessWidget {
             _buildMenuItem(
               icon: Icons.help_outline_rounded,
               color: AppColors.blue,
-              title: 'مركز المساعدة والأسئلة الشائعة',
-              subtitle: 'دليل الاستخدام والأمان وطرق إتمام الصفقات',
+              title: tr('مركز المساعدة والأسئلة الشائعة'),
+              subtitle: tr('دليل الاستخدام والأمان وطرق إتمام الصفقات'),
               onTap: () => _showHelpDialog(context),
             ),
             _buildMenuItem(
               icon: Icons.translate_rounded,
               color: Colors.purple,
-              title: 'تغيير اللغة (Language)',
-              subtitle: 'العربية / English',
+              title: tr('تغيير اللغة (Language)'),
+              subtitle: tr('العربية / English'),
               onTap: () => _showLanguageDialog(context),
             ),
             _buildMenuItem(
               icon: Icons.share_rounded,
               color: Colors.teal,
-              title: 'شارك البرنامج',
-              subtitle: 'شارك التطبيق مع أصدقائك وزملائك',
+              title: tr('شارك البرنامج'),
+              subtitle: tr('شارك التطبيق مع أصدقائك وزملائك'),
               onTap: () => _showShareDialog(context),
             ),
             _buildMenuItem(
               icon: Icons.security_rounded,
               color: Colors.blueGrey,
-              title: 'سياسة الخصوصية والشروط والمطور',
-              subtitle: 'المطور: ${AppConfig.developerName} — ${AppConfig.developerUrl.replaceAll('https://', '')}',
+              title: tr('سياسة الخصوصية والشروط والمطور'),
+              subtitle: tr('المطور: {0} — {1}', [tr(AppConfig.developerName), AppConfig.developerUrl.replaceAll('https://', '')]),
               onTap: () {
                 Navigator.pop(context);
                 onOpenPrivacy();
@@ -5644,7 +5654,7 @@ class MoreMenuSheet extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'المطور: ${AppConfig.developerName}',
+                            tr('المطور: {0}', [tr(AppConfig.developerName)]),
                             style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
                           ),
                           Text(
@@ -5677,8 +5687,8 @@ class MoreMenuSheet extends StatelessWidget {
                     children: [
                       Icon(Icons.verified_outlined, color: AppColors.emerald, size: 18),
                       const SizedBox(width: 8),
-                      const Text(
-                        'إصدار التطبيق',
+                      Text(
+                        tr('إصدار التطبيق'),
                         style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
                       ),
                     ],
@@ -5718,7 +5728,7 @@ class MoreMenuSheet extends StatelessWidget {
                 }
               },
               icon: Icon(AppState.isLoggedIn ? Icons.logout_rounded : Icons.login_rounded),
-              label: Text(AppState.isLoggedIn ? 'تسجيل الخروج من الحساب' : 'تسجيل الدخول / إنشاء حساب جديد'),
+              label: Text(AppState.isLoggedIn ? tr('تسجيل الخروج من الحساب') : tr('تسجيل الدخول / إنشاء حساب جديد')),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppState.isLoggedIn ? Colors.red.shade700 : AppColors.maroon,
                 foregroundColor: Colors.white,
@@ -5786,7 +5796,7 @@ class MoreMenuSheet extends StatelessWidget {
       ),
       title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
       subtitle: Text(subtitle, style: const TextStyle(fontSize: 11, color: Colors.grey)),
-      trailing: const Icon(Icons.arrow_back_ios_new, size: 14, color: Colors.grey),
+      trailing: Icon(L10n.en ? Icons.arrow_forward_ios : Icons.arrow_back_ios_new, size: 14, color: Colors.grey),
       onTap: onTap,
     );
   }
@@ -5857,14 +5867,14 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('تأكيد حذف الإعلان', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-        content: const Text('هل أنت متأكد من حذف هذا الإعلان نهائياً من حسابك؟ لا يمكن التراجع عن هذه الخطوة.'),
+        title: Text(tr('تأكيد حذف الإعلان'), style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+        content: Text(tr('هل أنت متأكد من حذف هذا الإعلان نهائياً من حسابك؟ لا يمكن التراجع عن هذه الخطوة.')),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('إلغاء')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('إلغاء'))),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: ElevatedButton.styleFrom(backgroundColor: Colors.red, foregroundColor: Colors.white),
-            child: const Text('حذف نهائي'),
+            child: Text(tr('حذف نهائي')),
           ),
         ],
       ),
@@ -5879,7 +5889,7 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
         if (res.statusCode == 200) {
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('تم حذف الإعلان بنجاح')),
+              SnackBar(content: Text(tr('تم حذف الإعلان بنجاح'))),
             );
           }
           _fetchMyListings();
@@ -5897,11 +5907,11 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
       child: Column(
         children: [
           ShellSubHeader(
-            title: 'إعلاناتي وسلعي المعروضة',
+            title: tr('إعلاناتي وسلعي المعروضة'),
             actions: [
               IconButton(
                 icon: Icon(Icons.add_rounded, color: AppColors.maroon),
-                tooltip: 'أضف إعلان جديد',
+                tooltip: tr('أضف إعلان جديد'),
                 onPressed: () {
                   Navigator.push(
                     context,
@@ -5923,9 +5933,9 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
                             children: [
                               const Icon(Icons.inventory_2_outlined, size: 64, color: Colors.grey),
                               const SizedBox(height: 12),
-                              const Text('ليس لديك أي إعلانات منشورة حتى الآن', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+                              Text(tr('ليس لديك أي إعلانات منشورة حتى الآن'), style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
                               const SizedBox(height: 6),
-                              const Text('ابدأ بعرض سيارتك، عقارك، هاتفك، أو طلبك مجاناً الآن في سوريا', textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: Colors.grey)),
+                              Text(tr('ابدأ بعرض سيارتك، عقارك، هاتفك، أو طلبك مجاناً الآن في سوريا'), textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: Colors.grey)),
                               const SizedBox(height: 16),
                               ElevatedButton.icon(
                                 onPressed: () {
@@ -5935,7 +5945,7 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
                                   ).then((_) => _fetchMyListings());
                                 },
                                 icon: const Icon(Icons.add),
-                                label: const Text('أضف إعلانك الأول الآن'),
+                                label: Text(tr('أضف إعلانك الأول الآن')),
                                 style: ElevatedButton.styleFrom(backgroundColor: AppColors.maroon, foregroundColor: Colors.white),
                               ),
                             ],
@@ -5999,7 +6009,7 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
                                       ),
                                       const SizedBox(height: 4),
                                       Text(
-                                        '${item['price']} ${item['currency'] == 'USD' ? '\$' : 'ل.س'}',
+                                        tr('{0} {1}', [item['price'], item['currency'] == 'USD' ? '\$' : tr('ل.س')]),
                                         style: TextStyle(color: AppColors.maroon, fontWeight: FontWeight.bold, fontSize: 14),
                                       ),
                                       const SizedBox(height: 4),
@@ -6014,7 +6024,7 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
                                                 border: Border.all(color: Colors.amber.shade400),
                                               ),
                                               child: Text(
-                                                'قيد المراجعة ⏳',
+                                                tr('قيد المراجعة ⏳'),
                                                 style: TextStyle(
                                                   fontSize: 10,
                                                   fontWeight: FontWeight.bold,
@@ -6031,7 +6041,7 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
                                                 border: Border.all(color: Colors.red.shade400),
                                               ),
                                               child: Text(
-                                                'مرفوض/مخفي ⚠️',
+                                                tr('مرفوض/مخفي ⚠️'),
                                                 style: TextStyle(
                                                   fontSize: 10,
                                                   fontWeight: FontWeight.bold,
@@ -6047,7 +6057,7 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
                                                 borderRadius: BorderRadius.circular(4),
                                               ),
                                               child: Text(
-                                                isSold ? 'تم البيع وإغلاق الطلب ✅' : 'معروض نشط 🟢',
+                                                isSold ? tr('تم البيع وإغلاق الطلب ✅') : tr('معروض نشط 🟢'),
                                                 style: TextStyle(
                                                   fontSize: 10,
                                                   fontWeight: FontWeight.bold,
@@ -6063,7 +6073,7 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
                                                 color: AppColors.amber.withValues(alpha: 0.2),
                                                 borderRadius: BorderRadius.circular(4),
                                               ),
-                                              child: const Text('مميز VIP ⭐', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Colors.brown)),
+                                              child: Text(tr('مميز VIP ⭐'), style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Colors.brown)),
                                             ),
                                           ],
                                         ],
@@ -6084,7 +6094,7 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
                                   child: OutlinedButton.icon(
                                     onPressed: () => _toggleSold(item['id']),
                                     icon: Icon(isSold ? Icons.replay : Icons.check_circle_outline, size: 14),
-                                    label: Text(isSold ? 'إعادة العرض' : 'تمييز تم البيع', style: const TextStyle(fontSize: 11)),
+                                    label: Text(isSold ? tr('إعادة العرض') : tr('تمييز تم البيع'), style: const TextStyle(fontSize: 11)),
                                     style: OutlinedButton.styleFrom(
                                       foregroundColor: isSold ? AppColors.emerald : Colors.brown,
                                       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
@@ -6101,7 +6111,7 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
                                       ).then((_) => _fetchMyListings());
                                     },
                                     icon: const Icon(Icons.edit_rounded, size: 14),
-                                    label: const Text('تعديل', style: TextStyle(fontSize: 11)),
+                                    label: Text(tr('تعديل'), style: TextStyle(fontSize: 11)),
                                     style: OutlinedButton.styleFrom(
                                       foregroundColor: AppColors.blue,
                                       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
@@ -6111,7 +6121,7 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
                                 const SizedBox(width: 8),
                                 IconButton(
                                   icon: const Icon(Icons.delete_outline_rounded, color: Colors.red, size: 18),
-                                  tooltip: 'حذف الإعلان',
+                                  tooltip: tr('حذف الإعلان'),
                                   onPressed: () => _deleteListing(item['id']),
                                 ),
                               ],
@@ -6235,7 +6245,7 @@ class _EditListingScreenState extends State<EditListingScreen> {
         _selectedCategoryId == null ||
         _selectedGovernorateId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('يرجى ملء كافة الحقول الأساسية')),
+        SnackBar(content: Text(tr('يرجى ملء كافة الحقول الأساسية'))),
       );
       return;
     }
@@ -6286,12 +6296,12 @@ class _EditListingScreenState extends State<EditListingScreen> {
       if (res.statusCode == 200) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('تم حفظ التعديلات بنجاح')),
+            SnackBar(content: Text(tr('تم حفظ التعديلات بنجاح'))),
           );
           Navigator.pop(context, true);
         }
       } else {
-        String errMsg = 'فشل حفظ التعديلات';
+        String errMsg = tr('فشل حفظ التعديلات');
         try {
           final err = jsonDecode(res.body);
           if (err is Map) {
@@ -6315,7 +6325,7 @@ class _EditListingScreenState extends State<EditListingScreen> {
       debugPrint('Save error: $e');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('حدث خطأ أثناء الاتصال بالخادم')),
+          SnackBar(content: Text(tr('حدث خطأ أثناء الاتصال بالخادم'))),
         );
       }
     } finally {
@@ -6328,7 +6338,7 @@ class _EditListingScreenState extends State<EditListingScreen> {
   Future<void> _pickImagesFromGallery() async {
     if (_totalImagesCount >= 10) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('الحد الأقصى هو 10 صور للإعلان الواحد')),
+        SnackBar(content: Text(tr('الحد الأقصى هو 10 صور للإعلان الواحد'))),
       );
       return;
     }
@@ -6355,13 +6365,13 @@ class _EditListingScreenState extends State<EditListingScreen> {
 
       if (skipped > 0 && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('تم اختيار الحد الأقصى (10 صور) وتجاهل الباقي')),
+          SnackBar(content: Text(tr('تم اختيار الحد الأقصى (10 صور) وتجاهل الباقي'))),
         );
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('تعذر اختيار الصور من المعرض: $e')),
+          SnackBar(content: Text(tr('تعذر اختيار الصور من المعرض: {0}', [e]))),
         );
       }
     }
@@ -6370,7 +6380,7 @@ class _EditListingScreenState extends State<EditListingScreen> {
   Future<void> _pickImageFromCamera() async {
     if (_totalImagesCount >= 10) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('الحد الأقصى هو 10 صور للإعلان الواحد')),
+        SnackBar(content: Text(tr('الحد الأقصى هو 10 صور للإعلان الواحد'))),
       );
       return;
     }
@@ -6387,7 +6397,7 @@ class _EditListingScreenState extends State<EditListingScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('تعذر التقاط الصورة بالكاميرا: $e')),
+          SnackBar(content: Text(tr('تعذر التقاط الصورة بالكاميرا: {0}', [e]))),
         );
       }
     }
@@ -6402,7 +6412,7 @@ class _EditListingScreenState extends State<EditListingScreen> {
       color: AppColors.slateBg,
       child: Column(
         children: [
-          const ShellSubHeader(title: 'تعديل بيانات الإعلان'),
+          ShellSubHeader(title: tr('تعديل بيانات الإعلان')),
           Expanded(
             child: ListView(
               padding: const EdgeInsets.all(16),
@@ -6411,20 +6421,20 @@ class _EditListingScreenState extends State<EditListingScreen> {
           TextField(
             controller: _titleController,
             decoration: InputDecoration(
-              labelText: 'عنوان الإعلان *',
+              labelText: tr('عنوان الإعلان *'),
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
             ),
           ),
           const SizedBox(height: 14),
 
           // Listing Type: sale, wanted, rent, rent_wanted
-          const Text('نوع الإعلان والغرض *', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+          Text(tr('نوع الإعلان والغرض *'), style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
           const SizedBox(height: 6),
           Row(
             children: [
               Expanded(
                 child: ChoiceChip(
-                  label: const Text('🏷️ معروض للبيع'),
+                  label: Text(tr('🏷️ معروض للبيع')),
                   selected: _listingType == 'sale',
                   selectedColor: AppColors.maroon,
                   labelStyle: TextStyle(color: _listingType == 'sale' ? Colors.white : Colors.black87, fontSize: 11),
@@ -6434,7 +6444,7 @@ class _EditListingScreenState extends State<EditListingScreen> {
               const SizedBox(width: 6),
               Expanded(
                 child: ChoiceChip(
-                  label: const Text('🔍 مطلوب للشراء'),
+                  label: Text(tr('🔍 مطلوب للشراء')),
                   selected: _listingType == 'wanted',
                   selectedColor: AppColors.purple,
                   labelStyle: TextStyle(color: _listingType == 'wanted' ? Colors.white : Colors.black87, fontSize: 11),
@@ -6447,7 +6457,7 @@ class _EditListingScreenState extends State<EditListingScreen> {
             children: [
               Expanded(
                 child: ChoiceChip(
-                  label: const Text('🔑 معروض للإيجار'),
+                  label: Text(tr('🔑 معروض للإيجار')),
                   selected: _listingType == 'rent',
                   selectedColor: Colors.teal,
                   labelStyle: TextStyle(color: _listingType == 'rent' ? Colors.white : Colors.black87, fontSize: 11),
@@ -6457,7 +6467,7 @@ class _EditListingScreenState extends State<EditListingScreen> {
               const SizedBox(width: 6),
               Expanded(
                 child: ChoiceChip(
-                  label: const Text('🏠 مطلوب للاستئجار'),
+                  label: Text(tr('🏠 مطلوب للاستئجار')),
                   selected: _listingType == 'rent_wanted',
                   selectedColor: Colors.indigo,
                   labelStyle: TextStyle(color: _listingType == 'rent_wanted' ? Colors.white : Colors.black87, fontSize: 11),
@@ -6470,7 +6480,7 @@ class _EditListingScreenState extends State<EditListingScreen> {
             children: [
               Expanded(
                 child: ChoiceChip(
-                  label: const Text('💼 عرض عمل / توظيف'),
+                  label: Text(tr('💼 عرض عمل / توظيف')),
                   selected: _listingType == 'job_offer',
                   selectedColor: Colors.green.shade700,
                   labelStyle: TextStyle(color: _listingType == 'job_offer' ? Colors.white : Colors.black87, fontSize: 11),
@@ -6480,7 +6490,7 @@ class _EditListingScreenState extends State<EditListingScreen> {
               const SizedBox(width: 6),
               Expanded(
                 child: ChoiceChip(
-                  label: const Text('📄 بحث عن وظيفة'),
+                  label: Text(tr('📄 بحث عن وظيفة')),
                   selected: _listingType == 'job_seek',
                   selectedColor: Colors.orange.shade800,
                   labelStyle: TextStyle(color: _listingType == 'job_seek' ? Colors.white : Colors.black87, fontSize: 11),
@@ -6495,13 +6505,13 @@ class _EditListingScreenState extends State<EditListingScreen> {
           DropdownButtonFormField<int>(
             initialValue: _selectedCategoryId,
             decoration: InputDecoration(
-              labelText: 'القسم الرئيسي *',
+              labelText: tr('القسم الرئيسي *'),
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
             ),
             items: _categories.map<DropdownMenuItem<int>>((c) {
               return DropdownMenuItem<int>(
                 value: c['id'],
-                child: Text(c['name_ar'] ?? ''),
+                child: Text(nameOf(c) ?? ''),
               );
             }).toList(),
             onChanged: (val) {
@@ -6518,13 +6528,13 @@ class _EditListingScreenState extends State<EditListingScreen> {
             DropdownButtonFormField<int>(
               initialValue: _selectedSubcategoryId,
               decoration: InputDecoration(
-                labelText: 'القسم الفرعي',
+                labelText: tr('القسم الفرعي'),
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
               ),
               items: subcategories.map<DropdownMenuItem<int>>((s) {
                 return DropdownMenuItem<int>(
                   value: s['id'],
-                  child: Text(s['name_ar'] ?? ''),
+                  child: Text(nameOf(s) ?? ''),
                 );
               }).toList(),
               onChanged: (val) => setState(() => _selectedSubcategoryId = val),
@@ -6537,7 +6547,7 @@ class _EditListingScreenState extends State<EditListingScreen> {
             children: [
               Expanded(
                 child: ChoiceChip(
-                  label: const Text('جديد بالكرتونة'),
+                  label: Text(tr('جديد بالكرتونة')),
                   selected: _condition == 'new',
                   selectedColor: AppColors.emerald,
                   labelStyle: TextStyle(color: _condition == 'new' ? Colors.white : Colors.black87, fontSize: 11),
@@ -6547,7 +6557,7 @@ class _EditListingScreenState extends State<EditListingScreen> {
               const SizedBox(width: 8),
               Expanded(
                 child: ChoiceChip(
-                  label: const Text('مستعمل بحالة جيدة'),
+                  label: Text(tr('مستعمل بحالة جيدة')),
                   selected: _condition == 'used',
                   selectedColor: AppColors.blue,
                   labelStyle: TextStyle(color: _condition == 'used' ? Colors.white : Colors.black87, fontSize: 11),
@@ -6567,7 +6577,7 @@ class _EditListingScreenState extends State<EditListingScreen> {
                   controller: _priceController,
                   keyboardType: TextInputType.number,
                   decoration: InputDecoration(
-                    labelText: 'السعر المطلوب *',
+                    labelText: tr('السعر المطلوب *'),
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                   ),
                 ),
@@ -6580,8 +6590,8 @@ class _EditListingScreenState extends State<EditListingScreen> {
                   decoration: InputDecoration(
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                   ),
-                  items: const [
-                    DropdownMenuItem(value: 'SYP', child: Text('ل.س')),
+                  items: [
+                    DropdownMenuItem(value: 'SYP', child: Text(tr('ل.س'))),
                     DropdownMenuItem(value: 'USD', child: Text('\$')),
                   ],
                   onChanged: (v) => setState(() => _currency = v!),
@@ -6595,13 +6605,13 @@ class _EditListingScreenState extends State<EditListingScreen> {
           DropdownButtonFormField<int>(
             initialValue: _selectedGovernorateId,
             decoration: InputDecoration(
-              labelText: 'المحافظة السورية *',
+              labelText: tr('المحافظة السورية *'),
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
             ),
             items: _governorates.map<DropdownMenuItem<int>>((g) {
               return DropdownMenuItem<int>(
                 value: g['id'],
-                child: Text(g['name_ar'] ?? ''),
+                child: Text(nameOf(g) ?? ''),
               );
             }).toList(),
             onChanged: _onGovernorateChanged,
@@ -6613,13 +6623,13 @@ class _EditListingScreenState extends State<EditListingScreen> {
             DropdownButtonFormField<int>(
               initialValue: _selectedRegionId,
               decoration: InputDecoration(
-                labelText: 'المنطقة / المدينة',
+                labelText: tr('المنطقة / المدينة'),
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
               ),
               items: _regions.map<DropdownMenuItem<int>>((r) {
                 return DropdownMenuItem<int>(
                   value: r['id'],
-                  child: Text(r['name_ar'] ?? ''),
+                  child: Text(nameOf(r) ?? ''),
                 );
               }).toList(),
               onChanged: (v) => setState(() => _selectedRegionId = v),
@@ -6631,7 +6641,7 @@ class _EditListingScreenState extends State<EditListingScreen> {
           TextField(
             controller: _districtController,
             decoration: InputDecoration(
-              labelText: 'الحي',
+              labelText: tr('الحي'),
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
             ),
           ),
@@ -6641,7 +6651,7 @@ class _EditListingScreenState extends State<EditListingScreen> {
           TextField(
             controller: _streetController,
             decoration: InputDecoration(
-              labelText: 'العنوان ومعالم قريبة',
+              labelText: tr('العنوان ومعالم قريبة'),
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
             ),
           ),
@@ -6652,7 +6662,7 @@ class _EditListingScreenState extends State<EditListingScreen> {
             controller: _phoneController,
             keyboardType: TextInputType.phone,
             decoration: InputDecoration(
-              labelText: 'رقم الهاتف للتواصل',
+              labelText: tr('رقم الهاتف للتواصل'),
               prefixIcon: const Icon(Icons.phone),
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
             ),
@@ -6664,7 +6674,7 @@ class _EditListingScreenState extends State<EditListingScreen> {
             controller: _descController,
             maxLines: 4,
             decoration: InputDecoration(
-              labelText: 'الوصف والمواصفات الكاملة *',
+              labelText: tr('الوصف والمواصفات الكاملة *'),
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
             ),
           ),
@@ -6674,7 +6684,7 @@ class _EditListingScreenState extends State<EditListingScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text('إدارة صور الإعلان (اضغط X لحذف الصورة)', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+              Text(tr('إدارة صور الإعلان (اضغط X لحذف الصورة)'), style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
               Text('$_totalImagesCount/10', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.grey.shade600)),
             ],
           ),
@@ -6785,9 +6795,9 @@ class _EditListingScreenState extends State<EditListingScreen> {
                     ),
                   )
                 else
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.symmetric(vertical: 8),
-                    child: Text('لا توجد صور متبقية للإعلان. يمكنك إضافة صور جديدة من جهازك.', style: TextStyle(fontSize: 11, color: Colors.grey)),
+                    child: Text(tr('لا توجد صور متبقية للإعلان. يمكنك إضافة صور جديدة من جهازك.'), style: TextStyle(fontSize: 11, color: Colors.grey)),
                   ),
                 const SizedBox(height: 8),
                 Row(
@@ -6796,7 +6806,7 @@ class _EditListingScreenState extends State<EditListingScreen> {
                       child: OutlinedButton.icon(
                         onPressed: _pickImagesFromGallery,
                         icon: const Icon(Icons.photo_library_rounded, size: 16),
-                        label: const Text('إضافة من المعرض (متعدد)', style: TextStyle(fontSize: 11)),
+                        label: Text(tr('إضافة من المعرض (متعدد)'), style: TextStyle(fontSize: 11)),
                         style: OutlinedButton.styleFrom(
                           foregroundColor: AppColors.maroon,
                           side: BorderSide(color: AppColors.maroon),
@@ -6809,7 +6819,7 @@ class _EditListingScreenState extends State<EditListingScreen> {
                       child: OutlinedButton.icon(
                         onPressed: _pickImageFromCamera,
                         icon: const Icon(Icons.camera_alt_rounded, size: 16),
-                        label: const Text('التقاط بالكاميرا', style: TextStyle(fontSize: 11)),
+                        label: Text(tr('التقاط بالكاميرا'), style: TextStyle(fontSize: 11)),
                         style: OutlinedButton.styleFrom(
                           foregroundColor: AppColors.emerald,
                           side: BorderSide(color: AppColors.emerald),
@@ -6835,7 +6845,7 @@ class _EditListingScreenState extends State<EditListingScreen> {
             ),
             child: _isLoading
                 ? const CircularProgressIndicator(color: Colors.white)
-                : const Text('حفظ التعديلات والتحديث', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+                : Text(tr('حفظ التعديلات والتحديث'), style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
           ),
         ],
       ),
@@ -6906,12 +6916,12 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
       color: AppColors.slateBg,
       child: Column(
         children: [
-          const ShellSubHeader(title: 'الإعلانات المفضلة'),
+          ShellSubHeader(title: tr('الإعلانات المفضلة')),
           Expanded(
             child: _isLoading
                 ? const ListingsFeedShimmer(itemCount: 4)
                 : _favorites.isEmpty
-                    ? const Center(
+                    ? Center(
                         child: Padding(
                           padding: EdgeInsets.all(24),
                           child: Column(
@@ -6919,9 +6929,9 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                             children: [
                               Icon(Icons.favorite_border_rounded, size: 64, color: Colors.grey),
                               SizedBox(height: 12),
-                              Text('قائمة المفضلة فارغة حالياً', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+                              Text(tr('قائمة المفضلة فارغة حالياً'), style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
                               SizedBox(height: 6),
-                              Text('يمكنك حفظ أي سلعة ترغب بمتابعتها بالضغط على أيقونة القلب في صفحة السلعة.', textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: Colors.grey)),
+                              Text(tr('يمكنك حفظ أي سلعة ترغب بمتابعتها بالضغط على أيقونة القلب في صفحة السلعة.'), textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: Colors.grey)),
                             ],
                           ),
                         ),
@@ -6967,10 +6977,10 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                                 ),
                               ),
                               title: Text(item['title'] ?? '', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-                              subtitle: Text('${item['price']} ${item['currency'] == 'USD' ? '\$' : 'ل.س'}', style: TextStyle(color: AppColors.maroon, fontWeight: FontWeight.bold)),
+                              subtitle: Text(tr('{0} {1}', [item['price'], item['currency'] == 'USD' ? '\$' : tr('ل.س')]), style: TextStyle(color: AppColors.maroon, fontWeight: FontWeight.bold)),
                               trailing: IconButton(
                                 icon: const Icon(Icons.favorite, color: Colors.redAccent),
-                                tooltip: 'إزالة من المفضلة',
+                                tooltip: tr('إزالة من المفضلة'),
                                 onPressed: () => _removeFavorite(item['id']),
                               ),
                             ),
@@ -7034,15 +7044,15 @@ class _FeaturedListingsScreenState extends State<FeaturedListingsScreen> {
       color: AppColors.slateBg,
       child: Column(
         children: [
-          const ShellSubHeader(
-            title: 'الإعلانات المميزة VIP',
-            subtitle: 'عروض مختارة بعناية من إدارة صفقه Safqah',
+          ShellSubHeader(
+            title: tr('الإعلانات المميزة VIP'),
+            subtitle: tr('عروض مختارة بعناية من إدارة صفقه Safqah'),
           ),
           Expanded(
             child: _isLoading
                 ? const ListingsFeedShimmer(itemCount: 4)
                 : _listings.isEmpty
-                    ? const Center(
+                    ? Center(
                         child: Padding(
                           padding: EdgeInsets.all(24),
                           child: Column(
@@ -7050,9 +7060,9 @@ class _FeaturedListingsScreenState extends State<FeaturedListingsScreen> {
                             children: [
                               Icon(Icons.workspace_premium_outlined, size: 64, color: AppColors.amber),
                               SizedBox(height: 12),
-                              Text('لا توجد إعلانات مميزة حالياً', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+                              Text(tr('لا توجد إعلانات مميزة حالياً'), style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
                               SizedBox(height: 6),
-                              Text('يقوم مدير الموقع بتمييز أفضل العروض لتظهر في صدارة الموقع والتطبيق.', textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: Colors.grey)),
+                              Text(tr('يقوم مدير الموقع بتمييز أفضل العروض لتظهر في صدارة الموقع والتطبيق.'), textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: Colors.grey)),
                             ],
                           ),
                         ),
@@ -7113,12 +7123,12 @@ class _FeaturedListingsScreenState extends State<FeaturedListingsScreen> {
                                           Container(
                                             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                                             decoration: BoxDecoration(color: AppColors.amber, borderRadius: BorderRadius.circular(6)),
-                                            child: const Text('إعلان ممول VIP ⭐', style: TextStyle(color: Colors.black87, fontSize: 9, fontWeight: FontWeight.bold)),
+                                            child: Text(tr('إعلان ممول VIP ⭐'), style: TextStyle(color: Colors.black87, fontSize: 9, fontWeight: FontWeight.bold)),
                                           ),
                                           const SizedBox(height: 4),
                                           Text(item['title'] ?? '', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
                                           const SizedBox(height: 4),
-                                          Text('${item['price']} ${item['currency'] == 'USD' ? '\$' : 'ل.س'}', style: TextStyle(color: AppColors.maroon, fontWeight: FontWeight.bold, fontSize: 14)),
+                                          Text(tr('{0} {1}', [item['price'], item['currency'] == 'USD' ? '\$' : tr('ل.س')]), style: TextStyle(color: AppColors.maroon, fontWeight: FontWeight.bold, fontSize: 14)),
                                         ],
                                       ),
                                     ),
