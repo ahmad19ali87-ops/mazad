@@ -538,7 +538,7 @@ class AuthController extends Controller
         ];
 
         // 2. Saved Listings
-        $savedListings = $user->savedListings()->with(['category', 'images', 'governorate', 'user'])->get();
+        $savedListings = $user->savedListings()->visible()->with(['category', 'images', 'governorate', 'user'])->get();
 
         // 3. Followed Sellers
         $followingSellers = $user->following()->withCount('listings')->get();
@@ -611,6 +611,9 @@ class AuthController extends Controller
             return back()->with('error', __('لا يمكن حذف حساب المدير من هنا حمايةً للنظام.'));
         }
 
+        // ملفات صور إعلاناته (ومنها المحذوفة سابقاً) تُمسح بعد نجاح حذف الحساب
+        $images = \App\Models\ListingImage::whereIn('listing_id', Listing::withTrashed()->withoutGlobalScopes()->where('user_id', $user->id)->pluck('id'))->get();
+
         DB::transaction(function () use ($user) {
             $user->tokens()->delete();
             Listing::where('user_id', $user->id)->delete();
@@ -620,6 +623,8 @@ class AuthController extends Controller
             $user->savedListings()->detach();
             $user->delete();
         });
+
+        $images->each->deleteWithFile();
 
         Cache::forget('web_persistent_vip_v1');
         Cache::forget('seo_sitemap_xml_v1');

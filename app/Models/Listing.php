@@ -58,10 +58,40 @@ class Listing extends Model
         'specs' => 'array',
         'views_count' => 'integer',
         'likes_count' => 'integer',
+        'owner_paused' => 'boolean',
     ];
+
+    /** قيد المراجعة أو مرفوض/مخفي: لا يستطيع صاحبه تغيير حالته. */
+    public function isUnderModeration(): bool
+    {
+        if (in_array($this->status, ['active', 'sold'], true)) {
+            return false;
+        }
+
+        return !($this->status === 'pending' && $this->owner_paused);
+    }
+
+    /** ظاهر للجمهور، أو لصاحبه وللإدارة. */
+    public function isViewableBy(?User $user): bool
+    {
+        return in_array($this->status, ['active', 'sold'], true)
+            || ($user && ($user->id === $this->user_id || $user->isAdmin()));
+    }
+
+    /** حذف ملفات الصور وسجلاتها (عند حذف صاحب الإعلان له أو لحسابه). */
+    public function purgeImages(): void
+    {
+        $this->images()->get()->each->deleteWithFile();
+    }
 
     protected static function booted()
     {
+        static::saving(function ($listing) {
+            if ($listing->isDirty('status') && $listing->status !== 'pending') {
+                $listing->owner_paused = false;
+            }
+        });
+
         static::creating(function ($listing) {
             if (empty($listing->slug)) {
                 $base = Str::slug($listing->title);

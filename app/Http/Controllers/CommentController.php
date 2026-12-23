@@ -29,6 +29,7 @@ class CommentController extends Controller
         ]);
 
         $listing = Listing::findOrFail($listingId);
+        abort_unless($listing->isViewableBy(Auth::user()), 404);
 
         if (!$listing->allow_comments) {
             if ($request->wantsJson()) {

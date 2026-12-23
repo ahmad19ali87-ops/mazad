@@ -858,5 +858,7 @@
   "تمت الموافقة على إعلانك ونشره بنجاح! 🎉": "Your ad was approved and published! 🎉",
   "تنبيه: تم إخفاء/رفض إعلانك من قبل الإدارة": "Notice: your ad was hidden or rejected by the administration",
   "تم حذف إعلانك من قبل إدارة الموقع": "Your ad was deleted by the site administration",
-  "تم رد الإدارة على تذكرتك": "The team replied to your ticket"
+  "تم رد الإدارة على تذكرتك": "The team replied to your ticket",
+  "لا يمكن تغيير حالة إعلان قيد المراجعة أو مرفوض.": "You cannot change the status of an ad that is under review or rejected.",
+  "هذا الإعلان تحت مراجعة الإدارة أو مرفوض. يمكنك تعديل بياناته، وتغيير حالته للإدارة فقط.": "This ad is under review or rejected. You can edit its details; only the administration can change its status."
 }

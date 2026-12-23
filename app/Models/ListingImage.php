@@ -28,6 +28,15 @@ class ListingImage extends Model
         return $this->belongsTo(Listing::class);
     }
 
+    public function deleteWithFile(): void
+    {
+        $path = (string) $this->image_path;
+        if (str_starts_with($path, 'listings/') && !str_contains($path, '..')) {
+            Storage::disk('public')->delete($path);
+        }
+        $this->delete();
+    }
+
     public function getUrlAttribute(): string
     {
         if (str_starts_with($this->image_path, 'http://') || str_starts_with($this->image_path, 'https://')) {

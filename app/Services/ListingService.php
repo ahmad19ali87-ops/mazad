@@ -74,11 +74,30 @@ class ListingService
     /**
      * Update an existing listing.
      */
-    public function updateListing(Listing $listing, array $validatedData, array $uploadedImages = []): Listing
+    public function updateListing(Listing $listing, array $validatedData, array $uploadedImages = [], ?User $actor = null): Listing
     {
-        return DB::transaction(function () use ($listing, $validatedData, $uploadedImages) {
+        return DB::transaction(function () use ($listing, $validatedData, $uploadedImages, $actor) {
             $validatedData['is_negotiable'] = !empty($validatedData['is_negotiable']);
-            $validatedData['allow_comments'] = isset($validatedData['allow_comments']) ? (bool)$validatedData['allow_comments'] : true;
+            // لا نغيّر إعداد التعليقات إن لم يُرسَل
+            if (isset($validatedData['allow_comments'])) {
+                $validatedData['allow_comments'] = (bool)$validatedData['allow_comments'];
+            } else {
+                unset($validatedData['allow_comments']);
+            }
+
+            // صاحب الإعلان لا يغيّر حالة إعلان تحت المراجعة أو مرفوض
+            if (!$actor?->isAdmin() && $listing->isUnderModeration()) {
+                unset($validatedData['status']);
+            }
+
+            if (empty($validatedData['status'])) {
+                unset($validatedData['status']);
+            } else {
+                $listing->is_sold = $validatedData['status'] === 'sold';
+                if ($validatedData['status'] !== $listing->status) {
+                    $listing->owner_paused = $validatedData['status'] === 'pending' && !$actor?->isAdmin();
+                }
+            }
 
             $listing->update($validatedData);
 
