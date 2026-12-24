@@ -77,7 +77,7 @@ class ListingController extends Controller
 
         // Condition: 'new' or 'used' (الجديد من القديم)
         if ($request->filled('condition') && in_array($request->condition, ['new', 'used'])) {
-            $query->where('condition', $request->condition);
+            $query->ofCondition($request->condition);
         }
 
         // Governorate
@@ -455,7 +455,9 @@ class ListingController extends Controller
         $listing->status = $listing->is_sold ? 'sold' : 'active';
         $listing->save();
 
-        $msg = $listing->is_sold ? __('تم تمييز السلعة كـ "تم البيع" بنجاح.') : __('تمت إعادة تنشيط السلعة في السوق.');
+        $msg = $listing->is_sold
+            ? __('تم تمييز الإعلان كـ ":label" بنجاح.', ['label' => __($listing->done_label)])
+            : __('تمت إعادة تنشيط الإعلان.');
         return back()->with('success', $msg);
     }
 }

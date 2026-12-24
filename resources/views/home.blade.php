@@ -213,7 +213,7 @@
             <p class="text-xs text-slate-500 mt-1">{{ __('اختر القسم لاستعراض الفروع والسلع المتاحة') }}</p>
         </div>
         <a href="{{ route('listings.index') }}" class="text-xs font-bold text-brand-500 hover:text-brand-600 flex items-center gap-1 group">
-            <span>{{ __('استعراض كافة السلع') }}</span>
+            <span>{{ __('استعراض كافة الإعلانات') }}</span>
             <i class="fa-solid fa-arrow-left text-[10px] group-hover:-translate-x-1 transition"></i>
         </a>
     </div>
@@ -296,8 +296,8 @@
 <section class="max-w-7xl mx-auto px-4 py-12">
     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
         <div>
-            <h2 class="text-xl md:text-2xl font-black text-slate-900">{{ __('أحدث السلع المعروضة للبيع') }}</h2>
-            <p class="text-xs text-slate-500 mt-1">{{ __('تحديث لحظي لكافة السلع في السوق السوري') }}</p>
+            <h2 class="text-xl md:text-2xl font-black text-slate-900">{{ __('أحدث الإعلانات') }}</h2>
+            <p class="text-xs text-slate-500 mt-1">{{ __('تحديث لحظي لكافة الإعلانات في السوق السوري') }}</p>
         </div>
 
         <!-- Filter Pills: All / New / Used -->
@@ -323,7 +323,7 @@
 
     <div class="text-center mt-10">
         <a href="{{ route('listings.index') }}" class="inline-flex items-center gap-2 bg-slate-900 hover:bg-brand-500 text-white text-xs font-bold px-6 py-3 rounded-xl transition shadow">
-            <span>{{ __('استعراض المزيد من السلع والسيارات والعقارات') }}</span>
+            <span>{{ __('استعراض المزيد من الإعلانات') }}</span>
             <i class="fa-solid fa-arrow-left text-[11px]"></i>
         </a>
     </div>

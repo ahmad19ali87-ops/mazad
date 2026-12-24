@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', $listing->title . ' | ' . __('صفقه Safqah'))
-@section('meta_description', ($listing->is_sold ? __('تم البيع') . ' - ' : '') . $listing->title . ' - ' . number_format($listing->price, 0) . ' ' . ($listing->currency === 'USD' ? '$' : __('ل.س')) . ($listing->governorate ? ' - ' . $listing->governorate->local_name : '') . ' | ' . \Illuminate\Support\Str::limit(strip_tags($listing->description), 110))
+@section('meta_description', ($listing->is_sold ? __($listing->done_label) . ' - ' : '') . $listing->title . ' - ' . number_format($listing->price, 0) . ' ' . ($listing->currency === 'USD' ? '$' : __('ل.س')) . ($listing->governorate ? ' - ' . $listing->governorate->local_name : '') . ' | ' . \Illuminate\Support\Str::limit(strip_tags($listing->description), 110))
 @section('meta_image', optional($listing->images->first())->url ?? '')
 
 @section('content')
@@ -134,11 +134,11 @@
                         <i class="fa-solid fa-user-shield"></i>
                     </div>
                     <div>
-                        <h3 class="font-black text-sm">{{ __('لوحة إدارة السلعة (أنت صاحب هذا الإعلان)') }}</h3>
+                        <h3 class="font-black text-sm">{{ __('لوحة إدارة الإعلان (أنت صاحبه)') }}</h3>
                         <p class="text-[11px] text-slate-300">
                             {{ __('الحالة الحالية:') }}
                             <strong class="{{ $listing->is_sold ? 'text-amber-300' : 'text-emerald-400' }}">
-                                {{ $listing->is_sold ? __('تم البيع') : __('نشط ومعروض للبيع') }}
+                                {{ $listing->is_sold ? __($listing->done_label) : __('نشط') . ' - ' . __($listing->listing_type_label) }}
                             </strong>
                         </p>
                     </div>
@@ -150,7 +150,7 @@
                         @csrf
                         <button type="submit" class="text-xs font-bold px-4 py-2.5 rounded-xl transition flex items-center gap-1.5 shadow {{ $listing->is_sold ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : 'bg-amber-400 hover:bg-amber-500 text-slate-950' }}">
                             <i class="fa-solid fa-check-circle"></i>
-                            <span>{{ $listing->is_sold ? __('إعادة العرض في السوق') : __('تمييز كـ "تم البيع"') }}</span>
+                            <span>{{ $listing->is_sold ? __('إعادة العرض') : __('تمييز كـ ":label"', ['label' => __($listing->done_label)]) }}</span>
                         </button>
                     </form>
 
@@ -191,11 +191,11 @@
                         
                         <!-- Condition Badge Floating -->
                         <div class="absolute top-4 right-4 flex gap-2">
-                            @if($listing->condition === 'new')
+                            @if($listing->hasCondition() && $listing->condition === 'new')
                                 <span class="bg-emerald-600 text-white text-xs font-black px-3 py-1.5 rounded-xl shadow-lg flex items-center gap-1.5">
                                     <i class="fa-solid fa-sparkles"></i> {{ __('جديد بالكرتونة (زيرو)') }}
                                 </span>
-                            @elseif(!$listing->job_type)
+                            @elseif($listing->hasCondition())
                                 <span class="bg-blue-600 text-white text-xs font-black px-3 py-1.5 rounded-xl shadow-lg flex items-center gap-1.5">
                                     <i class="fa-solid fa-clock-rotate-left"></i> {{ __('مستعمل') }}
                                 </span>
@@ -240,7 +240,7 @@
 
                         <!-- Price / Salary / Budget Box -->
                         @php
-                            $priceTitle = match($listing->listing_type) {
+                            $priceTitle = match($listing->kind) {
                                 'wanted' => __('الميزانية المتوقعة'),
                                 'rent' => __('قيمة الإيجار المطلوب'),
                                 'rent_wanted' => __('ميزانية الاستئجار'),
@@ -248,14 +248,7 @@
                                 'job_offer' => __('الراتب المعروض'),
                                 default => __('السعر المطلوب'),
                             };
-                            $typeLabel = match($listing->listing_type) {
-                                'wanted' => __('مطلوب للشراء'),
-                                'rent' => __('معروض للإيجار'),
-                                'rent_wanted' => __('مطلوب للاستئجار'),
-                                'job_seek' => __('باحث عن وظيفة'),
-                                'job_offer' => __('عرض عمل / وظيفة'),
-                                default => __('معروض للبيع'),
-                            };
+                            $typeLabel = __($listing->listing_type_label);
                         @endphp
                         <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 text-left min-w-[180px]">
                             <div class="flex items-center justify-between gap-2 mb-0.5">
@@ -345,7 +338,7 @@
                                 @csrf
                                 <button type="submit" class="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 font-bold transition {{ $isFavorited ? 'text-red-500 bg-red-50 border-red-200' : 'text-slate-700' }}">
                                     <i class="fa-{{ $isFavorited ? 'solid' : 'regular' }} fa-heart"></i>
-                                    <span>{{ $isFavorited ? __('محفوظ في المفضلة') : __('حفظ السلعة') }}</span>
+                                    <span>{{ $isFavorited ? __('محفوظ في المفضلة') : __('حفظ الإعلان') }}</span>
                                 </button>
                             </form>
 
@@ -373,7 +366,7 @@
                             @if(auth()->id() === $listing->user_id || auth()->user()->isAdmin())
                                 <div class="flex items-center gap-2">
                                     <a href="{{ route('listings.edit', $listing->id) }}" class="bg-slate-800 hover:bg-slate-900 text-white font-bold px-3 py-2 rounded-xl transition flex items-center gap-1">
-                                        <i class="fa-solid fa-pen-to-square"></i> {{ __('تعديل السلعة') }}
+                                        <i class="fa-solid fa-pen-to-square"></i> {{ __('تعديل الإعلان') }}
                                     </a>
                                     <form action="{{ route('listings.destroy', $listing->id) }}" method="POST" onsubmit="return confirm({{ \Illuminate\Support\Js::from(__('هل أنت متأكد من رغبتك في حذف هذا الإعلان نهائياً؟')) }});">
                                         @csrf
@@ -396,7 +389,7 @@
                         <h3 class="text-base font-black text-slate-900 flex items-center gap-2">
                             <i class="fa-solid fa-comments text-brand-500"></i> {{ __('التعليقات والاستفسارات') }}
                         </h3>
-                        <p class="text-xs text-slate-500 mt-0.5">{{ __('يمكنك الاستفسار عن السلعة ومناقشة البائع مباشرة') }}</p>
+                        <p class="text-xs text-slate-500 mt-0.5">{{ __('يمكنك الاستفسار عن الإعلان ومناقشة صاحبه مباشرة') }}</p>
                     </div>
                     <span class="bg-slate-100 text-slate-800 text-xs font-bold px-2.5 py-1 rounded-lg">
                         {{ $listing->comments->count() }} {{ __('تعليق') }}
@@ -437,7 +430,7 @@
                     </form>
                 @else
                     <div class="bg-slate-50 p-3 rounded-xl text-center text-xs text-slate-500 mb-6">
-                        <i class="fa-solid fa-lock ml-1"></i> {{ __('التعليقات مغلقة على هذه السلعة') }}
+                        <i class="fa-solid fa-lock ml-1"></i> {{ __('التعليقات مغلقة على هذا الإعلان') }}
                     </div>
                 @endif
 
@@ -524,7 +517,7 @@
                         </div>
                     @empty
                         <div class="text-center py-6 text-xs text-slate-600">
-                            {{ __('لا توجد تعليقات حتى الآن. كن أول من يسأل أو يستفسر عن هذه السلعة!') }}
+                            {{ __('لا توجد تعليقات حتى الآن. كن أول من يسأل أو يستفسر عن هذا الإعلان!') }}
                         </div>
                     @endforelse
                 </div>
@@ -616,7 +609,7 @@
                         <i class="fa-solid fa-shield-halved text-emerald-600"></i> {{ __('نصائح للأمان:') }}
                     </p>
                     <ul class="list-disc list-inside space-y-0.5">
-                        <li>{{ __('عاين السلعة وتأكد من مطابقة المواصفات قبل الدفع.') }}</li>
+                        <li>{{ str_starts_with($listing->kind, 'job_') ? __('تأكد من هوية الطرف الآخر، ولا تدفع أي مبلغ مقابل التوظيف.') : __('عاين المعروض وتأكد من مطابقة المواصفات قبل الدفع.') }}</li>
                         <li>{{ __('لا تقم بتحويل أي عربون مالي قبل المعاينة على أرض الواقع.') }}</li>
                     </ul>
                 </div>

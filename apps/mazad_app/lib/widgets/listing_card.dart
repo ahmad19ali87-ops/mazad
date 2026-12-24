@@ -1,4 +1,5 @@
 import '../i18n/l10n.dart';
+import '../listing_purpose.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart' as intl;
 import 'shimmer_cards.dart';
@@ -30,7 +31,7 @@ class MazadListingCard extends StatelessWidget {
         ? resolveUrl(images[0]['image_path'].toString())
         : 'https://images.unsplash.com/photo-1584438784894-089d6a62b8fa?auto=format&fit=crop&w=400&q=80';
 
-    final String listingType = item['listing_type']?.toString() ?? 'sale';
+    final String listingType = listingKind(item);
     final bool isNew = item['condition'] == 'new';
     final bool isSold = item['is_sold'] == true;
     final bool isFeatured = item['is_featured'] == true;
@@ -45,7 +46,7 @@ class MazadListingCard extends StatelessWidget {
     String badgeLabel;
     if (isSold) {
       badgeColor = Colors.black87;
-      badgeLabel = tr('تم البيع');
+      badgeLabel = doneLabel(item);
     } else if (isPinned) {
       badgeColor = maroon;
       badgeLabel = tr('📌 مثبت بالأعلى');
@@ -75,8 +76,13 @@ class MazadListingCard extends StatelessWidget {
           badgeLabel = tr('فرصة عمل');
           break;
         default:
-          badgeColor = isNew ? emerald : blue;
-          badgeLabel = isNew ? tr('جديد') : tr('مستعمل');
+          if (hasCondition(item)) {
+            badgeColor = isNew ? emerald : blue;
+            badgeLabel = isNew ? tr('جديد') : tr('مستعمل');
+          } else {
+            badgeColor = blue;
+            badgeLabel = tr('للبيع');
+          }
       }
     }
 

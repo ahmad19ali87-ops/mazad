@@ -1,4 +1,5 @@
 import '../i18n/l10n.dart';
+import '../listing_purpose.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
@@ -768,8 +769,8 @@ class _CreateListingWizardViewState extends State<CreateListingWizardView> {
           onChanged: (v) => setState(() => _isNegotiable = v),
         ),
 
-        // Condition (for Sale / Wanted / Rent)
-        if (!_isJobType && _listingType != 'rent_wanted') ...[
+        // Condition (sale / wanted only)
+        if (conditionApplies(_listingType, selectedCat['slug']?.toString())) ...[
           Text(tr('الحالة *'), style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
           const SizedBox(height: 6),
           Row(

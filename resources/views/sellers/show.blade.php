@@ -32,7 +32,7 @@
                 <div class="flex flex-wrap items-center justify-center sm:justify-start gap-3 text-xs text-slate-400">
                     <span><i class="fa-solid fa-location-dot text-amber-400 ml-1"></i> {{ __($seller->governorate ?? 'سوريا') }}</span>
                     <span>•</span>
-                    <span><i class="fa-solid fa-box text-blue-400 ml-1"></i> {{ $seller->listings_count }} {{ __('سلعة معروضة') }}</span>
+                    <span><i class="fa-solid fa-box text-blue-400 ml-1"></i> {{ __('عدد الإعلانات') }}: {{ $seller->listings_count }}</span>
                     <span>•</span>
                     <span><i class="fa-solid fa-users text-emerald-400 ml-1"></i> <strong class="text-white">{{ $seller->followers_count }}</strong> {{ __('متابع') }}</span>
                     <span>•</span>
@@ -73,8 +73,8 @@
 <div class="max-w-7xl mx-auto px-4 py-10">
     <div class="flex justify-between items-center mb-6">
         <div>
-            <h2 class="text-xl font-black text-slate-900">{{ __('سلع ومعروضات') }} {{ $seller->name }}</h2>
-            <p class="text-xs text-slate-500 mt-0.5">{{ __('جميع البضائع الحالية المعروضة للبيع') }}</p>
+            <h2 class="text-xl font-black text-slate-900">{{ __('إعلانات') }} {{ $seller->name }}</h2>
+            <p class="text-xs text-slate-500 mt-0.5">{{ __('جميع إعلانات البائع الحالية') }}</p>
         </div>
     </div>
 
@@ -93,7 +93,7 @@
             <div class="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center text-slate-400 text-2xl mx-auto mb-4">
                 <i class="fa-solid fa-box-open"></i>
             </div>
-            <h3 class="text-base font-black text-slate-800 mb-1">{{ __('لا توجد سلع معروضة حالياً') }}</h3>
+            <h3 class="text-base font-black text-slate-800 mb-1">{{ __('لا توجد إعلانات حالياً') }}</h3>
             <p class="text-xs text-slate-500 max-w-sm mx-auto">
                 {{ __('لم يقم البائع بنشر أي سلع نشطة حتى الآن. اضغط على زر المتابعة أعلاه لتصلك إشعارات فور نشر سلعة جديدة.') }}
             </p>

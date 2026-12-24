@@ -58,9 +58,9 @@
                 <!-- Category -->
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">{{ __('القسم الرئيسي') }}</label>
-                    <select name="category_id" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs cursor-pointer" required>
+                    <select name="category_id" id="editCategory" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs cursor-pointer" required>
                         @foreach($categories as $category)
-                            <option value="{{ $category->id }}" {{ old('category_id', $listing->category_id) == $category->id ? 'selected' : '' }}>
+                            <option value="{{ $category->id }}" data-slug="{{ $category->slug }}" {{ old('category_id', $listing->category_id) == $category->id ? 'selected' : '' }}>
                                 {{ $category->name_ar }}
                             </option>
                         @endforeach
@@ -76,15 +76,15 @@
                     <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">{{ __('حالة الإعلان') }}</label>
                     <select name="status" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs cursor-pointer">
-                        <option value="active" {{ old('status', $listing->status) === 'active' ? 'selected' : '' }}>{{ __('معروض ونشط للبيع (Active)') }}</option>
-                        <option value="sold" {{ old('status', $listing->status) === 'sold' ? 'selected' : '' }}>{{ __('تم البيع بنجاح (Sold)') }}</option>
+                        <option value="active" {{ old('status', $listing->status) === 'active' ? 'selected' : '' }}>{{ __('معروض ونشط (Active)') }}</option>
+                        <option value="sold" {{ old('status', $listing->status) === 'sold' ? 'selected' : '' }}>{{ __($listing->done_label) }} (Sold)</option>
                         <option value="pending" {{ old('status', $listing->status) === 'pending' ? 'selected' : '' }}>{{ __('موقف مؤقتاً (Pending)') }}</option>
                     </select>
                 </div>
                     @endif
 
                 <!-- Condition -->
-                <div class="md:col-span-2">
+                <div class="md:col-span-2" id="conditionBox" @if(!$listing->hasCondition()) style="display:none" @endif>
                     <label class="block text-xs font-bold text-slate-700 mb-2">{{ __('حالة القطعة (الجديد أو المستعمل)') }}</label>
                     <div class="grid grid-cols-2 gap-4">
                         <label class="flex items-center p-3 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50">
@@ -235,5 +235,22 @@
 </script>
 @endpush
 
+@push('scripts')
+<script>
+    (function () {
+        const conditionTypes = @json(\App\Models\Listing::CONDITION_TYPES);
+        const noConditionCategories = @json(\App\Models\Listing::NO_CONDITION_CATEGORIES);
+        const category = document.getElementById('editCategory');
+        function toggle() {
+            const type = document.querySelector('input[name="listing_type"]:checked')?.value || 'sale';
+            const slug = category.options[category.selectedIndex]?.dataset.slug || '';
+            document.getElementById('conditionBox').style.display =
+                conditionTypes.includes(type) && !noConditionCategories.includes(slug) ? '' : 'none';
+        }
+        document.querySelectorAll('input[name="listing_type"]').forEach(r => r.addEventListener('change', toggle));
+        category.addEventListener('change', toggle);
+    })();
+</script>
+@endpush
 @endsection
 

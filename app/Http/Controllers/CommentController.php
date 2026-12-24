@@ -35,7 +35,7 @@ class CommentController extends Controller
             if ($request->wantsJson()) {
                 return response()->json(['error' => __('التعليقات مغلقة على هذه السلعة')], 403);
             }
-            return back()->with('error', __('التعليقات مغلقة على هذه السلعة من قبل البائع.'));
+            return back()->with('error', __('التعليقات مغلقة على هذا الإعلان من قبل صاحبه.'));
         }
 
         if (\App\Services\ModerationService::hasBlocked($listing->user_id, Auth::id())) {

@@ -52,7 +52,9 @@
                                     {{ $item->category->name_ar ?? '-' }}
                                 </td>
                                 <td class="p-3.5">
-                                    @if($item->condition === 'new')
+                                    @if(!$item->hasCondition())
+                                        <span class="bg-slate-100 text-slate-700 text-[10px] font-bold px-2 py-0.5 rounded">{{ __($item->listing_type_label) }}</span>
+                                    @elseif($item->condition === 'new')
                                         <span class="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded">{{ __('جديد') }}</span>
                                     @else
                                         <span class="bg-blue-100 text-blue-800 text-[10px] font-bold px-2 py-0.5 rounded">{{ __('مستعمل') }}</span>

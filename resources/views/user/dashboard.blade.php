@@ -70,7 +70,7 @@
             <span class="text-xl font-black text-emerald-600">{{ number_format($counts['active']) }}</span>
         </div>
         <div class="bg-white p-4 rounded-2xl border border-slate-200/80 text-center">
-            <span class="text-xs text-blue-600 font-bold block mb-1">{{ __('تم بيعها بنجاح') }}</span>
+            <span class="text-xs text-blue-600 font-bold block mb-1">{{ __('صفقات مكتملة') }}</span>
             <span class="text-xl font-black text-blue-600">{{ number_format($counts['sold']) }}</span>
         </div>
         <div class="bg-white p-4 rounded-2xl border border-slate-200/80 text-center">
@@ -143,16 +143,7 @@
                                         </div>
                                     </td>
                                     <td class="p-3.5">
-                                        @if($item->listing_type === 'wanted')
-                                            <span class="bg-amber-100 text-amber-800 text-[10px] font-bold px-2 py-0.5 rounded">{{ __('مطلوب للشراء') }}</span>
-                                        @else
-                                            <span class="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded">{{ __('معروض للبيع') }}</span>
-                                        @endif
-                                        @if($item->job_type)
-                                            <span class="block text-[10px] text-sky-600 font-bold mt-1">
-                                                {{ $item->job_type === 'vacancy' ? __('فرصة عمل') : __('باحث عن عمل') }}
-                                            </span>
-                                        @endif
+                                        <span class="{{ in_array($item->kind, ['wanted', 'rent_wanted', 'job_seek'], true) ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800' }} text-[10px] font-bold px-2 py-0.5 rounded">{{ __($item->listing_type_label) }}</span>
                                     </td>
                                     <td class="p-3.5">
                                         @if($item->status === 'pending')
@@ -160,7 +151,9 @@
                                         @elseif(in_array($item->status, ['rejected', 'hidden']))
                                             <span class="inline-block bg-rose-100 text-rose-900 border border-rose-300 text-[10px] font-bold px-2 py-0.5 rounded">{{ __('مرفوض/مخفي ⚠️') }}</span>
                                         @elseif($item->is_sold)
-                                            <span class="bg-slate-800 text-white text-[10px] font-bold px-2 py-0.5 rounded">{{ __('تم البيع ✓') }}</span>
+                                            <span class="bg-slate-800 text-white text-[10px] font-bold px-2 py-0.5 rounded">{{ __($item->done_label) }} ✓</span>
+                                        @elseif(!$item->hasCondition())
+                                            <span class="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded">{{ __('نشط') }}</span>
                                         @elseif($item->condition === 'new')
                                             <span class="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded">{{ __('جديد') }}</span>
                                         @else
@@ -187,7 +180,7 @@
                                                 @csrf
                                                 <button type="submit" class="text-[11px] font-bold px-2.5 py-1 rounded-lg transition {{ $item->is_sold ? 'bg-slate-100 text-slate-700 hover:bg-slate-200' : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200' }}" title="{{ $item->is_sold ? __('إعادة عرض السلعة') : __('تمييز كـ تم البيع') }}">
                                                     <i class="fa-solid fa-check ml-1"></i>
-                                                    <span>{{ $item->is_sold ? __('إعادة العرض') : __('تم البيع') }}</span>
+                                                    <span>{{ $item->is_sold ? __('إعادة العرض') : __($item->done_label) }}</span>
                                                 </button>
                                             </form>
 
@@ -287,7 +280,7 @@
                                         {{ $followed->name }}
                                     </a>
                                     <span class="text-[10px] text-slate-500 block mt-0.5">
-                                        {{ $followed->listings_count }} {{ __('سلعة معروضة') }}
+                                        {{ __('عدد الإعلانات') }}: {{ $followed->listings_count }}
                                     </span>
                                 </div>
                             </div>
