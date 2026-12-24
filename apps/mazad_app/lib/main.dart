@@ -85,7 +85,7 @@ class AppConfig {
   static String heroSubtitle = 'السوق السوري المفتوح لبيع وشراء كافة السلع والسيارات والعقارات والوظائف';
   static String developerName = 'أحمد محسن العلي';
   static String developerUrl = 'https://ahmadinsights.online';
-  static const String localAppVersion = '1.3.3+7';
+  static const String localAppVersion = '1.3.4+8';
   static String appVersion = localAppVersion;
   static const String defaultTermsText =
       'تعليمات وشروط استخدام منصة صفقه Safqah:\n\n'
@@ -1953,9 +1953,9 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
                 const SizedBox(width: 6),
                 _buildTypePill(tr('🔍 شراء'), 'wanted', color: AppColors.purple),
                 const SizedBox(width: 6),
-                _buildTypePill(tr('🔑 تأجير'), 'rent', color: Colors.teal),
+                _buildTypePill(tr('🔑 معروض للإيجار'), 'rent', color: Colors.teal),
                 const SizedBox(width: 6),
-                _buildTypePill(tr('🏠 استئجار'), 'rent_wanted', color: Colors.indigo),
+                _buildTypePill(tr('🏠 طلبات الإيجار'), 'rent_wanted', color: Colors.indigo),
                 const SizedBox(width: 6),
                 _buildTypePill(tr('👔 بحث عن وظيفة'), 'job_seek', color: const Color(0xFF4F46E5)),
                 const SizedBox(width: 6),
@@ -6482,7 +6482,7 @@ class _EditListingScreenState extends State<EditListingScreen> {
             children: [
               Expanded(
                 child: ChoiceChip(
-                  label: Text(tr('🔑 معروض للإيجار')),
+                  label: Text(tr('🔑 أعرض للإيجار')),
                   selected: _listingType == 'rent',
                   selectedColor: Colors.teal,
                   labelStyle: TextStyle(color: _listingType == 'rent' ? Colors.white : Colors.black87, fontSize: 11),
@@ -6492,7 +6492,7 @@ class _EditListingScreenState extends State<EditListingScreen> {
               const SizedBox(width: 6),
               Expanded(
                 child: ChoiceChip(
-                  label: Text(tr('🏠 مطلوب للاستئجار')),
+                  label: Text(tr('🏠 أبحث عن إيجار')),
                   selected: _listingType == 'rent_wanted',
                   selectedColor: Colors.indigo,
                   labelStyle: TextStyle(color: _listingType == 'rent_wanted' ? Colors.white : Colors.black87, fontSize: 11),

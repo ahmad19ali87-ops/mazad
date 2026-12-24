@@ -543,4 +543,11 @@ const Map<String, String> kEn = {
   'عدد الإعلانات: {0}': 'Listings: {0}',
   'تمييز كـ «{0}»': 'Mark as “{0}”',
   'يرجى تسجيل الدخول أولاً لحفظ الإعلان في المفضلة': 'Please sign in first to save this listing',
+  'أعرض للإيجار': 'Offer for rent',
+  'أبحث عن إيجار': 'Looking to rent',
+  'عندي عقار أو سيارة أو معدات وأريد تأجيرها': 'I have a property, car or equipment to rent out',
+  'أريد أن أستأجر شقة أو محلاً أو سيارة': 'I want to rent an apartment, shop or car',
+  '🏠 طلبات الإيجار': '🏠 Rental requests',
+  '🔑 أعرض للإيجار': '🔑 Offer for rent',
+  '🏠 أبحث عن إيجار': '🏠 Looking to rent',
 };
