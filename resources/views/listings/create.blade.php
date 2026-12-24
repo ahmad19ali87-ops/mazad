@@ -485,7 +485,7 @@
             titleLabel: 'عنوان العقار أو السلعة المعروضة للإيجار *',
             titlePlaceholder: 'مثال: شقة مفروشة للإيجار في المالكي 3 غرف وصالون...',
             priceLabel: 'قيمة الإيجار المطلوب *',
-            showCondition: true,
+            showCondition: false,
             requireImages: true,
             imageHint: 'ارفع صورة واحدة على الأقل للعقار أو الشيء المعروض للإيجار.',
             fields: [
@@ -596,7 +596,8 @@
         document.getElementById('titleLabel').textContent = tx(meta.titleLabel);
         document.getElementById('titleInput').placeholder = tx(meta.titlePlaceholder);
         document.getElementById('priceLabel').textContent = tx(meta.priceLabel);
-        document.getElementById('conditionBox').style.display = meta.showCondition ? 'block' : 'none';
+        const noConditionCategories = @json(\App\Models\Listing::NO_CONDITION_CATEGORIES);
+        document.getElementById('conditionBox').style.display = meta.showCondition && !noConditionCategories.includes(catSlug) ? 'block' : 'none';
         document.getElementById('step3ImageHint').textContent = tx(meta.imageHint);
         document.getElementById('imagesInput').required = meta.requireImages;
 

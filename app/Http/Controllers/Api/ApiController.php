@@ -418,7 +418,7 @@ class ApiController extends Controller
 
         // Condition: 'new' vs 'used' (الجديد من القديم)
         if ($request->filled('condition') && in_array($request->condition, ['new', 'used'])) {
-            $query->where('condition', $request->condition);
+            $query->ofCondition($request->condition);
         }
 
         // Listing Type: 'sale', 'wanted', 'rent', 'rent_wanted', 'job_seek', 'job_offer'
@@ -1128,7 +1128,7 @@ if (!$user && $googleId) {
             'success' => true,
             'is_sold' => $listing->is_sold,
             'status' => $listing->status,
-            'message' => $listing->is_sold ? 'تم تمييز السلعة كـ "تم البيع"' : 'تمت إعادة عرض السلعة',
+            'message' => $listing->is_sold ? 'تم تمييز الإعلان كـ "' . $listing->done_label . '"' : 'تمت إعادة عرض الإعلان',
         ]);
     }
 

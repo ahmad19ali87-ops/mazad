@@ -48,8 +48,8 @@ class HomeController extends Controller
         // Stats
         $counts = [
             'total' => Listing::where('status', 'active')->count(),
-            'new' => Listing::where('status', 'active')->where('condition', 'new')->count(),
-            'used' => Listing::where('status', 'active')->where('condition', 'used')->count(),
+            'new' => Listing::where('status', 'active')->ofCondition('new')->count(),
+            'used' => Listing::where('status', 'active')->ofCondition('used')->count(),
             'sellers' => User::where('role', 'seller')->count(),
         ];
 

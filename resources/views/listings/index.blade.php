@@ -8,19 +8,34 @@
 
 @section('content')
 
+@php
+    $typeFilter = (string) request('listing_type');
+    $showCondition = in_array($typeFilter, ['', 'sale', 'wanted'], true)
+        && !in_array(request('category'), \App\Models\Listing::NO_CONDITION_CATEGORIES, true);
+    $countPhrase = match ($typeFilter) {
+        'sale' => __('عدد إعلانات البيع'),
+        'wanted' => __('عدد طلبات الشراء'),
+        'rent' => __('عدد إعلانات الإيجار'),
+        'rent_wanted' => __('عدد طلبات الاستئجار'),
+        'job_offer' => __('عدد فرص العمل'),
+        'job_seek' => __('عدد الباحثين عن عمل'),
+        default => __('عدد الإعلانات'),
+    };
+@endphp
+
 <!-- Header Breadcrumb & Quick Title -->
 <div class="bg-white border-b border-slate-200 py-4">
     <div class="max-w-7xl mx-auto px-4 flex flex-wrap justify-between items-center gap-2">
         <div>
-            <h1 class="text-xl md:text-2xl font-black text-slate-900">{{ __('سوق السلع والمعروضات') }}</h1>
+            <h1 class="text-xl md:text-2xl font-black text-slate-900">{{ __('سوق الإعلانات') }}</h1>
             <p class="text-xs text-slate-500 mt-0.5">
-                {{ __('تصفح وبحث متقدم بين السلع الجديدة والمستعملة في كافة المحافظات') }}
+                {{ __('تصفح وبحث متقدم في إعلانات البيع والشراء والإيجار والوظائف في كافة المحافظات') }}
             </p>
         </div>
         <div class="text-xs text-slate-500 flex items-center gap-1.5">
             <a href="{{ route('home') }}" class="hover:text-brand-500">{{ __('الرئيسية') }}</a>
             <span>/</span>
-            <span class="text-slate-800 font-bold">{{ __('كافة السلع') }}</span>
+            <span class="text-slate-800 font-bold">{{ __('كافة الإعلانات') }}</span>
         </div>
     </div>
 </div>
@@ -72,9 +87,34 @@
                                     {{ __('مطلوب') }}
                                 </div>
                             </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="listing_type" value="rent" {{ request('listing_type') == 'rent' ? 'checked' : '' }} class="peer hidden" onchange="this.form.submit()">
+                                <div class="py-1.5 rounded-lg text-slate-600 peer-checked:bg-teal-600 peer-checked:text-white peer-checked:shadow-sm transition">
+                                    {{ __('للإيجار') }}
+                                </div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="listing_type" value="rent_wanted" {{ request('listing_type') == 'rent_wanted' ? 'checked' : '' }} class="peer hidden" onchange="this.form.submit()">
+                                <div class="py-1.5 rounded-lg text-slate-600 peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:shadow-sm transition">
+                                    {{ __('استئجار') }}
+                                </div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="listing_type" value="job_offer" {{ request('listing_type') == 'job_offer' ? 'checked' : '' }} class="peer hidden" onchange="this.form.submit()">
+                                <div class="py-1.5 rounded-lg text-slate-600 peer-checked:bg-orange-600 peer-checked:text-white peer-checked:shadow-sm transition">
+                                    {{ __('وظائف') }}
+                                </div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="listing_type" value="job_seek" {{ request('listing_type') == 'job_seek' ? 'checked' : '' }} class="peer hidden" onchange="this.form.submit()">
+                                <div class="py-1.5 rounded-lg text-slate-600 peer-checked:bg-sky-600 peer-checked:text-white peer-checked:shadow-sm transition">
+                                    {{ __('باحث عن عمل') }}
+                                </div>
+                            </label>
                         </div>
                     </div>
 
+                    @if($showCondition)
                     <!-- Condition: New vs Used (الجديد من القديم) -->
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1.5">{{ __('حالة السلعة') }}</label>
@@ -99,6 +139,7 @@
                             </label>
                         </div>
                     </div>
+                    @endif
 
                     <!-- Category -->
                     <div>
@@ -164,16 +205,18 @@
             <!-- Active Filters & Count Header -->
             <div class="bg-white p-4 rounded-2xl border border-slate-200 flex flex-wrap justify-between items-center gap-3 mb-6 shadow-sm">
                 <div class="text-xs text-slate-600">
-                    {{ __('تم العثور على') }} <strong class="text-slate-900 font-black">{{ $listings->total() }}</strong> {{ __('سلعة متاحة للبيع') }}
+                    {{ $countPhrase }}: <strong class="text-slate-900 font-black">{{ $listings->total() }}</strong>
                 </div>
 
                 <!-- Condition Filter Pills -->
+                @if($showCondition)
                 <div class="flex items-center gap-2">
                     <span class="text-xs text-slate-600">{{ __('عرض:') }}</span>
                     <a href="{{ request()->fullUrlWithQuery(['condition' => null]) }}" class="px-2.5 py-1 rounded-lg text-xs font-bold {{ !request('condition') ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700' }}">{{ __('الكل') }}</a>
                     <a href="{{ request()->fullUrlWithQuery(['condition' => 'new']) }}" class="px-2.5 py-1 rounded-lg text-xs font-bold {{ request('condition') == 'new' ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-700' }}">{{ __('جديد') }}</a>
                     <a href="{{ request()->fullUrlWithQuery(['condition' => 'used']) }}" class="px-2.5 py-1 rounded-lg text-xs font-bold {{ request('condition') == 'used' ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-700' }}">{{ __('مستعمل') }}</a>
                 </div>
+                @endif
             </div>
 
             <!-- Listings Grid -->
@@ -195,7 +238,7 @@
                     </div>
                     <h3 class="text-base font-black text-slate-800 mb-1">{{ __('لم يتم العثور على نتائج') }}</h3>
                     <p class="text-xs text-slate-500 max-w-md mx-auto mb-6">
-                        {{ __('لم نجد أي سلع تطابق معايير البحث الحالية. جرب تغيير المحافظة أو تخفيف شروط البحث.') }}
+                        {{ __('لم نجد أي إعلانات تطابق معايير البحث الحالية. جرب تغيير المحافظة أو تخفيف شروط البحث.') }}
                     </p>
                     <a href="{{ route('listings.index') }}" class="bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold px-5 py-2.5 rounded-xl transition shadow">
                         {{ __('إعادة ضبط البحث') }}

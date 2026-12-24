@@ -16,6 +16,10 @@ class Listing extends Model
 {
     use HasFactory, HidesBlockedAuthors, SoftDeletes;
 
+    /** أغراض وأقسام لا معنى فيها لحالة «جديد/مستعمل» إلا للبيع والشراء. */
+    public const CONDITION_TYPES = ['sale', 'wanted'];
+    public const NO_CONDITION_CATEGORIES = ['services-jobs', 'jobs-employment', 'animals-pets'];
+
     protected $fillable = [
         'user_id',
         'category_id',
@@ -87,6 +91,14 @@ class Listing extends Model
     protected static function booted()
     {
         static::saving(function ($listing) {
+            // نوع الوظيفة يتبع نوع الإعلان، كي لا يبقى قديماً بعد تغيير النوع
+            if ($listing->isDirty('listing_type')) {
+                $jobType = ['job_seek' => 'seeker', 'job_offer' => 'vacancy'][$listing->listing_type] ?? null;
+                if ($jobType || $listing->exists) {
+                    $listing->job_type = $jobType;
+                }
+            }
+
             if ($listing->isDirty('status') && $listing->status !== 'pending') {
                 $listing->owner_paused = false;
             }
@@ -185,14 +197,58 @@ class Listing extends Model
         return $query->where('is_featured', true);
     }
 
+    /** الغرض الفعلي للإعلان (يراعي الإعلانات القديمة التي حُدّدت وظيفتها بـ job_type فقط). */
+    public function getKindAttribute(): string
+    {
+        if (in_array($this->listing_type, ['job_seek', 'job_offer'], true)) {
+            return $this->listing_type;
+        }
+
+        return match ($this->job_type) {
+            'seeker' => 'job_seek',
+            'vacancy' => 'job_offer',
+            default => $this->listing_type ?: 'sale',
+        };
+    }
+
     public function getListingTypeLabelAttribute(): string
     {
-        return match ($this->listing_type) {
+        return match ($this->kind) {
             'wanted' => 'مطلوب للشراء',
             'rent' => 'معروض للإيجار',
             'rent_wanted' => 'مطلوب للاستئجار',
+            'job_seek' => 'باحث عن وظيفة',
+            'job_offer' => 'عرض عمل / وظيفة',
             default => 'معروض للبيع',
         };
+    }
+
+    /** عبارة إغلاق الإعلان بحسب غرضه (بدل «تم البيع» للجميع). */
+    public function getDoneLabelAttribute(): string
+    {
+        return match ($this->kind) {
+            'wanted' => 'تم الشراء',
+            'rent' => 'تم التأجير',
+            'rent_wanted' => 'تم الاستئجار',
+            'job_seek' => 'تم الحصول على عمل',
+            'job_offer' => 'تم التوظيف',
+            default => 'تم البيع',
+        };
+    }
+
+    public function hasCondition(): bool
+    {
+        return in_array($this->kind, self::CONDITION_TYPES, true)
+            && !in_array($this->category?->slug, self::NO_CONDITION_CATEGORIES, true);
+    }
+
+    /** فلتر «جديد/مستعمل»: يقتصر على الإعلانات التي لها حالة. */
+    public function scopeOfCondition($query, string $condition)
+    {
+        return $query->where('condition', $condition)
+            ->whereNull('job_type')
+            ->where(fn ($q) => $q->whereNull('listing_type')->orWhereIn('listing_type', self::CONDITION_TYPES))
+            ->whereDoesntHave('category', fn ($q) => $q->whereIn('slug', self::NO_CONDITION_CATEGORIES));
     }
 
     public function getFormattedPriceAttribute(): string

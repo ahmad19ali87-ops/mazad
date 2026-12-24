@@ -1,4 +1,5 @@
 import 'i18n/l10n.dart';
+import 'listing_purpose.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -83,7 +84,7 @@ class AppConfig {
   static String heroSubtitle = 'السوق السوري المفتوح لبيع وشراء كافة السلع والسيارات والعقارات والوظائف';
   static String developerName = 'أحمد محسن العلي';
   static String developerUrl = 'https://ahmadinsights.online';
-  static const String localAppVersion = '1.3.1+5';
+  static const String localAppVersion = '1.3.2+6';
   static String appVersion = localAppVersion;
   static const String defaultTermsText =
       'تعليمات وشروط استخدام منصة صفقه Safqah:\n\n'
@@ -1866,7 +1867,7 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
       children: [
         ShellSubHeader(
           title: nameOf(_currentCategory) ?? tr('القسم'),
-          subtitle: tr('{0} إعلان متاح', [_listings.length]),
+          subtitle: tr('عدد الإعلانات: {0}', [_listings.length]),
           actions: [
             IconButton(
               icon: const Icon(Icons.refresh_rounded, size: 20, color: AppColors.maroon),
@@ -1944,10 +1945,12 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
                 _buildTypePill(tr('👔 بحث عن وظيفة'), 'job_seek', color: const Color(0xFF4F46E5)),
                 const SizedBox(width: 6),
                 _buildTypePill(tr('💼 عرض عمل'), 'job_offer', color: Colors.deepOrange),
-                const SizedBox(width: 10),
-                _buildConditionPill(tr('جديد'), 'new', color: AppColors.emerald),
-                const SizedBox(width: 6),
-                _buildConditionPill(tr('مستعمل'), 'used', color: AppColors.blue),
+                if (_showConditionFilter) ...[
+                  const SizedBox(width: 10),
+                  _buildConditionPill(tr('جديد'), 'new', color: AppColors.emerald),
+                  const SizedBox(width: 6),
+                  _buildConditionPill(tr('مستعمل'), 'used', color: AppColors.blue),
+                ],
               ],
             ),
           ),
@@ -1998,11 +2001,18 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
     );
   }
 
+  bool get _showConditionFilter =>
+      (_selectedListingType.isEmpty || conditionTypes.contains(_selectedListingType)) &&
+      !noConditionCategories.contains(_currentCategory['slug']);
+
   Widget _buildTypePill(String label, String val, {Color? color}) {
     final isSel = _selectedListingType == val;
     return GestureDetector(
       onTap: () {
-        setState(() => _selectedListingType = val);
+        setState(() {
+          _selectedListingType = val;
+          if (!_showConditionFilter) _selectedCondition = '';
+        });
         _fetchCategoryListings();
       },
       child: Container(
@@ -2103,7 +2113,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
   Future<void> _toggleFavorite() async {
     if (!AppState.isLoggedIn) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(tr('يرجى تسجيل الدخول أولاً لحفظ السلعة في المفضلة'))),
+        SnackBar(content: Text(tr('يرجى تسجيل الدخول أولاً لحفظ الإعلان في المفضلة'))),
       );
       return;
     }
@@ -2380,7 +2390,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
     }
 
     final isNew = _listing!['condition'] == 'new';
-    final listingType = _listing!['listing_type']?.toString() ?? 'sale';
+    final listingType = listingKind(_listing!);
     final isWanted = listingType == 'wanted';
     final isRentWanted = listingType == 'rent_wanted';
     final isJobType = listingType == 'job_seek' || listingType == 'job_offer';
@@ -2497,7 +2507,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                       Icon(Icons.check_circle_rounded, color: Colors.white, size: 18),
                       SizedBox(width: 8),
                       Text(
-                        tr('تم البيع وإتمام الصفقة بنجاح - الإعلان غير متاح حالياً'),
+                        '${doneLabel(_listing!)} - ${tr('الإعلان لم يعد متاحاً')}',
                         style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12),
                       ),
                     ],
@@ -2560,7 +2570,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                             style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
                           ),
                         ),
-                        if (!isJobType && !isRentWanted)
+                        if (hasCondition(_listing!))
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                             decoration: BoxDecoration(
@@ -2666,7 +2676,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                               child: ElevatedButton.icon(
                                 onPressed: _toggleSoldStatus,
                                 icon: Icon(isSold ? Icons.replay_rounded : Icons.check_circle_outline_rounded, size: 15),
-                                label: Text(isSold ? tr('إعادة العرض') : tr('تمييز كـ تم البيع'), style: const TextStyle(fontSize: 11)),
+                                label: Text(isSold ? tr('إعادة العرض') : tr('تمييز كـ «{0}»', [doneLabel(_listing!)]), style: const TextStyle(fontSize: 11)),
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: isSold ? AppColors.emerald : Colors.brown,
                                   foregroundColor: Colors.white,
@@ -3754,7 +3764,7 @@ class _UserDashboardScreenState extends State<UserDashboardScreen> {
                           child: Row(
                             children: [
                               _buildStatItem(tr('إعلاناتي'), '${counts['total_listings'] ?? 0}', Icons.inventory_2_outlined),
-                              _buildStatItem(tr('تم بيعها'), '${counts['sold_listings'] ?? 0}', Icons.check_circle_outline, color: AppColors.emerald),
+                              _buildStatItem(tr('صفقات مكتملة'), '${counts['sold_listings'] ?? 0}', Icons.check_circle_outline, color: AppColors.emerald),
                               _buildStatItem(tr('طلبات شراء'), '${counts['wanted_listings'] ?? 0}', Icons.search_rounded, color: AppColors.purple),
                               _buildStatItem(tr('أتابعهم'), '${counts['following_count'] ?? 0}', Icons.people_outline, color: AppColors.blue),
                             ],
@@ -3987,7 +3997,7 @@ class _UserDashboardScreenState extends State<UserDashboardScreen> {
                                             ),
                                             const SizedBox(height: 4),
                                             Text(
-                                              isSold ? tr('الحالة: تم البيع وإغلاق العرض ✅') : tr('الحالة: معروض نشط 🟢'),
+                                              isSold ? '${doneLabel(item)} ✅' : tr('الحالة: معروض نشط 🟢'),
                                               style: TextStyle(fontSize: 11, color: isSold ? Colors.red : Colors.green),
                                             ),
                                             const Divider(height: 16),
@@ -4001,7 +4011,7 @@ class _UserDashboardScreenState extends State<UserDashboardScreen> {
                                                       foregroundColor: Colors.white,
                                                       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
                                                     ),
-                                                    child: Text(isSold ? tr('إعادة العرض') : tr('تمييز تم البيع'), style: const TextStyle(fontSize: 10)),
+                                                    child: Text(isSold ? tr('إعادة العرض') : doneLabel(item), style: const TextStyle(fontSize: 10)),
                                                   ),
                                                 ),
                                                 const SizedBox(width: 6),
@@ -6057,7 +6067,7 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
                                                 borderRadius: BorderRadius.circular(4),
                                               ),
                                               child: Text(
-                                                isSold ? tr('تم البيع وإغلاق الطلب ✅') : tr('معروض نشط 🟢'),
+                                                isSold ? '${doneLabel(item)} ✅' : tr('معروض نشط 🟢'),
                                                 style: TextStyle(
                                                   fontSize: 10,
                                                   fontWeight: FontWeight.bold,
@@ -6094,7 +6104,7 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
                                   child: OutlinedButton.icon(
                                     onPressed: () => _toggleSold(item['id']),
                                     icon: Icon(isSold ? Icons.replay : Icons.check_circle_outline, size: 14),
-                                    label: Text(isSold ? tr('إعادة العرض') : tr('تمييز تم البيع'), style: const TextStyle(fontSize: 11)),
+                                    label: Text(isSold ? tr('إعادة العرض') : doneLabel(item), style: const TextStyle(fontSize: 11)),
                                     style: OutlinedButton.styleFrom(
                                       foregroundColor: isSold ? AppColors.emerald : Colors.brown,
                                       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
@@ -6543,30 +6553,32 @@ class _EditListingScreenState extends State<EditListingScreen> {
           ],
 
           // Condition: new vs used
-          Row(
-            children: [
-              Expanded(
-                child: ChoiceChip(
-                  label: Text(tr('جديد بالكرتونة')),
-                  selected: _condition == 'new',
-                  selectedColor: AppColors.emerald,
-                  labelStyle: TextStyle(color: _condition == 'new' ? Colors.white : Colors.black87, fontSize: 11),
-                  onSelected: (_) => setState(() => _condition = 'new'),
+          if (conditionApplies(_listingType, selectedCat['slug']?.toString())) ...[
+            Row(
+              children: [
+                Expanded(
+                  child: ChoiceChip(
+                    label: Text(tr('جديد بالكرتونة')),
+                    selected: _condition == 'new',
+                    selectedColor: AppColors.emerald,
+                    labelStyle: TextStyle(color: _condition == 'new' ? Colors.white : Colors.black87, fontSize: 11),
+                    onSelected: (_) => setState(() => _condition = 'new'),
+                  ),
                 ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: ChoiceChip(
-                  label: Text(tr('مستعمل بحالة جيدة')),
-                  selected: _condition == 'used',
-                  selectedColor: AppColors.blue,
-                  labelStyle: TextStyle(color: _condition == 'used' ? Colors.white : Colors.black87, fontSize: 11),
-                  onSelected: (_) => setState(() => _condition = 'used'),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: ChoiceChip(
+                    label: Text(tr('مستعمل بحالة جيدة')),
+                    selected: _condition == 'used',
+                    selectedColor: AppColors.blue,
+                    labelStyle: TextStyle(color: _condition == 'used' ? Colors.white : Colors.black87, fontSize: 11),
+                    onSelected: (_) => setState(() => _condition = 'used'),
+                  ),
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
+              ],
+            ),
+            const SizedBox(height: 14),
+          ],
 
           // Price & Currency
           Row(

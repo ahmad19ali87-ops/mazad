@@ -17,7 +17,7 @@
         <div class="absolute top-2.5 right-2.5 flex flex-col gap-1">
             @if($listing->is_sold)
                 <span class="bg-slate-900/90 text-white text-[10px] font-black px-2.5 py-1 rounded-lg shadow-sm">
-                    {{ __('تم البيع ✓') }}
+                    {{ __($listing->done_label) }} ✓
                 </span>
             @endif
 
@@ -27,19 +27,21 @@
                 </span>
             @endif
 
-            @if($listing->condition === 'new')
-                <span class="bg-emerald-600 text-white text-[10px] font-black px-2.5 py-1 rounded-lg shadow-sm flex items-center gap-1">
-                    <i class="fa-solid fa-sparkles text-[9px]"></i> {{ __('جديد') }}
-                </span>
-            @elseif(!$listing->job_type)
-                <span class="bg-blue-600 text-white text-[10px] font-black px-2.5 py-1 rounded-lg shadow-sm flex items-center gap-1">
-                    <i class="fa-solid fa-clock-rotate-left text-[9px]"></i> {{ __('مستعمل') }}
-                </span>
+            @if($listing->hasCondition())
+                @if($listing->condition === 'new')
+                    <span class="bg-emerald-600 text-white text-[10px] font-black px-2.5 py-1 rounded-lg shadow-sm flex items-center gap-1">
+                        <i class="fa-solid fa-sparkles text-[9px]"></i> {{ __('جديد') }}
+                    </span>
+                @else
+                    <span class="bg-blue-600 text-white text-[10px] font-black px-2.5 py-1 rounded-lg shadow-sm flex items-center gap-1">
+                        <i class="fa-solid fa-clock-rotate-left text-[9px]"></i> {{ __('مستعمل') }}
+                    </span>
+                @endif
             @endif
 
-            @if($listing->job_type)
+            @if(in_array($listing->kind, ['rent', 'rent_wanted', 'job_seek', 'job_offer'], true))
                 <span class="bg-sky-600 text-white text-[10px] font-black px-2 py-0.5 rounded-lg shadow-sm">
-                    {{ $listing->job_type === 'vacancy' ? __('فرصة عمل') : __('سيرة ذاتية') }}
+                    {{ __($listing->listing_type_label) }}
                 </span>
             @endif
 
