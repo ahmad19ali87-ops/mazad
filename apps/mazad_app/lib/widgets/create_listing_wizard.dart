@@ -495,7 +495,7 @@ class _CreateListingWizardViewState extends State<CreateListingWizardView> {
                     color: Colors.grey.shade100,
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: Icon((L10n.en ? Icons.arrow_back_rounded : Icons.arrow_forward_rounded), size: 18, color: maroon),
+                  child: Icon(Icons.arrow_back_rounded, size: 18, color: maroon),
                 ),
               ),
               const SizedBox(width: 10),
@@ -640,7 +640,7 @@ class _CreateListingWizardViewState extends State<CreateListingWizardView> {
             }
             setState(() => _step = 2);
           },
-          icon: Icon(L10n.en ? Icons.arrow_forward_rounded : Icons.arrow_back_rounded),
+          icon: Icon(Icons.arrow_forward_rounded),
           label: Text(tr('التالي: اختيار القسم والتفاصيل'), style: TextStyle(fontWeight: FontWeight.bold)),
           style: ElevatedButton.styleFrom(
             backgroundColor: maroon,
@@ -973,7 +973,7 @@ class _CreateListingWizardViewState extends State<CreateListingWizardView> {
               flex: 2,
               child: ElevatedButton.icon(
                 onPressed: _onNextFromStep2,
-                icon: Icon(L10n.en ? Icons.arrow_forward_rounded : Icons.arrow_back_rounded),
+                icon: Icon(Icons.arrow_forward_rounded),
                 label: Text(tr('التالي: الصور والموافقة'), style: TextStyle(fontWeight: FontWeight.bold)),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: maroon,

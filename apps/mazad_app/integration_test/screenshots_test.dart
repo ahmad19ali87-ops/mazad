@@ -45,7 +45,9 @@ void main() {
     await shot('04_listing_page', () async {
       Navigator.of(tester.element(find.byType(MoreMenuSheet))).pop();
       await wait(2);
-      await tester.tap(find.descendant(of: find.byType(AutoScrollStrip), matching: find.byType(InkWell)).first);
+      // الشريط يتحرك وحده، فنضغط أول بطاقة ظاهرة على الشاشة
+      final cards = find.descendant(of: find.byType(AutoScrollStrip), matching: find.byType(InkWell));
+      await tester.tap(cards.hitTestable().first);
       await wait(6);
     });
     await shot('05_listing_scrolled', () => scroll(-500));

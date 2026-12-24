@@ -52,7 +52,7 @@ class PrivacyPolicyView extends StatelessWidget {
                 child: Container(
                   padding: const EdgeInsets.all(6),
                   decoration: BoxDecoration(color: Colors.grey.shade100, borderRadius: BorderRadius.circular(8)),
-                  child: Icon((L10n.en ? Icons.arrow_back_rounded : Icons.arrow_forward_rounded), size: 18, color: maroon),
+                  child: Icon(Icons.arrow_back_rounded, size: 18, color: maroon),
                 ),
               ),
               const SizedBox(width: 10),
@@ -274,7 +274,7 @@ class _NotificationsViewState extends State<NotificationsView> {
                 child: Container(
                   padding: const EdgeInsets.all(6),
                   decoration: BoxDecoration(color: Colors.grey.shade100, borderRadius: BorderRadius.circular(8)),
-                  child: Icon((L10n.en ? Icons.arrow_back_rounded : Icons.arrow_forward_rounded), size: 18, color: maroon),
+                  child: Icon(Icons.arrow_back_rounded, size: 18, color: maroon),
                 ),
               ),
               const SizedBox(width: 10),
