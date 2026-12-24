@@ -17,6 +17,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:share_plus/share_plus.dart';
 import 'services/resilient_api.dart';
 import 'widgets/shimmer_cards.dart';
+import 'widgets/shell_ads.dart';
 import 'widgets/listing_card.dart';
 import 'widgets/create_listing_wizard.dart';
 import 'widgets/privacy_and_notifications.dart';
@@ -84,7 +85,7 @@ class AppConfig {
   static String heroSubtitle = 'السوق السوري المفتوح لبيع وشراء كافة السلع والسيارات والعقارات والوظائف';
   static String developerName = 'أحمد محسن العلي';
   static String developerUrl = 'https://ahmadinsights.online';
-  static const String localAppVersion = '1.3.2+6';
+  static const String localAppVersion = '1.3.3+7';
   static String appVersion = localAppVersion;
   static const String defaultTermsText =
       'تعليمات وشروط استخدام منصة صفقه Safqah:\n\n'
@@ -1192,23 +1193,20 @@ Future<void> _handleListingDeepLink(Uri uri) async {
                 ),
               ),
 
-            // Persistent Sponsored Ad Banner (stays fixed across all pages!)
-            if (_banners.isNotEmpty)
-              BannerCarousel(
-                banners: _banners,
-                onListingTap: _openListingDetail,
-              ),
-
-            // Persistent Featured VIP Section right below Sponsored Banners across ALL pages!
-            if (_featuredListings.isNotEmpty)
-              _buildPersistentVipStrip(),
-
-            // Inner Nested Navigator keeping TopBar, Drawer, Banner, VIP Strip & BottomBar 100% FIXED!
+            // الإعلانات تظهر في كل الصفحات وتصعد معها عند التمرير (انظر shell_ads.dart)
             Expanded(
-              child: Navigator(
-                key: _innerNavKey,
-                onGenerateRoute: (_) => MaterialPageRoute(
-                  builder: (_) => _buildHomeCategoriesView(),
+              child: ShellAdsScope(
+                header: _buildShellAds(),
+                child: Builder(
+                  builder: (ctx) => Theme(
+                    data: ShellAdsTransitions.apply(Theme.of(ctx)),
+                    child: Navigator(
+                      key: _innerNavKey,
+                      onGenerateRoute: (_) => MaterialPageRoute(
+                        builder: (_) => _buildHomeCategoriesView(),
+                      ),
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -1266,8 +1264,21 @@ Future<void> _handleListingDeepLink(Uri uri) async {
     );
   }
 
-  /// Home Screen View: Search Bar + 3-Column Category Cards ONLY (No Listings on Home Page)
-  Widget _buildPersistentVipStrip() {
+  Widget _buildShellAds() {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (_banners.isNotEmpty)
+          BannerCarousel(
+            banners: _banners,
+            onListingTap: _openListingDetail,
+          ),
+        if (_featuredListings.isNotEmpty) _buildVipStrip(),
+      ],
+    );
+  }
+
+  Widget _buildVipStrip() {
     final formatter = intl.NumberFormat('#,###');
     return Container(
       width: double.infinity,
@@ -1332,7 +1343,10 @@ Future<void> _handleListingDeepLink(Uri uri) async {
           const SizedBox(height: 6),
           SizedBox(
             height: 62,
-            child: ListView.separated(
+            child: AutoScrollStrip(
+              step: 198, // عرض البطاقة + الفراغ
+              builder: (controller) => ListView.separated(
+              controller: controller,
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: 12),
               itemCount: _featuredListings.length,
@@ -1403,6 +1417,7 @@ Future<void> _handleListingDeepLink(Uri uri) async {
                   ),
                 );
               },
+            ),
             ),
           ),
         ],
