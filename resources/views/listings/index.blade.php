@@ -90,13 +90,13 @@
                             <label class="cursor-pointer">
                                 <input type="radio" name="listing_type" value="rent" {{ request('listing_type') == 'rent' ? 'checked' : '' }} class="peer hidden" onchange="this.form.submit()">
                                 <div class="py-1.5 rounded-lg text-slate-600 peer-checked:bg-teal-600 peer-checked:text-white peer-checked:shadow-sm transition">
-                                    {{ __('للإيجار') }}
+                                    {{ __('معروض للإيجار') }}
                                 </div>
                             </label>
                             <label class="cursor-pointer">
                                 <input type="radio" name="listing_type" value="rent_wanted" {{ request('listing_type') == 'rent_wanted' ? 'checked' : '' }} class="peer hidden" onchange="this.form.submit()">
                                 <div class="py-1.5 rounded-lg text-slate-600 peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:shadow-sm transition">
-                                    {{ __('استئجار') }}
+                                    {{ __('طلبات الإيجار') }}
                                 </div>
                             </label>
                             <label class="cursor-pointer">

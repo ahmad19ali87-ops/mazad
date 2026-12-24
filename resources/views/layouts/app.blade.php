@@ -156,10 +156,10 @@
                     <i class="fa-solid fa-globe ml-1"></i>{{ $isEn ? 'العربية' : 'English' }}
                 </a>
                 <a href="{{ route('listings.index', ['condition' => 'new']) }}" class="hover:text-amber-400 transition">
-                    <span class="bg-emerald-600 text-white px-2 py-0.5 rounded text-[10px] font-bold ml-1">{{ __('جديد') }}</span> {{ __('جديد') }}
+                    <span class="bg-emerald-600 text-white px-2 py-0.5 rounded text-[10px] font-bold">{{ __('جديد') }}</span>
                 </a>
                 <a href="{{ route('listings.index', ['condition' => 'used']) }}" class="hover:text-amber-400 transition">
-                    <span class="bg-blue-600 text-white px-2 py-0.5 rounded text-[10px] font-bold ml-1">{{ __('مستعمل') }}</span> {{ __('مستعمل') }}
+                    <span class="bg-blue-600 text-white px-2 py-0.5 rounded text-[10px] font-bold">{{ __('مستعمل') }}</span>
                 </a>
                 <a href="{{ route('wanted.index') }}" class="hover:text-amber-400 transition">
                     <span class="bg-amber-500 text-slate-950 px-2 py-0.5 rounded text-[10px] font-black ml-1">{{ __('مطلوب') }}</span> {{ __('طلبات الشراء') }}

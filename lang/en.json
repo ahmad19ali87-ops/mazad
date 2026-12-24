@@ -898,5 +898,12 @@
   "لوحة إدارة الإعلان (أنت صاحبه)": "Manage your listing",
   "معروض ونشط (Active)": "Listed and active (Active)",
   "وظائف": "Jobs",
-  "يمكنك الاستفسار عن الإعلان ومناقشة صاحبه مباشرة": "Ask about the listing and talk to its owner directly"
+  "يمكنك الاستفسار عن الإعلان ومناقشة صاحبه مباشرة": "Ask about the listing and talk to its owner directly",
+  "أعرض للإيجار": "Offer for rent",
+  "أبحث عن إيجار": "Looking to rent",
+  "عندي عقار أو سيارة أو معدات وأريد تأجيرها": "I have a property, car or equipment to rent out",
+  "أريد أن أستأجر شقة أو محلاً أو سيارة": "I want to rent an apartment, shop or car",
+  "أنا المؤجِّر": "I am the landlord / owner",
+  "أنا المستأجر": "I am the renter",
+  "طلبات الإيجار": "Rental requests"
 }
