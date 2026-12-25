@@ -85,7 +85,7 @@ class AppConfig {
   static String heroSubtitle = 'السوق السوري المفتوح لبيع وشراء كافة السلع والسيارات والعقارات والوظائف';
   static String developerName = 'أحمد محسن العلي';
   static String developerUrl = 'https://ahmadinsights.online';
-  static const String localAppVersion = '1.3.4+8';
+  static const String localAppVersion = '1.3.5+9';
   static String appVersion = localAppVersion;
   static const String defaultTermsText =
       'تعليمات وشروط استخدام منصة صفقه Safqah:\n\n'
@@ -618,7 +618,7 @@ class ShellSubHeader extends StatelessWidget {
                 color: Colors.grey.shade100,
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: Icon((L10n.en ? Icons.arrow_back_rounded : Icons.arrow_forward_rounded), size: 18, color: AppColors.maroon),
+              child: Icon(Icons.arrow_back_rounded, size: 18, color: AppColors.maroon),
             ),
           ),
           const SizedBox(width: 10),
@@ -1035,6 +1035,7 @@ Future<void> _handleListingDeepLink(Uri uri) async {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
+      useSafeArea: true, // لا تدخل القائمة تحت الساعة أو الـ Dynamic Island
       backgroundColor: Colors.transparent,
       builder: (_) => MoreMenuSheet(
         onStateChange: () {
@@ -2894,7 +2895,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                                       ],
                                     ),
                                   ),
-                                  Icon(L10n.en ? Icons.arrow_forward_ios_rounded : Icons.arrow_back_ios_new_rounded, size: 14, color: Colors.grey.shade500),
+                                  Icon(Icons.arrow_forward_ios_rounded, size: 14, color: Colors.grey.shade500),
                                 ],
                               ),
                             ),
@@ -5287,7 +5288,7 @@ class _CategoriesDrawerState extends State<CategoriesDrawer> {
                     ListTile(
                       contentPadding: const EdgeInsets.only(right: 36, left: 16),
                       title: Text(tr('كافة إعلانات هذا القسم'), style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.maroon)),
-                      trailing: Icon(L10n.en ? Icons.arrow_forward_ios : Icons.arrow_back_ios_new, size: 12, color: AppColors.maroon),
+                      trailing: Icon(Icons.arrow_forward_ios, size: 12, color: AppColors.maroon),
                       onTap: () {
                         Navigator.pop(context);
                         widget.onSelectCategory(cat, null);
@@ -5297,7 +5298,7 @@ class _CategoriesDrawerState extends State<CategoriesDrawer> {
                       return ListTile(
                         contentPadding: const EdgeInsets.only(right: 36, left: 16),
                         title: Text(nameOf(s) ?? '', style: const TextStyle(fontSize: 12)),
-                        trailing: Icon(L10n.en ? Icons.arrow_forward_ios : Icons.arrow_back_ios_new, size: 12, color: Colors.grey),
+                        trailing: Icon(Icons.arrow_forward_ios, size: 12, color: Colors.grey),
                         onTap: () {
                           Navigator.pop(context);
                           widget.onSelectCategory(cat, s['id']);
@@ -5458,8 +5459,9 @@ class MoreMenuSheet extends StatelessWidget {
         color: Colors.white,
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
       child: SingleChildScrollView(
+        padding: EdgeInsets.only(bottom: 24 + MediaQuery.paddingOf(context).bottom),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -5519,7 +5521,7 @@ class MoreMenuSheet extends StatelessWidget {
                         ],
                       ),
                     ),
-                    Icon(L10n.en ? Icons.arrow_forward_ios : Icons.arrow_back_ios_new, color: Colors.white70, size: 14),
+                    Icon(Icons.arrow_forward_ios, color: Colors.white70, size: 14),
                   ],
                 ),
               ),
@@ -5809,20 +5811,24 @@ class MoreMenuSheet extends StatelessWidget {
     required String subtitle,
     required VoidCallback onTap,
   }) {
-    return ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-      leading: Container(
-        padding: const EdgeInsets.all(8),
-        decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(10),
+    // Material خاص حتى يظهر تأثير الضغط فوق خلفية القائمة البيضاء
+    return Material(
+      type: MaterialType.transparency,
+      child: ListTile(
+        contentPadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+        leading: Container(
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            color: color.withValues(alpha: 0.1),
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Icon(icon, color: color, size: 20),
         ),
-        child: Icon(icon, color: color, size: 20),
+        title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+        subtitle: Text(subtitle, style: const TextStyle(fontSize: 11, color: Colors.grey)),
+        trailing: Icon(Icons.arrow_forward_ios, size: 14, color: Colors.grey),
+        onTap: onTap,
       ),
-      title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-      subtitle: Text(subtitle, style: const TextStyle(fontSize: 11, color: Colors.grey)),
-      trailing: Icon(L10n.en ? Icons.arrow_forward_ios : Icons.arrow_back_ios_new, size: 14, color: Colors.grey),
-      onTap: onTap,
     );
   }
 }
