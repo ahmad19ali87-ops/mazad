@@ -85,8 +85,9 @@ class AppConfig {
   static String heroSubtitle = 'السوق السوري المفتوح لبيع وشراء كافة السلع والسيارات والعقارات والوظائف';
   static String developerName = 'أحمد محسن العلي';
   static String developerUrl = 'https://ahmadinsights.online';
-  static const String localAppVersion = '1.3.5+9';
-  static String appVersion = localAppVersion;
+  static const String localAppVersion = '1.3.6+10';
+  // رقم النسخة المثبّتة فعلاً: لا يُستبدل بإعداد لوحة الإدارة
+  static const String appVersion = localAppVersion;
   static const String defaultTermsText =
       'تعليمات وشروط استخدام منصة صفقه Safqah:\n\n'
       '1. يُمنع منعاً باتاً نشر أي إعلانات مخالفة للقوانين، أو سلع مسروقة أو وهمية، أو محتوى مسيء.\n'
@@ -768,9 +769,6 @@ void dispose() {
     }
     if (sData['developer_url'] != null && sData['developer_url'].toString().trim().isNotEmpty) {
       AppConfig.developerUrl = sData['developer_url'].toString();
-    }
-    if (sData['mobile_app_version'] != null && sData['mobile_app_version'].toString().trim().isNotEmpty) {
-      AppConfig.appVersion = sData['mobile_app_version'].toString().trim();
     }
   }
 
