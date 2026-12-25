@@ -5,6 +5,8 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' show PlatformDispatcher;
 import 'package:app_links/app_links.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -85,7 +87,7 @@ class AppConfig {
   static String heroSubtitle = 'السوق السوري المفتوح لبيع وشراء كافة السلع والسيارات والعقارات والوظائف';
   static String developerName = 'أحمد محسن العلي';
   static String developerUrl = 'https://ahmadinsights.online';
-  static const String localAppVersion = '1.3.6+10';
+  static const String localAppVersion = '1.3.7+11';
   // رقم النسخة المثبّتة فعلاً: لا يُستبدل بإعداد لوحة الإدارة
   static const String appVersion = localAppVersion;
   static const String defaultTermsText =
@@ -5372,6 +5374,40 @@ class MoreMenuSheet extends StatelessWidget {
     );
   }
 
+  // تجربة إشعارات Firebase: ضغطة مطولة على «إصدار التطبيق» تعرض رمز هذا الهاتف
+  Future<void> _showPushToken(BuildContext context) async {
+    String? token;
+    String result;
+    try {
+      await Firebase.initializeApp();
+      // Console test messages need the classic FCM registration token.
+      // ignore: deprecated_member_use
+      token = await FirebaseMessaging.instance.getToken().timeout(const Duration(seconds: 30));
+      result = token ?? tr('لم يصل رمز الإشعارات');
+    } catch (e) {
+      result = '${tr('لم يصل رمز الإشعارات')}\n$e';
+    }
+    if (!context.mounted) return;
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(tr('رمز الإشعارات'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+        content: SelectableText(result, textDirection: TextDirection.ltr, style: const TextStyle(fontSize: 12)),
+        actions: [
+          if (token != null)
+            TextButton(
+              onPressed: () {
+                Clipboard.setData(ClipboardData(text: token!));
+                Navigator.pop(ctx);
+              },
+              child: Text(tr('نسخ')),
+            ),
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(tr('إغلاق'))),
+        ],
+      ),
+    );
+  }
+
   void _showLanguageDialog(BuildContext context) {
     Widget option(BuildContext ctx, String value, String label) {
       final selected = L10n.code.value == value;
@@ -5705,7 +5741,7 @@ class MoreMenuSheet extends StatelessWidget {
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(color: Colors.grey.shade200),
               ),
-              child: Row(
+              child: GestureDetector(behavior: HitTestBehavior.opaque, onLongPress: Platform.isAndroid ? () => _showPushToken(context) : null, child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Row(
@@ -5736,7 +5772,7 @@ class MoreMenuSheet extends StatelessWidget {
                     ),
                   ),
                 ],
-              ),
+              )),
             ),
 
             const SizedBox(height: 14),

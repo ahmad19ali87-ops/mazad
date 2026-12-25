@@ -550,4 +550,7 @@ const Map<String, String> kEn = {
   '🏠 طلبات الإيجار': '🏠 Rental requests',
   '🔑 أعرض للإيجار': '🔑 Offer for rent',
   '🏠 أبحث عن إيجار': '🏠 Looking to rent',
+  'لم يصل رمز الإشعارات': 'No notification token received',
+  'رمز الإشعارات': 'Notification token',
+  'نسخ': 'Copy',
 };
