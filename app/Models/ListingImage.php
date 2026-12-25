@@ -30,11 +30,15 @@ class ListingImage extends Model
 
     public function deleteWithFile(): void
     {
-        $path = (string) $this->image_path;
+        self::deleteFile((string) $this->image_path);
+        $this->delete();
+    }
+
+    public static function deleteFile(string $path): void
+    {
         if (str_starts_with($path, 'listings/') && !str_contains($path, '..')) {
             Storage::disk('public')->delete($path);
         }
-        $this->delete();
     }
 
     public function getUrlAttribute(): string

@@ -74,9 +74,11 @@ class ListingService
     /**
      * Update an existing listing.
      */
-    public function updateListing(Listing $listing, array $validatedData, array $uploadedImages = [], ?User $actor = null): Listing
+    public function updateListing(Listing $listing, array $validatedData, array $uploadedImages = [], ?User $actor = null, array $deleteImageIds = []): Listing
     {
-        return DB::transaction(function () use ($listing, $validatedData, $uploadedImages, $actor) {
+        $removedPaths = [];
+
+        DB::transaction(function () use ($listing, $validatedData, $uploadedImages, $actor, $deleteImageIds, &$removedPaths) {
             $validatedData['is_negotiable'] = !empty($validatedData['is_negotiable']);
             // لا نغيّر إعداد التعليقات إن لم يُرسَل
             if (isset($validatedData['allow_comments'])) {
@@ -101,12 +103,30 @@ class ListingService
 
             $listing->update($validatedData);
 
+            if (!empty($deleteImageIds)) {
+                // صور هذا الإعلان فقط، حتى لا يحذف أحد صور إعلان غيره
+                foreach ($listing->images()->whereIn('id', $deleteImageIds)->get() as $image) {
+                    $removedPaths[] = (string) $image->image_path;
+                    $image->delete();
+                }
+
+                // إن حُذفت الصورة الرئيسية تصبح أول صورة باقية هي الرئيسية
+                if (!$listing->images()->where('is_primary', true)->exists()) {
+                    $listing->images()->first()?->update(['is_primary' => true]);
+                }
+            }
+
             if (!empty($uploadedImages)) {
                 $this->saveImages($listing, $uploadedImages);
             }
-
-            return $listing;
         });
+
+        // لا نحذف الملفات إلا بعد نجاح الحفظ
+        foreach ($removedPaths as $path) {
+            ListingImage::deleteFile($path);
+        }
+
+        return $listing;
     }
 
     /**

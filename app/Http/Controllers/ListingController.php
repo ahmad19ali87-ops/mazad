@@ -371,6 +371,8 @@ class ListingController extends Controller
             'specs_values' => 'nullable|array',
             'images' => 'nullable|array|max:10',
             'images.*' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
+            'delete_image_ids' => 'nullable|array',
+            'delete_image_ids.*' => 'integer',
         ]);
 
         $validated['title'] = strip_tags($validated['title']);
@@ -394,7 +396,7 @@ class ListingController extends Controller
         $validated['specs'] = !empty($specs) ? $specs : null;
 
         $images = $request->file('images', []);
-        $this->listingService->updateListing($listing, $validated, $images, Auth::user());
+        $this->listingService->updateListing($listing, $validated, $images, Auth::user(), $validated['delete_image_ids'] ?? []);
 
         return redirect()->route('listings.show', $listing->slug)->with('success', __('تم حفظ تعديلات الإعلان بنجاح.'));
     }
