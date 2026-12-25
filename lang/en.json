@@ -905,5 +905,7 @@
   "أريد أن أستأجر شقة أو محلاً أو سيارة": "I want to rent an apartment, shop or car",
   "أنا المؤجِّر": "I am the landlord / owner",
   "أنا المستأجر": "I am the renter",
-  "طلبات الإيجار": "Rental requests"
+  "طلبات الإيجار": "Rental requests",
+  "اضغط على X لحذف الصورة، واضغط مرة أخرى للتراجع. يتم الحذف عند حفظ التعديلات.": "Press X to remove a photo, press again to undo. Photos are deleted when you save.",
+  "ستُحذف": "Will be removed"
 }

@@ -149,12 +149,16 @@
                 <!-- Existing Images -->
                 @if($listing->images->count() > 0)
                     <div class="md:col-span-2">
-                        <label class="block text-xs font-bold text-slate-700 mb-2">{{ __('الصور الحالية للسلعة') }}</label>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">{{ __('الصور الحالية للسلعة') }}</label>
+                        <p class="text-[11px] text-slate-500 mb-2">{{ __('اضغط على X لحذف الصورة، واضغط مرة أخرى للتراجع. يتم الحذف عند حفظ التعديلات.') }}</p>
                         <div class="flex flex-wrap gap-3">
                             @foreach($listing->images as $img)
-                                <div class="w-20 h-20 rounded-xl overflow-hidden border border-slate-200 relative bg-slate-100 shadow-sm">
-                                    <img src="{{ $img->url }}" alt="{{ __('صورة السلعة') }} {{ $loop->iteration }}" class="w-full h-full object-cover">
-                                </div>
+                                <label class="block w-20 h-20 rounded-xl overflow-hidden border border-slate-200 relative bg-slate-100 shadow-sm cursor-pointer" title="{{ __('إزالة هذه الصورة') }}">
+                                    <input type="checkbox" name="delete_image_ids[]" value="{{ $img->id }}" class="peer sr-only" aria-label="{{ __('إزالة هذه الصورة') }} {{ $loop->iteration }}" @checked(in_array($img->id, (array) old('delete_image_ids', [])))>
+                                    <img src="{{ $img->url }}" alt="{{ __('صورة السلعة') }} {{ $loop->iteration }}" class="w-full h-full object-cover peer-checked:opacity-30">
+                                    <span class="absolute top-1 left-1 w-5 h-5 rounded-full bg-rose-600 peer-checked:bg-slate-700 text-white flex items-center justify-center text-[10px] shadow"><i class="fa-solid fa-xmark"></i></span>
+                                    <span class="hidden peer-checked:block absolute bottom-0 inset-x-0 bg-rose-600 text-white text-[9px] text-center font-bold py-0.5">{{ __('ستُحذف') }}</span>
+                                </label>
                             @endforeach
                         </div>
                     </div>

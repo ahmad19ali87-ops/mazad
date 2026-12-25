@@ -691,15 +691,8 @@ class ApiController extends Controller
             $validated['job_type'] = 'vacancy';
         }
 
-        if (!empty($validated['delete_image_ids'])) {
-            ListingImage::where('listing_id', $listing->id)
-                ->whereIn('id', $validated['delete_image_ids'])
-                ->get()
-                ->each->deleteWithFile();
-        }
-
         $images = $request->file('images', []);
-        $updatedListing = $this->listingService->updateListing($listing, $validated, $images, $user);
+        $updatedListing = $this->listingService->updateListing($listing, $validated, $images, $user, $validated['delete_image_ids'] ?? []);
         Cache::forget('api_categories_v1');
 
         return response()->json([
