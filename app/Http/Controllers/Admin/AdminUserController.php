@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\InAppNotification;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -33,14 +34,25 @@ class AdminUserController extends Controller
         return view('admin.users.index', compact('users'));
     }
 
+    // منح العلامة الزرقاء أو سحبها. لا يمس تأكيد البريد (is_verified)
     public function toggleVerification(int $id): RedirectResponse
     {
         $user = User::findOrFail($id);
-        $user->is_verified = !$user->is_verified;
-        $user->save();
+        $user->forceFill(['badge_verified_at' => $user->hasBadge() ? null : now()])->save();
+        Cache::forget('web_persistent_vip_v1');
 
-        $msg = $user->is_verified ? 'تم توثيق حساب المستخدم بنجاح ومنحه شارة التوثيق.' : 'تم إلغاء توثيق الحساب.';
-        return back()->with('success', $msg);
+        if ($user->hasBadge()) {
+            InAppNotification::create([
+                'user_id' => $user->id,
+                'title' => 'تم توثيق حسابك',
+                'message' => 'ظهرت العلامة الزرقاء بجانب اسمك في صفقه.',
+                'type' => 'system',
+                'action_url' => '/dashboard',
+                'is_read' => false,
+            ]);
+        }
+
+        return back()->with('success', $user->hasBadge() ? 'تم توثيق الحساب ومنحه العلامة الزرقاء.' : 'تم سحب العلامة الزرقاء.');
     }
 
     public function updateRole(Request $request, int $id): RedirectResponse

@@ -541,7 +541,7 @@ class ApiController extends Controller
             'district',
             'images',
             'user' => function ($q) {
-                $q->select('id', 'name', 'phone', 'whatsapp', 'bio', 'governorate', 'avatar', 'role', 'is_verified', 'created_at')
+                $q->select('id', 'name', 'phone', 'whatsapp', 'bio', 'governorate', 'avatar', 'role', 'is_verified', 'badge_verified_at', 'created_at')
                   ->withCount('followers');
             },
             'comments.user:id,name,avatar',
@@ -572,7 +572,7 @@ class ApiController extends Controller
     // Seller Storefront & Active Listings (Public)
     public function sellerProfile(Request $request, int $id): JsonResponse
     {
-        $seller = User::select(['id', 'name', 'phone', 'whatsapp', 'bio', 'governorate', 'avatar', 'role', 'is_verified', 'created_at'])
+        $seller = User::select(['id', 'name', 'phone', 'whatsapp', 'bio', 'governorate', 'avatar', 'role', 'is_verified', 'badge_verified_at', 'created_at'])
             ->withCount([
                 'listings' => fn ($q) => $q->where('status', 'active'),
                 'followers',

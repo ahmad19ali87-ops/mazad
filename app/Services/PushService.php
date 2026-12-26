@@ -49,7 +49,7 @@ class PushService
                 match ($broadcast->target_audience) {
                     'sellers' => $users->where('role', 'seller'),
                     'buyers' => $users->where('role', 'user'),
-                    'verified' => $users->where('is_verified', true),
+                    'verified' => $users->whereNotNull('badge_verified_at'),
                     default => $users->whereRaw('1 = 0'),
                 };
                 $query->signedIn()->whereIn('user_id', $users);

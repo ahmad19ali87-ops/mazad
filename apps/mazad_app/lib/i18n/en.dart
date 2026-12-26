@@ -278,6 +278,7 @@ const Map<String, String> kEn = {
   'التنبيهات وإشعارات الإدارة': 'Notifications and announcements',
   'استعرض أحدث التعميمات وتنبيهات البائعين': 'Latest announcements and alerts',
   'تذاكر الدعم الفني': 'Support tickets',
+  'طلب توثيق الحساب': 'Account verification request',
   'افتح تذكرة وتابع رد الإدارة': 'Open a ticket and follow the replies',
   'المستخدمون المحظورون': 'Blocked users',
   'إدارة قائمة الحظر': 'Manage your block list',

@@ -11,6 +11,7 @@ class SupportTicket extends Model
     public const CATEGORIES = [
         'account' => 'الحساب وتسجيل الدخول',
         'listing' => 'إعلاناتي',
+        'verification' => 'طلب توثيق الحساب',
         'report' => 'بلاغ عن إعلان أو مستخدم',
         'suggestion' => 'اقتراح',
         'other' => 'أمر آخر',

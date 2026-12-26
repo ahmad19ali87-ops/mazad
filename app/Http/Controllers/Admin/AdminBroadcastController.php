@@ -31,7 +31,7 @@ class AdminBroadcastController extends Controller
             'all' => User::count(),
             'sellers' => User::where('role', 'seller')->count(),
             'buyers' => User::where('role', 'user')->count(),
-            'verified' => User::where('is_verified', true)->count(),
+            'verified' => User::whereNotNull('badge_verified_at')->count(),
         ];
 
         return view('admin.broadcasts.index', compact('broadcasts', 'audienceCounts'));
@@ -64,7 +64,7 @@ class AdminBroadcastController extends Controller
         } elseif ($validated['target_audience'] === 'buyers') {
             $query->where('role', 'user');
         } elseif ($validated['target_audience'] === 'verified') {
-            $query->where('is_verified', true);
+            $query->whereNotNull('badge_verified_at');
         }
 
         $recipientsCount = 0;

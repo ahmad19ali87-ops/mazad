@@ -113,7 +113,7 @@
                 @if($listing->user)
                     <a href="{{ route('sellers.show', $listing->user->id) }}" class="flex items-center gap-1 text-[11px] text-slate-500 hover:text-brand-500 transition" title="{{ __('عرض متجر البائع') }}">
                         <span class="max-w-[80px] truncate font-medium">{{ $listing->user->name }}</span>
-                        @if($listing->user->is_verified)
+                        @if($listing->user->hasBadge())
                             <i class="fa-solid fa-circle-check text-blue-500 text-[10px]" title="{{ __('بائع موثق') }}"></i>
                         @endif
                     </a>

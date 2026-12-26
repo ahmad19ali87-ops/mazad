@@ -12,9 +12,10 @@
                 <label for="category" class="block text-xs font-bold text-slate-700 mb-1">{{ __('نوع الطلب') }}</label>
                 <select id="category" name="category" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm bg-white">
                     @foreach(\App\Models\SupportTicket::CATEGORIES as $key => $label)
-                        <option value="{{ $key }}" @selected(old('category') === $key)>{{ __($label) }}</option>
+                        <option value="{{ $key }}" @selected(old('category', request('category')) === $key)>{{ __($label) }}</option>
                     @endforeach
                 </select>
+                <p class="text-[11px] text-slate-500 mt-1">{{ __('التوثيق للبائع الحقيقي: محل أو معرض أو فرد نشط في البيع. اذكر اسم نشاطك وعنوانه ورقم التواصل، ولا ترسل صور هويات.') }}</p>
             </div>
             <div>
                 <label for="subject" class="block text-xs font-bold text-slate-700 mb-1">{{ __('العنوان') }}</label>
