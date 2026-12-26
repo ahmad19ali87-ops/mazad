@@ -53,6 +53,7 @@ class User extends Authenticatable
         'password_reset_token',
         'email',
         'google_id',
+        'badge_verified_at',
     ];
 
     /**
@@ -65,6 +66,7 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'banned_at' => 'datetime',
+            'badge_verified_at' => 'datetime',
             'password' => 'hashed',
             'is_verified' => 'boolean',
             'remember_contact_info' => 'boolean',
@@ -77,10 +79,30 @@ class User extends Authenticatable
     {
         // إيقاف حساب يُخفي إعلاناته فوراً من القوائم المخزنة مؤقتاً
         static::saved(function (User $user) {
-            if ($user->wasChanged('banned_at')) {
+            if ($user->wasChanged(['banned_at', 'badge_verified_at'])) {
                 Listing::bumpCacheVersion();
             }
         });
+    }
+
+    /** العلامة الزرقاء: تمنحها الإدارة فقط، ولا علاقة لها بتأكيد البريد. */
+    public function hasBadge(): bool
+    {
+        return $this->badge_verified_at !== null;
+    }
+
+    /**
+     * الموقع والتطبيق يعرضان العلامة من حقل is_verified في الـ API،
+     * فنرسل فيه حالة العلامة كي تعمل نسخ التطبيق المنشورة دون تحديث.
+     */
+    public function toArray(): array
+    {
+        $data = parent::toArray();
+        if (array_key_exists('is_verified', $data)) {
+            $data['is_verified'] = $this->hasBadge();
+        }
+
+        return $data;
     }
 
     public function isAdmin(): bool

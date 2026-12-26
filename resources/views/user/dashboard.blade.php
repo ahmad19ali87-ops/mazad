@@ -18,7 +18,7 @@
                         {{ mb_substr($user->name, 0, 1) }}
                     @endif
                 </div>
-                @if($user->is_verified)
+                @if($user->hasBadge())
                     <span class="absolute -bottom-1.5 -right-1.5 bg-blue-500 text-white w-6 h-6 rounded-full flex items-center justify-center text-xs shadow" title="{{ __('حساب موثق') }}">
                         <i class="fa-solid fa-check"></i>
                     </span>
@@ -47,7 +47,13 @@
             </div>
         </div>
 
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap justify-center items-center gap-2">
+            @unless($user->hasBadge())
+                <a href="{{ route('support.index', ['category' => 'verification']) }}" class="bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold px-4 py-3 rounded-xl transition border border-blue-200 flex items-center gap-1.5">
+                    <i class="fa-solid fa-circle-check"></i>
+                    <span>{{ __('اطلب توثيق حسابك') }}</span>
+                </a>
+            @endunless
             <a href="{{ route('listings.create') }}" class="mzad-gradient text-white text-xs font-bold px-5 py-3 rounded-xl shadow flex items-center gap-2 hover:opacity-95 transition">
                 <i class="fa-solid fa-plus"></i>
                 <span>{{ __('أضف سلعة أو طلباً جديداً') }}</span>

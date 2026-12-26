@@ -22,6 +22,22 @@
         </div>
     </div>
 
+    @if($ticket->user)
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 mb-5 flex flex-wrap items-center justify-between gap-3">
+            <p class="text-xs text-slate-300">
+                إعلانات نشطة: <b>{{ \App\Models\Listing::where('user_id', $ticket->user->id)->where('status', 'active')->count() }}</b>
+                • مبيعة: <b>{{ \App\Models\Listing::where('user_id', $ticket->user->id)->where('status', 'sold')->count() }}</b>
+                • مسجل منذ {{ $ticket->user->created_at?->format('Y-m-d') }}
+            </p>
+            <form method="POST" action="{{ route('admin.users.verify', $ticket->user->id) }}" onsubmit="return confirm('تغيير حالة توثيق هذا المستخدم؟');">
+                @csrf
+                <button class="text-xs font-bold rounded-lg px-3 py-1.5 text-white {{ $ticket->user->hasBadge() ? 'bg-slate-700' : 'bg-blue-600' }}">
+                    <i class="fa-solid fa-circle-check"></i> {{ $ticket->user->hasBadge() ? 'سحب التوثيق' : 'منح التوثيق' }}
+                </button>
+            </form>
+        </div>
+    @endif
+
     @include('support.messages', ['ownerName' => $ticket->user?->name ?? 'المستخدم'])
 
     <form method="POST" action="{{ route('admin.support.reply', $ticket->id) }}" class="mt-6 bg-slate-900 border border-slate-800 rounded-2xl p-4">

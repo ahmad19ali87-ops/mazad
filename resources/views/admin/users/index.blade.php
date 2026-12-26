@@ -56,9 +56,9 @@
                         <td class="p-3.5">
                             <form action="{{ route('admin.users.verify', $user->id) }}" method="POST">
                                 @csrf
-                                <button type="submit" class="px-2.5 py-1 rounded-lg text-[10px] font-bold transition flex items-center gap-1 {{ $user->is_verified ? 'bg-blue-900/60 text-blue-400 border border-blue-800' : 'bg-slate-700 text-slate-400' }}">
+                                <button type="submit" class="px-2.5 py-1 rounded-lg text-[10px] font-bold transition flex items-center gap-1 {{ $user->hasBadge() ? 'bg-blue-900/60 text-blue-400 border border-blue-800' : 'bg-slate-700 text-slate-400' }}">
                                     <i class="fa-solid fa-circle-check"></i>
-                                    <span>{{ $user->is_verified ? 'موثق رسمياً' : 'غير موثق' }}</span>
+                                    <span>{{ $user->hasBadge() ? 'موثق (اضغط للسحب)' : 'منح التوثيق' }}</span>
                                 </button>
                             </form>
                         </td>

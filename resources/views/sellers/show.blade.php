@@ -18,7 +18,7 @@
             <div>
                 <div class="flex items-center justify-center sm:justify-start gap-2 mb-1">
                     <h1 class="text-2xl font-black">{{ $seller->name }}</h1>
-                    @if($seller->is_verified)
+                    @if($seller->hasBadge())
                         <span class="inline-flex items-center gap-1 bg-blue-500/20 text-blue-400 border border-blue-500/40 text-[10px] font-bold px-2 py-0.5 rounded-full" title="{{ __('بائع معتمد رسمياً') }}">
                             <i class="fa-solid fa-circle-check"></i> {{ __('موثق') }}
                         </span>

@@ -542,7 +542,7 @@
 
                     <div class="flex items-center justify-center gap-1.5">
                         <h3 class="text-base font-black text-slate-900">{{ $listing->user->name ?? __('بائع معتمد') }}</h3>
-                        @if($listing->user && $listing->user->is_verified)
+                        @if($listing->user && $listing->user->hasBadge())
                             <i class="fa-solid fa-circle-check text-blue-500 text-sm" title="{{ __('بائع موثق ومعتمد') }}"></i>
                         @endif
                     </div>
