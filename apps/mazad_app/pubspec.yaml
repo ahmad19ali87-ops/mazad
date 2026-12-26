@@ -2,7 +2,7 @@ name: mazad_app
 description: "Mzad Syria mobile and cross-platform classifieds app"
 publish_to: 'none'
 
-version: 1.3.7+11
+version: 1.4.0+12
 
 environment:
   sdk: ^3.13.5
