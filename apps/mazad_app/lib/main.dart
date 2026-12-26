@@ -24,6 +24,7 @@ import 'widgets/create_listing_wizard.dart';
 import 'widgets/privacy_and_notifications.dart';
 import 'widgets/support_tickets.dart';
 import 'widgets/moderation.dart';
+import 'widgets/saved_searches.dart';
 
 void main() {
   runZonedGuarded(() async {
@@ -86,7 +87,7 @@ class AppConfig {
   static String heroSubtitle = 'السوق السوري المفتوح لبيع وشراء كافة السلع والسيارات والعقارات والوظائف';
   static String developerName = 'أحمد محسن العلي';
   static String developerUrl = 'https://ahmadinsights.online';
-  static const String localAppVersion = '1.4.0+12';
+  static const String localAppVersion = '1.5.0+13';
   // رقم النسخة المثبّتة فعلاً: لا يُستبدل بإعداد لوحة الإدارة
   static const String appVersion = localAppVersion;
   static const String defaultTermsText =
@@ -239,6 +240,7 @@ class AppState {
       debugPrint('Error saving persistent session: $e');
     }
     unawaited(PushService.sync());
+    unawaited(AppNotificationService.refresh());
   }
 
   static bool _googleInitialized = false;
@@ -334,6 +336,7 @@ debugPrint('Google Login Body: ${res.body}');
     } catch (_) {}
     // الجهاز يعود زائراً
     unawaited(PushService.sync());
+    unawaited(AppNotificationService.refresh());
   }
 }
 
@@ -719,7 +722,7 @@ void initState() {
 }
 
   Future<void> _initNotificationsAndData() async {
-    await AppNotificationService.init(onNotificationTap: _openNotifications);
+    await AppNotificationService.init(onNotificationTap: _openFromNotification);
     AppNotificationService.startPolling(
       baseUrl: AppConfig.baseUrl,
       tokenGetter: () => AppState.token,
@@ -728,9 +731,7 @@ void initState() {
     unawaited(PushService.init(
       baseUrl: AppConfig.baseUrl,
       tokenGetter: () => AppState.token,
-      onOpen: () {
-        if (mounted) _openNotifications();
-      },
+      onOpen: _openFromNotification,
     ));
     await _fetchInitialData();
   }
@@ -738,10 +739,9 @@ void initState() {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
-      AppNotificationService.checkFeedNow(
-        baseUrl: AppConfig.baseUrl,
-        token: AppState.token,
-      );
+      AppNotificationService.resume();
+    } else if (state == AppLifecycleState.paused) {
+      AppNotificationService.pause();
     }
   }
 
@@ -784,7 +784,7 @@ void dispose() {
     }
   }
 
-  Future<void> _fetchInitialData() async {
+  Future<void> _fetchInitialData({bool force = false}) async {
     // 1. Hydrate from local cache first so UI never hangs or goes blank under hosting load
     final cachedCats = await ResilientApi.readCache('categories');
     final cachedBanners = await ResilientApi.readCache('banners');
@@ -819,10 +819,10 @@ void dispose() {
     bool anyFailure = false;
     try {
       final results = await Future.wait([
-        ResilientApi.getWithRetry(Uri.parse('${AppConfig.baseUrl}/settings')),
-        ResilientApi.getWithRetry(Uri.parse('${AppConfig.baseUrl}/banners')),
-        ResilientApi.getWithRetry(Uri.parse('${AppConfig.baseUrl}/categories')),
-        ResilientApi.getWithRetry(Uri.parse('${AppConfig.baseUrl}/locations')),
+        ResilientApi.getIfStale('settings', Uri.parse('${AppConfig.baseUrl}/settings'), const Duration(minutes: 10), force: force),
+        ResilientApi.getIfStale('banners', Uri.parse('${AppConfig.baseUrl}/banners'), const Duration(minutes: 5), force: force),
+        ResilientApi.getIfStale('categories', Uri.parse('${AppConfig.baseUrl}/categories'), const Duration(minutes: 10), force: force),
+        ResilientApi.getIfStale('locations', Uri.parse('${AppConfig.baseUrl}/locations'), const Duration(hours: 24), force: force),
         ResilientApi.getWithRetry(Uri.parse('${AppConfig.baseUrl}/listings?featured=1&per_page=10'), headers: AppState.authHeaders),
       ]);
 
@@ -849,7 +849,7 @@ void dispose() {
         final cData = jsonDecode(catRes.body)['data'] as List<dynamic>? ?? [];
         _categories = cData;
         await ResilientApi.saveCache('categories', cData);
-      } else {
+      } else if (catRes?.statusCode != 304) {
         anyFailure = true;
       }
 
@@ -997,6 +997,22 @@ Future<void> _handleListingDeepLink(Uri uri) async {
     );
   }
 
+  // الضغط على إشعار يفتح ما يخصه: الإعلان أو التذكرة، وإلا شاشة الإشعارات
+  void _openFromNotification(String? actionUrl) {
+    if (!mounted) return;
+    final path = Uri.tryParse(actionUrl ?? '')?.path ?? '';
+    final ticketId = int.tryParse(RegExp(r'^/support/(\d+)$').firstMatch(path)?.group(1) ?? '');
+    final listing = RegExp(r'^/listings/([^/]+)$').firstMatch(path)?.group(1);
+
+    if (listing != null) {
+      _handleListingDeepLink(Uri(scheme: 'mazad', host: 'listing', pathSegments: [Uri.decodeComponent(listing)]));
+    } else if (ticketId != null && AppState.isLoggedIn) {
+      _pushInner(SupportTicketScreen(api: _supportApi(), ticketId: ticketId));
+    } else {
+      _openNotifications();
+    }
+  }
+
   void _openNotifications() {
     _pushInner(
       NotificationsView(
@@ -1006,6 +1022,7 @@ Future<void> _handleListingDeepLink(Uri uri) async {
         onOpenTicket: (ticketId) => _pushInner(
           SupportTicketScreen(api: _supportApi(), ticketId: ticketId),
         ),
+        onOpenListing: _openFromNotification,
       ),
     );
   }
@@ -1196,7 +1213,7 @@ Future<void> _handleListingDeepLink(Uri uri) async {
                       ),
                     ),
                     TextButton(
-                      onPressed: _fetchInitialData,
+                      onPressed: () => _fetchInitialData(force: true),
                       style: TextButton.styleFrom(padding: EdgeInsets.zero),
                       child: Text(tr('تحديث'), style: TextStyle(fontSize: 11, fontWeight: FontWeight.w900)),
                     ),
@@ -1438,7 +1455,7 @@ Future<void> _handleListingDeepLink(Uri uri) async {
 
   Widget _buildHomeCategoriesView() {
     return RefreshIndicator(
-      onRefresh: _fetchInitialData,
+      onRefresh: () => _fetchInitialData(force: true),
       color: AppColors.maroon,
       child: ListView(
         padding: const EdgeInsets.symmetric(vertical: 10),
@@ -1527,7 +1544,7 @@ Future<void> _handleListingDeepLink(Uri uri) async {
                   Text(tr('تعذر تحميل الأقسام حالياً'), style: TextStyle(fontWeight: FontWeight.bold)),
                   const SizedBox(height: 8),
                   ElevatedButton.icon(
-                    onPressed: _fetchInitialData,
+                    onPressed: () => _fetchInitialData(force: true),
                     icon: const Icon(Icons.refresh_rounded, size: 16),
                     label: Text(tr('إعادة المحاولة')),
                     style: ElevatedButton.styleFrom(
@@ -1777,6 +1794,19 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
             ],
           ),
         ),
+        if (_ctrl.text.trim().isNotEmpty || _govId != null)
+          TextButton.icon(
+            icon: const Icon(Icons.notification_add_outlined, size: 18, color: AppColors.maroon),
+            label: Text(tr('نبّهني بالإعلانات الجديدة'), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.maroon)),
+            onPressed: () => saveSearchAlert(
+              context,
+              SupportApi(baseUrl: AppConfig.baseUrl, headers: AppState.authHeaders),
+              {
+                if (_ctrl.text.trim().isNotEmpty) 'q': _ctrl.text.trim(),
+                'governorate_id': ?_govId,
+              },
+            ),
+          ),
         Expanded(
           child: _loading
               ? const ListingsFeedShimmer(itemCount: 5)
@@ -1895,6 +1925,18 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
           title: nameOf(_currentCategory) ?? tr('القسم'),
           subtitle: tr('عدد الإعلانات: {0}', [_listings.length]),
           actions: [
+            IconButton(
+              icon: const Icon(Icons.notification_add_outlined, size: 20, color: AppColors.maroon),
+              tooltip: tr('نبّهني بالإعلانات الجديدة'),
+              onPressed: () => saveSearchAlert(
+                context,
+                SupportApi(baseUrl: AppConfig.baseUrl, headers: AppState.authHeaders),
+                {
+                  'category_id': _currentCategory['id'],
+                  if (_selectedListingType.isNotEmpty) 'listing_type': _selectedListingType,
+                },
+              ),
+            ),
             IconButton(
               icon: const Icon(Icons.refresh_rounded, size: 20, color: AppColors.maroon),
               onPressed: _fetchCategoryListings,
@@ -5621,6 +5663,19 @@ class MoreMenuSheet extends StatelessWidget {
             ),
             if (AppState.isLoggedIn)
               _buildMenuItem(
+                icon: Icons.manage_search_rounded,
+                color: Colors.teal.shade700,
+                title: tr('تنبيهات البحث'),
+                subtitle: tr('إشعار عند نشر ما تبحث عنه'),
+                onTap: () {
+                  Navigator.pop(context);
+                  onOpenPage(SavedSearchesScreen(
+                    api: SupportApi(baseUrl: AppConfig.baseUrl, headers: AppState.authHeaders),
+                  ));
+                },
+              ),
+            if (AppState.isLoggedIn)
+              _buildMenuItem(
                 icon: Icons.block_rounded,
                 color: Colors.blueGrey,
                 title: tr('المستخدمون المحظورون'),
@@ -6386,7 +6441,7 @@ class _EditListingScreenState extends State<EditListingScreen> {
     try {
       final List<XFile> picked = await _imagePicker.pickMultiImage(
         imageQuality: 85,
-        maxWidth: 1920,
+        maxWidth: 1600,
         maxHeight: 1920,
       );
       if (picked.isEmpty) return;
@@ -6429,7 +6484,7 @@ class _EditListingScreenState extends State<EditListingScreen> {
       final XFile? photo = await _imagePicker.pickImage(
         source: ImageSource.camera,
         imageQuality: 85,
-        maxWidth: 1920,
+        maxWidth: 1600,
         maxHeight: 1920,
       );
       if (photo != null) {

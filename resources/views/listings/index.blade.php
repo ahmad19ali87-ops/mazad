@@ -208,6 +208,24 @@
                     {{ $countPhrase }}: <strong class="text-slate-900 font-black">{{ $listings->total() }}</strong>
                 </div>
 
+                @if($alertCriteria)
+                    @auth
+                        <form method="POST" action="{{ route('saved-searches.store') }}">
+                            @csrf
+                            @foreach($alertCriteria as $name => $value)
+                                <input type="hidden" name="{{ $name }}" value="{{ $value }}">
+                            @endforeach
+                            <button type="submit" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white">
+                                <i class="fa-solid fa-bell"></i> {{ __('نبّهني بالإعلانات الجديدة') }}
+                            </button>
+                        </form>
+                    @else
+                        <a href="{{ route('login') }}" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700">
+                            <i class="fa-solid fa-bell"></i> {{ __('سجّل الدخول لتصلك تنبيهات هذا البحث') }}
+                        </a>
+                    @endauth
+                @endif
+
                 <!-- Condition Filter Pills -->
                 @if($showCondition)
                 <div class="flex items-center gap-2">

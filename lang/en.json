@@ -907,5 +907,16 @@
   "أنا المستأجر": "I am the renter",
   "طلبات الإيجار": "Rental requests",
   "اضغط على X لحذف الصورة، واضغط مرة أخرى للتراجع. يتم الحذف عند حفظ التعديلات.": "Press X to remove a photo, press again to undo. Photos are deleted when you save.",
-  "ستُحذف": "Will be removed"
+  "ستُحذف": "Will be removed",
+    "تنبيهات البحث": "Search alerts",
+    "تنبيهات البحث | صفقه Safqah": "Search alerts | Safqah",
+    "يصلك إشعار عند نشر إعلان جديد يطابق أحد هذه الأبحاث.": "You are notified when a new listing matches one of these searches.",
+    "لا توجد تنبيهات بعد. ابحث في الإعلانات ثم اضغط «نبّهني».": "No alerts yet. Search the listings, then press “Notify me”.",
+    "نبّهني بالإعلانات الجديدة": "Notify me of new listings",
+    "سجّل الدخول لتصلك تنبيهات هذا البحث": "Log in to get alerts for this search",
+    "سننبهك عند نشر إعلان جديد يطابق هذا البحث.": "We will notify you when a new listing matches this search.",
+    "تم حذف التنبيه.": "Alert deleted.",
+    "اكتب كلمة بحث أو اختر قسماً أو محافظة أولاً.": "Enter a search word or choose a category or governorate first.",
+    "وصلت إلى الحد الأقصى (10 تنبيهات). احذف واحداً أولاً.": "You reached the limit of 10 alerts. Delete one first.",
+    "إعلان جديد يطابق بحثك 🔔": "A new listing matches your search 🔔"
 }

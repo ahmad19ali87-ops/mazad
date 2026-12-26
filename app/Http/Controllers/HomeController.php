@@ -8,13 +8,15 @@ use App\Models\Governorate;
 use App\Models\Listing;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\View\View;
 
 class HomeController extends Controller
 {
     public function index(Request $request): View
     {
-        $categories = Category::withCount(['listings' => function ($q) {
+        // الأقسام وأعدادها والإحصاءات تُحسب مرة كل بضع دقائق بدل كل زيارة
+        $categories = Cache::remember('web_home_categories_v1', 300, fn () => Category::withCount(['listings' => function ($q) {
             $q->where('status', 'active');
         }])
             ->with(['subcategories' => function ($q) {
@@ -22,7 +24,7 @@ class HomeController extends Controller
             }])
             ->where('is_active', true)
             ->orderBy('sort_order')
-            ->get();
+            ->get());
 
         $featuredListings = Listing::with(['category', 'governorate', 'region', 'images', 'user'])
             ->where('status', 'active')
@@ -46,12 +48,12 @@ class HomeController extends Controller
         $banners = Banner::active()->with('listing.category')->take(6)->get();
 
         // Stats
-        $counts = [
+        $counts = Cache::remember('web_home_counts_v1', 300, fn () => [
             'total' => Listing::where('status', 'active')->count(),
             'new' => Listing::where('status', 'active')->ofCondition('new')->count(),
             'used' => Listing::where('status', 'active')->ofCondition('used')->count(),
             'sellers' => User::where('role', 'seller')->count(),
-        ];
+        ]);
 
         return view('home', compact('categories', 'featuredListings', 'latestListings', 'governorates', 'counts', 'banners'));
     }

@@ -11,6 +11,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
+use App\Services\SavedSearchService;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 
 class Listing extends Model
 {
@@ -104,6 +107,17 @@ class Listing extends Model
             }
         });
 
+        // أول ظهور للإعلان للجمهور (منشور مباشرة أو بعد اعتماد الإدارة)
+        static::saved(function ($listing) {
+            self::bumpCacheVersion();
+
+            if ($listing->status === 'active' && ($listing->wasRecentlyCreated || $listing->wasChanged('status'))) {
+                DB::afterCommit(fn () => app(SavedSearchService::class)->alert($listing));
+            }
+        });
+
+        static::deleted(fn () => self::bumpCacheVersion());
+
         static::creating(function ($listing) {
             if (empty($listing->slug)) {
                 $base = Str::slug($listing->title);
@@ -113,6 +127,12 @@ class Listing extends Model
                 $listing->slug = $base . '-' . Str::random(6);
             }
         });
+    }
+
+    /** يُبطل نتائج قوائم التطبيق المخزنة مؤقتاً عند أي تغيير في الإعلانات. */
+    public static function bumpCacheVersion(): void
+    {
+        Cache::forever('listings_version', (string) Str::uuid());
     }
 
     public function user(): BelongsTo

@@ -121,6 +121,9 @@ Route::middleware('auth')->group(function () {
     Route::put('/profile', [AuthController::class, 'updateProfile'])->name('profile.update');
     Route::delete('/profile', [AuthController::class, 'deleteAccount'])->name('profile.destroy');
     Route::get('/notifications', [AuthController::class, 'notifications'])->name('notifications');
+    Route::get('/saved-searches', [\App\Http\Controllers\SavedSearchController::class, 'index'])->name('saved-searches.index');
+    Route::post('/saved-searches', [\App\Http\Controllers\SavedSearchController::class, 'store'])->name('saved-searches.store')->middleware('throttle:support');
+    Route::delete('/saved-searches/{id}', [\App\Http\Controllers\SavedSearchController::class, 'destroy'])->name('saved-searches.destroy')->whereNumber('id');
 });
 
 

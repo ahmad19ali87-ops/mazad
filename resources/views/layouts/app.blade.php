@@ -279,6 +279,9 @@
                             <a href="{{ route('notifications') }}" class="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50">
                                 <i class="fa-solid fa-bell text-amber-500 w-4"></i> {{ __('الإشعارات والمتابعات') }}
                             </a>
+                            <a href="{{ route('saved-searches.index') }}" class="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50">
+                                <i class="fa-solid fa-magnifying-glass text-emerald-500 w-4"></i> {{ __('تنبيهات البحث') }}
+                            </a>
                             <a href="{{ route('blocks.index') }}" class="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50">
                                 <i class="fa-solid fa-ban text-slate-400 w-4"></i> {{ __('المستخدمون المحظورون') }}
                             </a>

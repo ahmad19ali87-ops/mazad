@@ -27,6 +27,16 @@
     RewriteRule ^ index.php [L]
 </IfModule>
 
+# المتصفح والتطبيق يحتفظان بالصور المرفوعة (أسماؤها لا تتكرر) فلا تُطلب من السيرفر كل مرة
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType image/jpeg "access plus 30 days"
+    ExpiresByType image/png "access plus 30 days"
+    ExpiresByType image/webp "access plus 30 days"
+    ExpiresByType image/gif "access plus 30 days"
+    ExpiresByType image/svg+xml "access plus 7 days"
+</IfModule>
+
 # Security Headers via Apache mod_headers (Hostinger)
 <IfModule mod_headers.c>
     Header always set X-Frame-Options "SAMEORIGIN"
