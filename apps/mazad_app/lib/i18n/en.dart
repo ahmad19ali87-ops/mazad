@@ -550,4 +550,10 @@ const Map<String, String> kEn = {
   '🏠 طلبات الإيجار': '🏠 Rental requests',
   '🔑 أعرض للإيجار': '🔑 Offer for rent',
   '🏠 أبحث عن إيجار': '🏠 Looking to rent',
+  'سجّل الدخول لتصلك تنبيهات هذا البحث': 'Log in to get alerts for this search',
+  'سننبهك عند نشر إعلان جديد يطابق هذا البحث.': 'We will notify you when a new listing matches this search.',
+  'تنبيهات البحث': 'Search alerts',
+  'لا توجد تنبيهات بعد. ابحث أو افتح قسماً ثم اضغط «نبّهني».': 'No alerts yet. Search or open a category, then press “Notify me”.',
+  'نبّهني بالإعلانات الجديدة': 'Notify me of new listings',
+  'إشعار عند نشر ما تبحث عنه': 'Get notified when it is listed',
 };

@@ -204,6 +204,7 @@ class NotificationsView extends StatefulWidget {
   final String? authToken;
   final VoidCallback onBack;
   final void Function(int ticketId) onOpenTicket;
+  final void Function(String actionUrl) onOpenListing;
 
   const NotificationsView({
     super.key,
@@ -211,6 +212,7 @@ class NotificationsView extends StatefulWidget {
     required this.authToken,
     required this.onBack,
     required this.onOpenTicket,
+    required this.onOpenListing,
   });
 
   @override
@@ -370,9 +372,13 @@ class _NotificationsViewState extends State<NotificationsView> {
                                 ],
                               ),
                             );
-                            if (ticketId == null) return card;
+                            final actionUrl = item['action_url']?.toString() ?? '';
+                            final isListing = RegExp(r'/listings/[^/]+$').hasMatch(actionUrl);
+                            if (ticketId == null && !isListing) return card;
                             return GestureDetector(
-                              onTap: () => widget.onOpenTicket(ticketId),
+                              onTap: () => ticketId != null
+                                  ? widget.onOpenTicket(ticketId)
+                                  : widget.onOpenListing(actionUrl),
                               child: card,
                             );
                           },

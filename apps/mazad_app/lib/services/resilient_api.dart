@@ -48,6 +48,30 @@ class ResilientApi {
     return null;
   }
 
+  /// Skips the request while the saved copy is younger than [ttl] and answers
+  /// 304, so app starts do not ask the server for data that rarely changes.
+  static Future<http.Response?> getIfStale(
+    String key,
+    Uri uri,
+    Duration ttl, {
+    bool force = false,
+  }) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final age = DateTime.now().millisecondsSinceEpoch - (prefs.getInt('fetched_$key') ?? 0);
+      if (!force && prefs.containsKey('cache_$key') && age >= 0 && age < ttl.inMilliseconds) {
+        return http.Response('', 304);
+      }
+      final res = await getWithRetry(uri);
+      if (res != null && res.statusCode == 200) {
+        await prefs.setInt('fetched_$key', DateTime.now().millisecondsSinceEpoch);
+      }
+      return res;
+    } catch (_) {
+      return getWithRetry(uri);
+    }
+  }
+
   static Future<void> saveCache(String key, dynamic jsonValue) async {
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -79,9 +103,16 @@ class AppNotificationService {
   static const String _channelId = 'mazad_syria_alerts';
   static const String _channelName = 'إشعارات صفقه Safqah';
 
-  static VoidCallback? _onTap;
+  static void Function(String? actionUrl)? _onTap;
 
-  static Future<void> init({VoidCallback? onNotificationTap}) async {
+  // With server push, polling only keeps the badge fresh, so it can be rare
+  static const Duration _pollEvery = Duration(minutes: 2);
+  static const Duration _pollEveryWithPush = Duration(minutes: 10);
+  static DateTime? _lastCheck;
+  static String? _baseUrl;
+  static String? Function()? _tokenGetter;
+
+  static Future<void> init({void Function(String? actionUrl)? onNotificationTap}) async {
     _onTap = onNotificationTap;
     if (_initialized) return;
     _initialized = true;
@@ -97,8 +128,8 @@ class AppNotificationService {
       const initSettings = InitializationSettings(android: androidInit, iOS: iosInit);
       await _plugin.initialize(
         settings: initSettings,
-        onDidReceiveNotificationResponse: (_) {
-          _onTap?.call();
+        onDidReceiveNotificationResponse: (response) {
+          _onTap?.call(response.payload);
         },
       );
 
@@ -132,11 +163,46 @@ class AppNotificationService {
   }
 
   static void startPolling({required String baseUrl, required String? Function() tokenGetter}) {
+    _baseUrl = baseUrl;
+    _tokenGetter = tokenGetter;
     _pollTimer?.cancel();
-    checkFeedNow(baseUrl: baseUrl, token: tokenGetter());
-    _pollTimer = Timer.periodic(const Duration(seconds: 40), (_) {
-      checkFeedNow(baseUrl: baseUrl, token: tokenGetter());
+    refresh();
+    _pollTimer = Timer.periodic(_pollEvery, (_) async {
+      final prefs = await SharedPreferences.getInstance();
+      final last = _lastCheck;
+      if ((prefs.getBool('push_active') ?? false) &&
+          last != null &&
+          DateTime.now().difference(last) < _pollEveryWithPush - const Duration(seconds: 5)) {
+        return;
+      }
+      await refresh();
     });
+  }
+
+  static Future<void> refresh() async {
+    final baseUrl = _baseUrl;
+    if (baseUrl == null) return;
+    await checkFeedNow(baseUrl: baseUrl, token: _tokenGetter?.call());
+  }
+
+  /// App went to the background: stop asking the server if it pushes anyway.
+  static Future<void> pause() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (prefs.getBool('push_active') ?? false) stopPolling();
+  }
+
+  static Future<void> resume() async {
+    final baseUrl = _baseUrl;
+    if (baseUrl == null) return;
+    if (_pollTimer == null) {
+      startPolling(baseUrl: baseUrl, tokenGetter: _tokenGetter!);
+      return;
+    }
+    // Quick app switches should not turn into a request each time
+    final last = _lastCheck;
+    if (last == null || DateTime.now().difference(last) > const Duration(minutes: 1)) {
+      await refresh();
+    }
   }
 
   static void stopPolling() {
@@ -149,6 +215,7 @@ class AppNotificationService {
     String? token,
     bool suppressOsBanner = false,
   }) async {
+    _lastCheck = DateTime.now();
     try {
       final prefs = await SharedPreferences.getInstance();
       final lastSeenBroadcastId = prefs.getInt('last_seen_broadcast_id') ?? 0;
@@ -199,6 +266,7 @@ class AppNotificationService {
             id: (DateTime.now().millisecondsSinceEpoch % 100000) + alertsTriggered,
             title: title,
             body: message,
+            actionUrl: raw['action_url']?.toString(),
           );
           alertsTriggered++;
         }
@@ -226,6 +294,7 @@ class AppNotificationService {
     required int id,
     required String title,
     required String body,
+    String? actionUrl,
   }) async {
     try {
       final androidDetails = AndroidNotificationDetails(
@@ -241,6 +310,7 @@ class AppNotificationService {
         id: id,
         title: title,
         body: body,
+        payload: actionUrl,
         notificationDetails: NotificationDetails(
           android: androidDetails,
           iOS: DarwinNotificationDetails(),

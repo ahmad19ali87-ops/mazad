@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\ApiDeviceController;
 use App\Http\Controllers\Api\ApiController;
 use App\Http\Controllers\Api\ApiModerationController;
 use App\Http\Controllers\Api\ApiSupportController;
+use App\Http\Controllers\SavedSearchController;
 use Illuminate\Support\Facades\Route;
 
 // Public Endpoints
@@ -93,6 +94,11 @@ Route::middleware('auth:sanctum')->group(function () {
     // Comments & Follows
     Route::post('/listings/{id}/comments', [ApiController::class, 'addComment']);
     Route::post('/sellers/{id}/toggle-follow', [ApiController::class, 'toggleFollow']);
+
+    // Saved search alerts
+    Route::get('/saved-searches', [SavedSearchController::class, 'index']);
+    Route::post('/saved-searches', [SavedSearchController::class, 'store'])->middleware('throttle:support');
+    Route::post('/saved-searches/{id}/delete', [SavedSearchController::class, 'destroy'])->whereNumber('id');
 
     // Notifications
     Route::get('/notifications', [ApiController::class, 'notifications']);

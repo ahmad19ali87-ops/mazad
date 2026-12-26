@@ -73,6 +73,16 @@ class User extends Authenticatable
         ];
     }
 
+    protected static function booted(): void
+    {
+        // إيقاف حساب يُخفي إعلاناته فوراً من القوائم المخزنة مؤقتاً
+        static::saved(function (User $user) {
+            if ($user->wasChanged('banned_at')) {
+                Listing::bumpCacheVersion();
+            }
+        });
+    }
+
     public function isAdmin(): bool
     {
         return $this->role === 'admin';

@@ -56,6 +56,7 @@ class AdminCategoryController extends Controller
 
         Category::create($validated);
         Cache::forget('api_categories_v1');
+        Cache::forget('web_home_categories_v1');
 
         return back()->with('success', 'تمت إضافة القسم الرئيسي بنجاح.');
     }
@@ -84,6 +85,7 @@ class AdminCategoryController extends Controller
         if (!empty($newImage)) {
             $category->update(['image' => $newImage]);
             Cache::forget('api_categories_v1');
+            Cache::forget('web_home_categories_v1');
             return back()->with('success', "تم تحديث صورة قسم ({$category->name_ar}) بنجاح.");
         }
 
@@ -105,6 +107,7 @@ class AdminCategoryController extends Controller
 
         Subcategory::create($validated);
         Cache::forget('api_categories_v1');
+        Cache::forget('web_home_categories_v1');
 
         return back()->with('success', 'تمت إضافة القسم الفرعي بنجاح.');
     }
@@ -114,6 +117,7 @@ class AdminCategoryController extends Controller
         $category = Category::findOrFail($id);
         $category->delete();
         Cache::forget('api_categories_v1');
+        Cache::forget('web_home_categories_v1');
 
         return back()->with('success', 'تم حذف القسم بنجاح.');
     }
@@ -123,6 +127,7 @@ class AdminCategoryController extends Controller
         $sub = Subcategory::findOrFail($id);
         $sub->delete();
         Cache::forget('api_categories_v1');
+        Cache::forget('web_home_categories_v1');
 
         return back()->with('success', 'تم حذف القسم الفرعي بنجاح.');
     }

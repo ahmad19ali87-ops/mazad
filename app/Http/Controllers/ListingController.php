@@ -128,7 +128,17 @@ class ListingController extends Controller
         $categories = Category::with('subcategories')->where('is_active', true)->orderBy('sort_order')->get();
         $governorates = Governorate::where('is_active', true)->orderBy('sort_order')->get();
 
-        return view('listings.index', compact('listings', 'categories', 'governorates'));
+        // معايير البحث الحالية القابلة للحفظ كتنبيه
+        $alertCriteria = array_filter([
+            'q' => mb_substr(trim((string) $request->q), 0, 100),
+            'category_id' => $request->filled('category')
+                ? $categories->first(fn ($c) => (string) $c->id === (string) $request->category || $c->slug === $request->category)?->id
+                : null,
+            'governorate_id' => $governorates->firstWhere('id', (int) $request->governorate_id)?->id,
+            'listing_type' => in_array($request->listing_type, \App\Models\SavedSearch::TYPES, true) ? $request->listing_type : null,
+        ]);
+
+        return view('listings.index', compact('listings', 'categories', 'governorates', 'alertCriteria'));
     }
 
     public function category(string $slug, Request $request): View

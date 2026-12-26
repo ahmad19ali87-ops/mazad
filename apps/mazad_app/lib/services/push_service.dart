@@ -19,7 +19,7 @@ class PushService {
   static Future<void> init({
     required String baseUrl,
     required String? Function() tokenGetter,
-    required void Function() onOpen,
+    required void Function(String? actionUrl) onOpen,
   }) async {
     if (!Platform.isAndroid) return;
     _baseUrl = baseUrl;
@@ -38,6 +38,7 @@ class PushService {
             id: DateTime.now().millisecondsSinceEpoch % 100000,
             title: notification.title ?? '',
             body: notification.body ?? '',
+            actionUrl: message.data['action_url']?.toString(),
           );
           await AppNotificationService.checkFeedNow(
             baseUrl: baseUrl,
@@ -45,12 +46,13 @@ class PushService {
             suppressOsBanner: true,
           );
         });
-        FirebaseMessaging.onMessageOpenedApp.listen((_) => onOpen());
+        FirebaseMessaging.onMessageOpenedApp.listen((message) => onOpen(message.data['action_url']?.toString()));
         // ignore: deprecated_member_use
         FirebaseMessaging.instance.onTokenRefresh.listen((_) => sync());
 
-        if (await FirebaseMessaging.instance.getInitialMessage() != null) {
-          onOpen();
+        final opened = await FirebaseMessaging.instance.getInitialMessage();
+        if (opened != null) {
+          onOpen(opened.data['action_url']?.toString());
         }
       }
 

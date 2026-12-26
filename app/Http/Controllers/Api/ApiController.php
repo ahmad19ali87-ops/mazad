@@ -394,6 +394,14 @@ class ApiController extends Controller
     // Listings index with filtering (Category, Subcategory, Condition, Governorate, Price, Search)
     public function listings(Request $request): JsonResponse
     {
+        // تُخزن صفحات التصفح الأولى دقيقة واحدة، لأنها أكثر الطلبات تكراراً
+        $cacheKey = $this->listingsCacheKey($request);
+        $version = Cache::get('listings_version', '0');
+
+        if ($cacheKey && ($hit = Cache::get($cacheKey)) && $hit['version'] === $version) {
+            return JsonResponse::fromJsonString($hit['json']);
+        }
+
         $query = Listing::with(['category', 'subcategory', 'governorate', 'region', 'district', 'images', 'user'])
             ->visible();
 
@@ -482,7 +490,7 @@ class ApiController extends Controller
         $perPage = min((int)$request->get('per_page', 15), 50);
         $paginated = $query->paginate($perPage);
 
-        return response()->json([
+        $response = response()->json([
             'success' => true,
             'data' => $paginated->items(),
             'pagination' => [
@@ -492,6 +500,33 @@ class ApiController extends Controller
                 'per_page' => $paginated->perPage(),
             ],
         ]);
+
+        if ($cacheKey) {
+            Cache::put($cacheKey, ['version' => $version, 'json' => $response->getContent()], 60);
+        }
+
+        return $response;
+    }
+
+    // null يعني لا تخزين: بحث نصي أو سعري، أو مشاهد يرى قائمة خاصة به (مدير أو لديه محظورون)
+    private function listingsCacheKey(Request $request): ?string
+    {
+        if ($request->filled('q') || $request->filled('min_price') || $request->filled('max_price') || (int) $request->query('page', 1) > 5) {
+            return null;
+        }
+
+        $viewer = $request->user() ?? $request->user('sanctum');
+        if ($viewer && ($viewer->isAdmin() || DB::table('user_blocks')->where('user_id', $viewer->id)->exists())) {
+            return null;
+        }
+
+        $params = $request->only([
+            'category_id', 'category', 'subcategory_id', 'condition', 'listing_type', 'featured', 'is_featured',
+            'job_type', 'governorate_id', 'region_id', 'currency', 'sort', 'per_page', 'page',
+        ]);
+        ksort($params);
+
+        return 'api_listings_' . md5($request->getSchemeAndHttpHost() . json_encode($params));
     }
 
     // Single Listing Details
@@ -886,15 +921,6 @@ class ApiController extends Controller
 
         // Also include latest broadcast summary if user is logged in and broadcasts weren't inserted individually
         $latestBroadcast = $broadcasts->first();
-       //الاشعارات الجديده
-
-       $unreadCount = $request->user()
-    ? $request->user()
-        ->inAppNotifications()
-        ->where('is_read', false)
-        ->count()
-    : 0;
-
         return response()->json([
             'success' => true,
             'data' => $items,
