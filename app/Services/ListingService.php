@@ -161,7 +161,8 @@ class ListingService
                 $path = $this->fileUploadService->storeSafely(
                     file: $file,
                     destinationDir: 'listings/' . $listing->id,
-                    safeExt: $inspection['safe_extension']
+                    safeExt: $inspection['safe_extension'],
+                    listingPhoto: true
                 );
 
                 ListingImage::create([

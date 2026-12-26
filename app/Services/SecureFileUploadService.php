@@ -259,7 +259,7 @@ class SecureFileUploadService
      * Store an inspected file safely, discarding the client's filename.
      * Optionally re-renders image using GD to neutralize any remaining metadata or steganography.
      */
-    public function storeSafely(UploadedFile $file, string $destinationDir, ?string $safeExt = null): string
+    public function storeSafely(UploadedFile $file, string $destinationDir, ?string $safeExt = null, bool $listingPhoto = false): string
     {
         $safeExt = $safeExt ?? 'jpg';
         $randomName = Str::uuid()->toString() . '.' . $safeExt;
@@ -272,7 +272,7 @@ class SecureFileUploadService
         $destinationPath = $targetDirectory . '/' . $randomName;
 
         // Try to re-encode image with GD if available to sanitize EXIF / trailing bytes
-        $reEncoded = $this->trySanitizeWithGd($file->getRealPath(), $destinationPath, $safeExt);
+        $reEncoded = $this->trySanitizeWithGd($file->getRealPath(), $destinationPath, $safeExt, $listingPhoto);
 
         if (!$reEncoded) {
             // Fallback: move file directly if GD is unavailable or fails
@@ -287,7 +287,7 @@ class SecureFileUploadService
     /**
      * Re-renders image using GD to strip EXIF and destroy any appended payloads.
      */
-    protected function trySanitizeWithGd(string $sourcePath, string $destPath, string $ext): bool
+    protected function trySanitizeWithGd(string $sourcePath, string $destPath, string $ext, bool $listingPhoto = false): bool
     {
         if (!extension_loaded('gd')) {
             return false;
@@ -303,6 +303,11 @@ class SecureFileUploadService
 
             if (!$img) {
                 return false;
+            }
+
+            // صور الإعلانات: تُضبط وتُصغَّر وتُوسم مرة واحدة عند الرفع، فلا حمل عند العرض
+            if ($listingPhoto) {
+                $img = $this->prepareListingPhoto($img, $sourcePath, $ext);
             }
 
             // Preserve alpha channel for PNG/WEBP
@@ -324,6 +329,58 @@ class SecureFileUploadService
             Log::warning('GD image sanitization fallback: ' . $e->getMessage());
             return false;
         }
+    }
+
+    protected const MAX_PHOTO_SIDE = 1600;
+
+    private function prepareListingPhoto(\GdImage $img, string $sourcePath, string $ext): \GdImage
+    {
+        // إعادة الترميز تحذف بيانات EXIF، فنطبّق اتجاه التصوير قبلها
+        if (in_array($ext, ['jpg', 'jpeg'], true) && function_exists('exif_read_data')) {
+            $angle = [3 => 180, 6 => -90, 8 => 90][(int) (@exif_read_data($sourcePath)['Orientation'] ?? 1)] ?? 0;
+            if ($angle !== 0) {
+                $img = imagerotate($img, $angle, 0) ?: $img;
+            }
+        }
+
+        imagepalettetotruecolor($img);
+
+        $longest = max(imagesx($img), imagesy($img));
+        if ($longest > self::MAX_PHOTO_SIDE) {
+            $width = max(1, (int) round(imagesx($img) * self::MAX_PHOTO_SIDE / $longest));
+            $height = max(1, (int) round(imagesy($img) * self::MAX_PHOTO_SIDE / $longest));
+            $small = imagecreatetruecolor($width, $height);
+            imagealphablending($small, false);
+            imagesavealpha($small, true);
+            imagecopyresampled($small, $img, 0, 0, 0, 0, $width, $height, imagesx($img), imagesy($img));
+            $img = $small;
+        }
+
+        $this->addWatermark($img);
+
+        return $img;
+    }
+
+    /** الشعار في الزاوية السفلية بعرض 16% من أصغر بُعدي الصورة. */
+    private function addWatermark(\GdImage $img): void
+    {
+        $path = public_path('images/watermark.png');
+        $mark = is_file($path) ? @imagecreatefrompng($path) : false;
+        $side = min(imagesx($img), imagesy($img));
+        if (!$mark || $side < 120) {
+            return;
+        }
+
+        $width = max(48, (int) round($side * 0.16));
+        $height = (int) round(imagesy($mark) * $width / imagesx($mark));
+        $margin = (int) round($side * 0.03);
+
+        imagealphablending($img, true);
+        imagecopyresampled(
+            $img, $mark,
+            imagesx($img) - $width - $margin, imagesy($img) - $height - $margin, 0, 0,
+            $width, $height, imagesx($mark), imagesy($mark)
+        );
     }
 
     /**
