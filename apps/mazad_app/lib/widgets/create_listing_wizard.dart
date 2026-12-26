@@ -120,7 +120,45 @@ class _CreateListingWizardViewState extends State<CreateListingWizardView> {
       'icon': Icons.work_rounded,
       'color': Color(0xFF8B1D30),
     },
+    {
+      'value': 'lost',
+      'title': tr('فقدت شيئاً'),
+      'subtitle': tr('أبحث عن غرض ضائع'),
+      'icon': Icons.search_rounded,
+      'color': Color(0xFFB45309),
+    },
+    {
+      'value': 'found',
+      'title': tr('وجدت شيئاً'),
+      'subtitle': tr('عثرت على غرض وأبحث عن صاحبه'),
+      'icon': Icons.volunteer_activism_rounded,
+      'color': Color(0xFF0D9488),
+    },
   ];
+
+  bool get _isLostFound => lostFoundTypes.contains(_listingType);
+
+  int? get _lostFoundCategoryId =>
+      _categories.where((c) => c['slug'] == lostFoundCategory).map((c) => c['id'] as int).firstOrNull;
+
+  /// لا تظهر «فقدت/وجدت» قبل وجود قسم المفقودات.
+  List<Map<String, dynamic>> get _adTypes => _lostFoundCategoryId != null
+      ? _adTypeMeta
+      : _adTypeMeta.where((t) => !lostFoundTypes.contains(t['value'])).toList();
+
+  void _selectType(String value) {
+    setState(() {
+      final wasLostFound = _isLostFound;
+      _listingType = value;
+      if (_isLostFound) {
+        if (_selectedCategoryId != _lostFoundCategoryId) _selectedSubcategoryId = null;
+        _selectedCategoryId = _lostFoundCategoryId;
+      } else if (wasLostFound) {
+        _selectedCategoryId = null;
+        _selectedSubcategoryId = null;
+      }
+    });
+  }
 
   @override
   void initState() {
@@ -198,6 +236,10 @@ class _CreateListingWizardViewState extends State<CreateListingWizardView> {
         return tr('المسمى الوظيفي أو التخصص المطلوب *');
       case 'job_offer':
         return tr('المسمى الوظيفي الشاغر *');
+      case 'lost':
+        return tr('ماذا فقدت؟ *');
+      case 'found':
+        return tr('ماذا وجدت؟ *');
       default:
         return tr('اسم القطعة أو السلعة المعروضة للبيع *');
     }
@@ -215,6 +257,10 @@ class _CreateListingWizardViewState extends State<CreateListingWizardView> {
         return tr('مثال: محاسب مالي بخبرة 5 سنوات');
       case 'job_offer':
         return tr('مثال: مطلوب موظف مبيعات لشركة تجارية');
+      case 'lost':
+        return tr('مثال: فقدت محفظة سوداء في ساحة المحافظة');
+      case 'found':
+        return tr('مثال: وجدت مفاتيح سيارة قرب الجامعة');
       default:
         return tr('مثال: هيونداي توسان 2023 خالية العلام');
     }
@@ -272,6 +318,13 @@ class _CreateListingWizardViewState extends State<CreateListingWizardView> {
       });
       fields.add({'key': 'سنوات الخبرة المطلوبة', 'hint': 'مثال: سنتان على الأقل'});
       fields.add({'key': 'المؤهل المطلوب', 'hint': 'مثال: شهادة جامعية أو خبرة عملية'});
+    } else if (_listingType == 'lost') {
+      fields.add({'key': 'مكان الفقدان', 'hint': 'مثال: قرب ساحة المحافظة'});
+      fields.add({'key': 'تاريخ الفقدان', 'hint': 'مثال: 20 كانون الأول'});
+      fields.add({'key': 'علامات مميزة', 'hint': 'مثال: ميدالية زرقاء'});
+    } else if (_listingType == 'found') {
+      fields.add({'key': 'مكان العثور', 'hint': 'مثال: قرب ساحة المحافظة'});
+      fields.add({'key': 'تاريخ العثور', 'hint': 'مثال: 20 كانون الأول'});
     }
 
     if (!_isJobType && _selectedCategoryId != null) {
@@ -326,7 +379,7 @@ class _CreateListingWizardViewState extends State<CreateListingWizardView> {
       _showMsg(tr('يرجى كتابة عنوان واضح (5 أحرف على الأقل)'), isError: true);
       return;
     }
-    if (_priceController.text.trim().isEmpty) {
+    if (!_isLostFound && _priceController.text.trim().isEmpty) {
       _showMsg(tr('يرجى تحديد القيمة المالية (السعر / الراتب / الميزانية)'), isError: true);
       return;
     }
@@ -381,9 +434,9 @@ class _CreateListingWizardViewState extends State<CreateListingWizardView> {
         request.fields['job_type'] = 'vacancy';
       }
       request.fields['condition'] = _isJobType ? 'used' : _condition;
-      request.fields['price'] = _priceController.text.trim();
+      request.fields['price'] = _isLostFound ? '0' : _priceController.text.trim();
       request.fields['currency'] = _currency;
-      request.fields['is_negotiable'] = _isNegotiable ? '1' : '0';
+      request.fields['is_negotiable'] = !_isLostFound && _isNegotiable ? '1' : '0';
       request.fields['allow_comments'] = _allowComments ? '1' : '0';
       request.fields['description'] = _descController.text.trim();
       request.fields['governorate_id'] = _selectedGovernorateId.toString();
@@ -591,15 +644,15 @@ class _CreateListingWizardViewState extends State<CreateListingWizardView> {
             crossAxisSpacing: 10,
             childAspectRatio: 1.25,
           ),
-          itemCount: _adTypeMeta.length,
+          itemCount: _adTypes.length,
           itemBuilder: (context, idx) {
-            final item = _adTypeMeta[idx];
+            final item = _adTypes[idx];
             final val = item['value'] as String;
             final color = item['color'] as Color;
             final selected = _listingType == val;
 
             return InkWell(
-              onTap: () => setState(() => _listingType = val),
+              onTap: () => _selectType(val),
               borderRadius: BorderRadius.circular(16),
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 200),
@@ -692,7 +745,7 @@ class _CreateListingWizardViewState extends State<CreateListingWizardView> {
             fillColor: Colors.white,
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
           ),
-          items: _categories.map<DropdownMenuItem<int>>((c) {
+          items: _categories.where((c) => (c['slug'] == lostFoundCategory) == _isLostFound).map<DropdownMenuItem<int>>((c) {
             return DropdownMenuItem<int>(
               value: c['id'],
               child: Text(nameOf(c) ?? ''),
@@ -741,55 +794,69 @@ class _CreateListingWizardViewState extends State<CreateListingWizardView> {
         ),
         const SizedBox(height: 12),
 
-        // Tailored Price / Salary / Budget + Currency
-        Row(
-          children: [
-            Expanded(
-              flex: 2,
-              child: TextField(
-                controller: _priceController,
-                keyboardType: TextInputType.number,
-                decoration: InputDecoration(
-                  labelText: _priceFieldLabel,
-                  filled: true,
-                  fillColor: Colors.white,
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                ),
-              ),
+        if (_listingType == 'found') ...[
+          Container(
+            padding: const EdgeInsets.all(12),
+            margin: const EdgeInsets.only(bottom: 12),
+            decoration: BoxDecoration(color: const Color(0xFFFFFBEB), borderRadius: BorderRadius.circular(12)),
+            child: Text(
+              tr('للأمان: لا تذكر كل تفاصيل ما وجدته ولا تنشر صور الوثائق. اطلب من صاحبه وصفه ليثبت أنه له.'),
+              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.brown),
             ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: DropdownButtonFormField<String>(
-                initialValue: _currency,
-                decoration: InputDecoration(
-                  filled: true,
-                  fillColor: Colors.white,
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                ),
-                items: [
-                  DropdownMenuItem(value: 'SYP', child: Text(tr('ل.س'))),
-                  DropdownMenuItem(value: 'USD', child: Text('\$')),
-                ],
-                onChanged: (v) {
-                  if (v != null) setState(() => _currency = v);
-                },
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 8),
-
-        // Negotiable Toggle
-        SwitchListTile.adaptive(
-          contentPadding: EdgeInsets.zero,
-          title: Text(
-            _isJobType ? tr('الراتب قابل للتفاوض والمناقشة') : (_isBudgetType ? tr('الميزانية مرنة') : tr('السعر قابل للتفاوض')),
-            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
           ),
-          value: _isNegotiable,
-          activeTrackColor: emerald,
-          onChanged: (v) => setState(() => _isNegotiable = v),
-        ),
+        ],
+
+        if (!_isLostFound) ...[
+          // Tailored Price / Salary / Budget + Currency
+          Row(
+            children: [
+              Expanded(
+                flex: 2,
+                child: TextField(
+                  controller: _priceController,
+                  keyboardType: TextInputType.number,
+                  decoration: InputDecoration(
+                    labelText: _priceFieldLabel,
+                    filled: true,
+                    fillColor: Colors.white,
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: DropdownButtonFormField<String>(
+                  initialValue: _currency,
+                  decoration: InputDecoration(
+                    filled: true,
+                    fillColor: Colors.white,
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                  ),
+                  items: [
+                    DropdownMenuItem(value: 'SYP', child: Text(tr('ل.س'))),
+                    DropdownMenuItem(value: 'USD', child: Text('\$')),
+                  ],
+                  onChanged: (v) {
+                    if (v != null) setState(() => _currency = v);
+                  },
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+
+          // Negotiable Toggle
+          SwitchListTile.adaptive(
+            contentPadding: EdgeInsets.zero,
+            title: Text(
+              _isJobType ? tr('الراتب قابل للتفاوض والمناقشة') : (_isBudgetType ? tr('الميزانية مرنة') : tr('السعر قابل للتفاوض')),
+              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+            ),
+            value: _isNegotiable,
+            activeTrackColor: emerald,
+            onChanged: (v) => setState(() => _isNegotiable = v),
+          ),
+        ],
 
         // Condition (sale / wanted only)
         if (conditionApplies(_listingType, selectedCat['slug']?.toString())) ...[

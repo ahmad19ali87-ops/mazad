@@ -75,6 +75,14 @@ class MazadListingCard extends StatelessWidget {
           badgeColor = Colors.deepOrange;
           badgeLabel = tr('فرصة عمل');
           break;
+        case 'lost':
+          badgeColor = const Color(0xFFB45309);
+          badgeLabel = tr('مفقود');
+          break;
+        case 'found':
+          badgeColor = const Color(0xFF0D9488);
+          badgeLabel = tr('معثور عليه');
+          break;
         default:
           if (hasCondition(item)) {
             badgeColor = isNew ? emerald : blue;
@@ -197,7 +205,7 @@ class MazadListingCard extends StatelessWidget {
                       children: [
                         Flexible(
                           child: Text(
-                            '$pricePrefix${formatter.format(price)} $currency',
+                            hasPrice(item) ? '$pricePrefix${formatter.format(price)} $currency' : priceText(item),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(

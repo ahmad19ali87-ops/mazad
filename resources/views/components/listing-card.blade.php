@@ -39,7 +39,7 @@
                 @endif
             @endif
 
-            @if(in_array($listing->kind, ['rent', 'rent_wanted', 'job_seek', 'job_offer'], true))
+            @if(in_array($listing->kind, ['rent', 'rent_wanted', 'job_seek', 'job_offer', 'lost', 'found'], true))
                 <span class="bg-sky-600 text-white text-[10px] font-black px-2 py-0.5 rounded-lg shadow-sm">
                     {{ __($listing->listing_type_label) }}
                 </span>
@@ -91,6 +91,7 @@
             <!-- Price -->
             <div class="flex items-baseline justify-between mt-2 pt-2 border-t border-slate-100">
                 <div class="text-slate-900">
+                    @if($listing->hasPrice())
                     <span class="text-base font-black text-brand-600">
                         {{ number_format($listing->price, 0) }}
                     </span>
@@ -99,6 +100,9 @@
                     </span>
                     @if($listing->is_negotiable)
                         <span class="text-[9px] text-emerald-600 bg-emerald-50 font-bold px-1.5 py-0.5 rounded mr-1">{{ __('قابل للتفاوض') }}</span>
+                    @endif
+                    @else
+                        <span class="text-xs font-black text-brand-600">{{ __($listing->listing_type_label) }}</span>
                     @endif
                 </div>
 

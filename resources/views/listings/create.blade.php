@@ -75,6 +75,10 @@
                             ['value' => 'job_seek', 'title' => __('بحث عن وظيفة'), 'sub' => __('عرض خبراتك وسيرتك الذاتية والراتب المتوقع'), 'icon' => 'fa-user-tie', 'color' => 'indigo'],
                             ['value' => 'job_offer', 'title' => __('عرض عمل (توظيف)'), 'sub' => __('إعلان عن شاغر وظيفي ومواصفات والراتب المعروض'), 'icon' => 'fa-briefcase', 'color' => 'rose'],
                         ];
+                        if ($categories->contains('slug', \App\Models\Listing::LOST_FOUND_CATEGORY)) {
+                            $adTypes[] = ['value' => 'lost', 'title' => __('فقدت شيئاً'), 'sub' => __('أبحث عن غرض ضائع'), 'icon' => 'fa-magnifying-glass', 'color' => 'amber'];
+                            $adTypes[] = ['value' => 'found', 'title' => __('وجدت شيئاً'), 'sub' => __('عثرت على غرض وأبحث عن صاحبه'), 'icon' => 'fa-hand-holding-heart', 'color' => 'emerald'];
+                        }
                         $oldType = old('listing_type', 'sale');
                     @endphp
 
@@ -143,13 +147,13 @@
                                class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs focus:ring-2 focus:ring-brand-500 focus:bg-white focus:outline-none" required>
                     </div>
 
-                    <div>
+                    <div id="priceBox">
                         <label class="block text-xs font-bold text-slate-700 mb-1" id="priceLabel">{{ __('السعر المطلوب') }} <span class="text-red-500">*</span></label>
                         <input type="number" step="any" name="price" id="priceInput" value="{{ old('price') }}" placeholder="{{ __('أدخل القيمة بالأرقام') }}"
                                class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs focus:ring-2 focus:ring-brand-500 focus:outline-none" required>
                     </div>
 
-                    <div>
+                    <div id="currencyBox">
                         <label class="block text-xs font-bold text-slate-700 mb-1">{{ __('العملة وخيار التفاوض') }} <span class="text-red-500">*</span></label>
                         <div class="flex gap-4 items-center pt-2">
                             <label class="flex items-center gap-1.5 text-xs font-bold cursor-pointer">
@@ -167,6 +171,8 @@
                         </div>
                     </div>
                 </div>
+
+                <p id="foundNote" class="hidden text-xs font-bold text-amber-900 bg-amber-50 border border-amber-200 rounded-2xl p-3">{{ __('للأمان: لا تذكر كل تفاصيل ما وجدته ولا تنشر صور الوثائق. اطلب من صاحبه وصفه ليثبت أنه له.') }}</p>
 
                 <!-- Condition (Hidden for Jobs / Rent-Wanted when irrelevant, defaulted automatically) -->
                 <div id="conditionBox">
@@ -473,6 +479,22 @@
         'مثال: 55 بوصة',
         'القدرة / السعة',
         'مثال: لوح 550 واط أو بطارية 200 أمبير',
+        'فقدت شيئاً',
+        'وجدت شيئاً',
+        'ماذا فقدت؟ *',
+        'ماذا وجدت؟ *',
+        'مثال: فقدت محفظة سوداء في ساحة المحافظة',
+        'مثال: وجدت مفاتيح سيارة قرب الجامعة',
+        'مكان الفقدان',
+        'تاريخ الفقدان',
+        'علامات مميزة',
+        'مكان العثور',
+        'تاريخ العثور',
+        'مثال: قرب ساحة المحافظة',
+        'مثال: 20 كانون الأول',
+        'مثال: ميدالية زرقاء',
+        'الصور اختيارية، وتساعد على التعرف على الغرض.',
+        'الصور اختيارية. لا تنشر صور الوثائق الشخصية.',
     ];
     $jsText = collect($jsText)->mapWithKeys(fn ($text) => [$text => __($text)]);
 @endphp
@@ -568,6 +590,42 @@
         }
     };
 
+    typeMeta.lost = {
+        label: 'فقدت شيئاً', titleLabel: 'ماذا فقدت؟ *', titlePlaceholder: 'مثال: فقدت محفظة سوداء في ساحة المحافظة',
+        priceLabel: 'السعر المطلوب *', showCondition: false, requireImages: false,
+        imageHint: 'الصور اختيارية، وتساعد على التعرف على الغرض.',
+        fields: [
+            { key: 'مكان الفقدان', placeholder: 'مثال: قرب ساحة المحافظة' },
+            { key: 'تاريخ الفقدان', placeholder: 'مثال: 20 كانون الأول' },
+            { key: 'علامات مميزة', placeholder: 'مثال: ميدالية زرقاء' }
+        ]
+    };
+    typeMeta.found = {
+        label: 'وجدت شيئاً', titleLabel: 'ماذا وجدت؟ *', titlePlaceholder: 'مثال: وجدت مفاتيح سيارة قرب الجامعة',
+        priceLabel: 'السعر المطلوب *', showCondition: false, requireImages: false,
+        imageHint: 'الصور اختيارية. لا تنشر صور الوثائق الشخصية.',
+        fields: [
+            { key: 'مكان العثور', placeholder: 'مثال: قرب ساحة المحافظة' },
+            { key: 'تاريخ العثور', placeholder: 'مثال: 20 كانون الأول' }
+        ]
+    };
+    const lostFoundTypes = @json(\App\Models\Listing::LOST_FOUND_TYPES);
+    const lostFoundSlug = @json(\App\Models\Listing::LOST_FOUND_CATEGORY);
+
+    // «فقدت/وجدت» يختاران قسم المفقودات، وبقية الأنواع تخفيه
+    function syncLostFoundCategory() {
+        const lostFound = lostFoundTypes.includes(getSelectedType());
+        let changed = false;
+        Array.from(categorySelect.options).forEach(opt => {
+            if (!opt.value) return;
+            const allowed = (opt.getAttribute('data-slug') === lostFoundSlug) === lostFound;
+            opt.hidden = opt.disabled = !allowed;
+            if (lostFound && allowed && categorySelect.value !== opt.value) { categorySelect.value = opt.value; changed = true; }
+            if (!allowed && opt.selected) { categorySelect.value = ''; changed = true; }
+        });
+        if (changed) categorySelect.dispatchEvent(new Event('change'));
+    }
+
     const categorySpecificFields = {
         'cars-vehicles': [
             { key: 'سنة الصنع / الموديل', placeholder: 'مثال: 2022' },
@@ -630,6 +688,7 @@
                 badge.classList.add('border-slate-300', 'text-transparent');
             }
         });
+        syncLostFoundCategory();
         applyTailoredFields();
     }
 
@@ -649,6 +708,19 @@
         document.getElementById('imagesInput').required = meta.requireImages;
 
         // Combine type fields + category fields (avoid category fields for job types if job category already has them)
+        const lostFound = lostFoundTypes.includes(type);
+        const priceInput = document.getElementById('priceInput');
+        document.getElementById('priceBox').style.display = lostFound ? 'none' : '';
+        document.getElementById('currencyBox').style.display = lostFound ? 'none' : '';
+        document.getElementById('foundNote').classList.toggle('hidden', type !== 'found');
+        if (lostFound) {
+            priceInput.value = '0';
+            priceInput.dataset.auto = '1';
+        } else if (priceInput.dataset.auto) {
+            priceInput.value = '';
+            delete priceInput.dataset.auto;
+        }
+
         let combinedFields = [...(meta.fields || [])];
         const subOpt = subcategorySelect.options[subcategorySelect.selectedIndex];
         const subSlug = subOpt ? (subOpt.getAttribute('data-slug') || '') : '';
@@ -823,6 +895,7 @@
     });
 
     // Init
+    updateTypeCardsUI();
     updateTypeCardsUI();
 </script>
 @endpush

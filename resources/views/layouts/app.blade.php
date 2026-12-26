@@ -403,7 +403,7 @@
                             <img src="{{ $vipImgUrl }}" alt="{{ $vip->title }}" class="w-12 h-12 rounded-lg object-cover flex-shrink-0 border border-slate-100">
                             <div class="min-w-0 flex-1">
                                 <p class="text-[11px] font-bold text-slate-900 truncate">{{ $vip->title }}</p>
-                                <p class="text-xs font-black text-brand-600 mt-0.5">{{ number_format($vip->price, 0) }} {{ $vip->currency === 'USD' ? '$' : __('ل.س') }}</p>
+                                <p class="text-xs font-black text-brand-600 mt-0.5">{{ $vip->hasPrice() ? number_format($vip->price, 0) . ' ' . ($vip->currency === 'USD' ? '$' : __('ل.س')) : __($vip->listing_type_label) }}</p>
                             </div>
                         </a>
                     @endforeach

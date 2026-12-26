@@ -87,7 +87,7 @@ class AppConfig {
   static String heroSubtitle = 'السوق السوري المفتوح لبيع وشراء كافة السلع والسيارات والعقارات والوظائف';
   static String developerName = 'أحمد محسن العلي';
   static String developerUrl = 'https://ahmadinsights.online';
-  static const String localAppVersion = '1.7.0+16';
+  static const String localAppVersion = '1.8.0+17';
   // رقم النسخة المثبّتة فعلاً: لا يُستبدل بإعداد لوحة الإدارة
   static const String appVersion = localAppVersion;
   static const String defaultTermsText =
@@ -1434,7 +1434,7 @@ Future<void> _handleListingDeepLink(Uri uri) async {
                               ),
                               const SizedBox(height: 2),
                               Text(
-                                '${formatter.format(price)} $currency',
+                                hasPrice(vip) ? '${formatter.format(price)} $currency' : priceText(vip),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(color: AppColors.maroon, fontWeight: FontWeight.w900, fontSize: 11),
@@ -2015,6 +2015,10 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
                 _buildTypePill(tr('👔 بحث عن وظيفة'), 'job_seek', color: const Color(0xFF4F46E5)),
                 const SizedBox(width: 6),
                 _buildTypePill(tr('💼 عرض عمل'), 'job_offer', color: Colors.deepOrange),
+                const SizedBox(width: 6),
+                _buildTypePill(tr('🔎 مفقودات'), 'lost', color: const Color(0xFFB45309)),
+                const SizedBox(width: 6),
+                _buildTypePill(tr('🤝 معثور عليها'), 'found', color: const Color(0xFF0D9488)),
                 if (_showConditionFilter) ...[
                   const SizedBox(width: 10),
                   _buildConditionPill(tr('جديد'), 'new', color: AppColors.emerald),
@@ -2474,6 +2478,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
       'rent_wanted' => tr('ميزانية الإيجار المتوقعة'),
       'job_seek' => tr('الراتب المتوقع'),
       'job_offer' => tr('الراتب المعروض'),
+      'lost' || 'found' => '',
       _ => tr('السعر المطلوب'),
     };
 
@@ -2483,6 +2488,8 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
       'rent_wanted' => tr('🏠 مطلوب للاستئجار'),
       'job_seek' => tr('👔 باحث عن وظيفة'),
       'job_offer' => tr('💼 عرض عمل'),
+      'lost' => tr('🔎 مفقود'),
+      'found' => tr('🤝 معثور عليه'),
       _ => tr('🏷️ معروض للبيع'),
     };
 
@@ -2492,6 +2499,8 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
       'rent_wanted' => Colors.indigo,
       'job_seek' => const Color(0xFF4F46E5),
       'job_offer' => Colors.deepOrange,
+      'lost' => const Color(0xFFB45309),
+      'found' => const Color(0xFF0D9488),
       _ => AppColors.maroon,
     };
 
@@ -2678,6 +2687,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                     const SizedBox(height: 10),
 
                     // Contextual Financial Box
+                    if (hasPrice(_listing!))
                     Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
@@ -4062,7 +4072,7 @@ class _UserDashboardScreenState extends State<UserDashboardScreen> {
                                             Text(item['title'] ?? '', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
                                             const SizedBox(height: 3),
                                             Text(
-                                              tr('{0} {1}', [item['price'], item['currency'] == 'USD' ? '\$' : tr('ل.س')]),
+                                              priceText(item),
                                               style: TextStyle(color: AppColors.maroon, fontWeight: FontWeight.bold),
                                             ),
                                             const SizedBox(height: 4),
@@ -6156,7 +6166,7 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
                                       ),
                                       const SizedBox(height: 4),
                                       Text(
-                                        tr('{0} {1}', [item['price'], item['currency'] == 'USD' ? '\$' : tr('ل.س')]),
+                                        priceText(item),
                                         style: TextStyle(color: AppColors.maroon, fontWeight: FontWeight.bold, fontSize: 14),
                                       ),
                                       const SizedBox(height: 4),
@@ -6348,6 +6358,17 @@ class _EditListingScreenState extends State<EditListingScreen> {
   final List<XFile> _newImages = [];
   bool _isLoading = false;
 
+  int? get _lostFoundCategoryId =>
+      _categories.where((c) => c['slug'] == lostFoundCategory).map((c) => c['id'] as int).firstOrNull;
+
+  /// القسم الصالح للنوع المختار: قسم المفقودات لـ«فقدت/وجدت» ولا يصلح لغيرهما.
+  int? get _categoryForType {
+    final lostFound = _lostFoundCategoryId;
+    if (lostFound == null) return _selectedCategoryId;
+    if (lostFoundTypes.contains(_listingType)) return lostFound;
+    return _selectedCategoryId == lostFound ? null : _selectedCategoryId;
+  }
+
   @override
   void initState() {
     super.initState();
@@ -6412,9 +6433,9 @@ class _EditListingScreenState extends State<EditListingScreen> {
 
   Future<void> _saveChanges() async {
     if (_titleController.text.trim().isEmpty ||
-        _priceController.text.trim().isEmpty ||
+        (!lostFoundTypes.contains(_listingType) && _priceController.text.trim().isEmpty) ||
         _descController.text.trim().isEmpty ||
-        _selectedCategoryId == null ||
+        _categoryForType == null ||
         _selectedGovernorateId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(tr('يرجى ملء كافة الحقول الأساسية'))),
@@ -6435,13 +6456,13 @@ class _EditListingScreenState extends State<EditListingScreen> {
 
       request.fields['_method'] = 'PUT';
       request.fields['title'] = _titleController.text.trim();
-      request.fields['category_id'] = _selectedCategoryId.toString();
+      request.fields['category_id'] = _categoryForType.toString();
       if (_selectedSubcategoryId != null) {
         request.fields['subcategory_id'] = _selectedSubcategoryId.toString();
       }
       request.fields['listing_type'] = _listingType;
       request.fields['condition'] = _condition;
-      request.fields['price'] = _priceController.text.trim();
+      request.fields['price'] = lostFoundTypes.contains(_listingType) ? '0' : _priceController.text.trim();
       request.fields['currency'] = _currency;
       request.fields['description'] = _descController.text.trim();
       request.fields['governorate_id'] = _selectedGovernorateId.toString();
@@ -6577,7 +6598,7 @@ class _EditListingScreenState extends State<EditListingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final selectedCat = _categories.firstWhere((c) => c['id'] == _selectedCategoryId, orElse: () => {});
+    final selectedCat = _categories.firstWhere((c) => c['id'] == _categoryForType, orElse: () => {});
     final subcategories = selectedCat['subcategories'] as List<dynamic>? ?? [];
 
     return Container(
@@ -6673,14 +6694,41 @@ class _EditListingScreenState extends State<EditListingScreen> {
           ),
           const SizedBox(height: 14),
 
+          if (_categories.any((c) => c['slug'] == lostFoundCategory)) ...[
+            Row(
+              children: [
+                for (final type in lostFoundTypes) ...[
+                  Expanded(
+                    child: ChoiceChip(
+                      label: Text(type == 'lost' ? tr('🔎 فقدت شيئاً') : tr('🤝 وجدت شيئاً')),
+                      selected: _listingType == type,
+                      selectedColor: const Color(0xFF0D9488),
+                      labelStyle: TextStyle(color: _listingType == type ? Colors.white : Colors.black87, fontSize: 11),
+                      onSelected: (_) => setState(() {
+                        _listingType = type;
+                        if (_selectedCategoryId != _lostFoundCategoryId) {
+                          _selectedCategoryId = _lostFoundCategoryId;
+                          _selectedSubcategoryId = null;
+                        }
+                      }),
+                    ),
+                  ),
+                  if (type == 'lost') const SizedBox(width: 6),
+                ],
+              ],
+            ),
+            const SizedBox(height: 14),
+          ],
+
           // Category
           DropdownButtonFormField<int>(
-            initialValue: _selectedCategoryId,
+            key: ValueKey(lostFoundTypes.contains(_listingType)),
+            initialValue: _categoryForType,
             decoration: InputDecoration(
               labelText: tr('القسم الرئيسي *'),
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
             ),
-            items: _categories.map<DropdownMenuItem<int>>((c) {
+            items: _categories.where((c) => (c['slug'] == lostFoundCategory) == lostFoundTypes.contains(_listingType)).map<DropdownMenuItem<int>>((c) {
               return DropdownMenuItem<int>(
                 value: c['id'],
                 child: Text(nameOf(c) ?? ''),
@@ -6698,6 +6746,7 @@ class _EditListingScreenState extends State<EditListingScreen> {
           // Subcategory
           if (subcategories.isNotEmpty) ...[
             DropdownButtonFormField<int>(
+              key: ValueKey('sub-$_categoryForType'),
               initialValue: _selectedSubcategoryId,
               decoration: InputDecoration(
                 labelText: tr('القسم الفرعي'),
@@ -6743,6 +6792,7 @@ class _EditListingScreenState extends State<EditListingScreen> {
           ],
 
           // Price & Currency
+          if (!lostFoundTypes.contains(_listingType))
           Row(
             children: [
               Expanded(
@@ -7151,7 +7201,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                                 ),
                               ),
                               title: Text(item['title'] ?? '', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-                              subtitle: Text(tr('{0} {1}', [item['price'], item['currency'] == 'USD' ? '\$' : tr('ل.س')]), style: TextStyle(color: AppColors.maroon, fontWeight: FontWeight.bold)),
+                              subtitle: Text(priceText(item), style: TextStyle(color: AppColors.maroon, fontWeight: FontWeight.bold)),
                               trailing: IconButton(
                                 icon: const Icon(Icons.favorite, color: Colors.redAccent),
                                 tooltip: tr('إزالة من المفضلة'),
@@ -7302,7 +7352,7 @@ class _FeaturedListingsScreenState extends State<FeaturedListingsScreen> {
                                           const SizedBox(height: 4),
                                           Text(item['title'] ?? '', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
                                           const SizedBox(height: 4),
-                                          Text(tr('{0} {1}', [item['price'], item['currency'] == 'USD' ? '\$' : tr('ل.س')]), style: TextStyle(color: AppColors.maroon, fontWeight: FontWeight.bold, fontSize: 14)),
+                                          Text(priceText(item), style: TextStyle(color: AppColors.maroon, fontWeight: FontWeight.bold, fontSize: 14)),
                                         ],
                                       ),
                                     ),

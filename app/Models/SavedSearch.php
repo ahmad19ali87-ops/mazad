@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class SavedSearch extends Model
 {
     public const LIMIT = 10;
-    public const TYPES = ['sale', 'wanted', 'rent', 'rent_wanted', 'job_seek', 'job_offer'];
+    public const TYPES = Listing::TYPES;
 
     protected $fillable = ['user_id', 'q', 'category_id', 'governorate_id', 'listing_type'];
 

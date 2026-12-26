@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', $listing->title . ' | ' . __('صفقه Safqah'))
-@section('meta_description', ($listing->is_sold ? __($listing->done_label) . ' - ' : '') . $listing->title . ' - ' . number_format($listing->price, 0) . ' ' . ($listing->currency === 'USD' ? '$' : __('ل.س')) . ($listing->governorate ? ' - ' . $listing->governorate->local_name : '') . ' | ' . \Illuminate\Support\Str::limit(strip_tags($listing->description), 110))
+@section('meta_description', ($listing->is_sold ? __($listing->done_label) . ' - ' : '') . $listing->title . ' - ' . ($listing->hasPrice() ? number_format($listing->price, 0) . ' ' . ($listing->currency === 'USD' ? '$' : __('ل.س')) : __($listing->listing_type_label)) . ($listing->governorate ? ' - ' . $listing->governorate->local_name : '') . ' | ' . \Illuminate\Support\Str::limit(strip_tags($listing->description), 110))
 @section('meta_image', optional($listing->images->first())->url ?? '')
 
 @section('content')
@@ -250,6 +250,11 @@
                             };
                             $typeLabel = __($listing->listing_type_label);
                         @endphp
+                        @if(!$listing->hasPrice())
+                        <div class="bg-amber-50 p-4 rounded-2xl border border-amber-200 text-center min-w-[180px]">
+                            <span class="text-lg font-black text-brand-700">{{ $typeLabel }}</span>
+                        </div>
+                        @else
                         <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 text-left min-w-[180px]">
                             <div class="flex items-center justify-between gap-2 mb-0.5">
                                 <p class="text-[11px] font-bold text-slate-500">{{ $priceTitle }}</p>
@@ -269,6 +274,7 @@
                                 </span>
                             @endif
                         </div>
+                        @endif
                     </div>
 
                     <!-- Full Detailed Location Breakdown (Syrian Hierarchy) -->
@@ -608,10 +614,17 @@
                     <p class="font-bold text-slate-700 mb-1 flex items-center gap-1">
                         <i class="fa-solid fa-shield-halved text-emerald-600"></i> {{ __('نصائح للأمان:') }}
                     </p>
+                    @if(!$listing->hasPrice())
+                    <ul class="list-disc list-inside space-y-0.5">
+                        <li>{{ __('لا تدفع أي مبلغ مقابل استرجاع غرض قبل أن تراه وتتأكد منه.') }}</li>
+                        <li>{{ __('من يطالب بغرض معثور عليه يصف علاماته أولاً، وسلّمه في مكان عام.') }}</li>
+                    </ul>
+                    @else
                     <ul class="list-disc list-inside space-y-0.5">
                         <li>{{ str_starts_with($listing->kind, 'job_') ? __('تأكد من هوية الطرف الآخر، ولا تدفع أي مبلغ مقابل التوظيف.') : __('عاين المعروض وتأكد من مطابقة المواصفات قبل الدفع.') }}</li>
                         <li>{{ __('لا تقم بتحويل أي عربون مالي قبل المعاينة على أرض الواقع.') }}</li>
                     </ul>
+                    @endif
                     <a href="{{ route('info.safety') }}" class="inline-block mt-2 font-bold text-brand-500 hover:underline">{{ __('كل نصائح الأمان') }}</a>
                 </div>
             </div>
