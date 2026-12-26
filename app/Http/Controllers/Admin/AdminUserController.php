@@ -78,7 +78,12 @@ class AdminUserController extends Controller
             return back()->with('error', 'لا يمكن حذف الحساب الإداري الرئيسي.');
         }
 
+        $images = \App\Models\ListingImage::whereIn('listing_id', \App\Models\Listing::withTrashed()->withoutGlobalScopes()->where('user_id', $user->id)->pluck('id'))->get();
+
+        $user->tokens()->delete();
         $user->delete();
+        $images->each->deleteWithFile();
+
         return back()->with('success', 'تم حذف المستخدم وجميع بياناته بنجاح.');
     }
 }

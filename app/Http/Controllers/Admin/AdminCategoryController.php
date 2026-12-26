@@ -115,6 +115,12 @@ class AdminCategoryController extends Controller
     public function destroy(int $id): RedirectResponse
     {
         $category = Category::findOrFail($id);
+
+        // حذف القسم يمسح إعلاناته نهائياً، فلا يُسمح به ما دامت فيه إعلانات
+        if (\App\Models\Listing::withoutGlobalScopes()->whereNull('deleted_at')->where('category_id', $category->id)->exists()) {
+            return back()->with('error', 'لا يمكن حذف قسم يحتوي على إعلانات. انقل إعلاناته أو احذفها أولاً.');
+        }
+
         $category->delete();
         Cache::forget('api_categories_v1');
         Cache::forget('web_home_categories_v1');
