@@ -1,0 +1,15 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.mazad.syria.mazad_app",
+      "sha256_cert_fingerprints": [
+        "52:97:E9:0E:62:87:01:C7:E7:0D:D4:0A:89:99:26:BD:B4:7A:B8:0D:06:8C:E2:F4:B0:0C:0F:AA:B8:13:C4:06",
+        "A1:83:B8:CC:47:6D:6B:81:37:72:17:BA:3F:3E:17:C4:85:66:FA:41:50:60:4D:A9:66:CB:B7:7E:C5:BA:E9:42"
+      ]
+    }
+  }
+]
