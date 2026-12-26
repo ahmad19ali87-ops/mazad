@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\AdminBroadcast;
 use App\Models\InAppNotification;
+use App\Services\PushService;
 use App\Models\User;
 use App\Services\AuthMailService;
 use Illuminate\Http\RedirectResponse;
@@ -126,6 +127,10 @@ class AdminBroadcastController extends Controller
         ]);
 
         Cache::forget('api_public_broadcasts_v1');
+
+        if ($sendApp) {
+            defer(fn () => app(PushService::class)->sendBroadcast($broadcast));
+        }
 
         return back()->with(
             'success',

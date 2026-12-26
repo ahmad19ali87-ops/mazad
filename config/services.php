@@ -35,6 +35,11 @@ return [
         ],
     ],
 
+    // مفتاح Firebase لإرسال الإشعارات. سري، ولا يُرفع إلى المستودع
+    'fcm' => [
+        'credentials' => env('FIREBASE_CREDENTIALS', storage_path('app/private/firebase-service-account.json')),
+    ],
+
     'google' => [
         'client_id' => env('GOOGLE_CLIENT_ID'),
         'client_secret' => env('GOOGLE_CLIENT_SECRET'),

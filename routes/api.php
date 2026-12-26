@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\ApiDeviceController;
 use App\Http\Controllers\Api\ApiController;
 use App\Http\Controllers\Api\ApiModerationController;
 use App\Http\Controllers\Api\ApiSupportController;
@@ -54,6 +55,7 @@ Route::get('/listings', [ApiController::class, 'listings']);
 Route::get('/listings/{idOrSlug}', [ApiController::class, 'showListing']);
 Route::get('/sellers/{id}', [ApiController::class, 'sellerProfile']);
 Route::get('/notifications/feed', [ApiController::class, 'notificationFeed']);
+Route::post('/devices', [ApiDeviceController::class, 'store'])->middleware('throttle:30,1');
 
 // Authenticated Endpoints (Sanctum)
 Route::middleware('auth:sanctum')->group(function () {

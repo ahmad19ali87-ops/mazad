@@ -2,9 +2,11 @@
 
 namespace App\Models;
 
+use App\Services\PushService;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\DB;
 
 class InAppNotification extends Model
 {
@@ -24,6 +26,19 @@ class InAppNotification extends Model
         'data' => 'array',
         'is_read' => 'boolean',
     ];
+
+    // كل إشعار داخلي يصل أيضاً إلى هاتف صاحبه، بعد حفظه وإرسال الرد للمتصفح
+    protected static function booted(): void
+    {
+        static::created(function (InAppNotification $notification) {
+            DB::afterCommit(fn () => defer(fn () => app(PushService::class)->sendToUser(
+                (int) $notification->user_id,
+                $notification->title,
+                $notification->message,
+                ['type' => $notification->type, 'action_url' => $notification->action_url],
+            )));
+        });
+    }
 
     public function user(): BelongsTo
     {

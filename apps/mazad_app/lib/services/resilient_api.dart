@@ -153,6 +153,8 @@ class AppNotificationService {
       final prefs = await SharedPreferences.getInstance();
       final lastSeenBroadcastId = prefs.getInt('last_seen_broadcast_id') ?? 0;
       final lastSeenUserNotifId = prefs.getInt('last_seen_user_notif_id') ?? 0;
+      // Set by PushService once the server delivers banners through Firebase
+      final pushActive = prefs.getBool('push_active') ?? false;
 
       final uri = Uri.parse('$baseUrl/notifications/feed')
           .replace(queryParameters: {'since_broadcast_id': '0'});
@@ -192,7 +194,7 @@ class AppNotificationService {
         final isNewPersonal = feedKey.startsWith('user_') && !isRead && itemId > lastSeenUserNotifId;
         final isNewBroadcast = !feedKey.startsWith('user_') && itemId > lastSeenBroadcastId;
 
-        if (!suppressOsBanner && (isNewPersonal || isNewBroadcast) && alertsTriggered < 2) {
+        if (!suppressOsBanner && !pushActive && (isNewPersonal || isNewBroadcast) && alertsTriggered < 2) {
           await showLocalAlert(
             id: (DateTime.now().millisecondsSinceEpoch % 100000) + alertsTriggered,
             title: title,
