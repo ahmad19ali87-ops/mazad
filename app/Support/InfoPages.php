@@ -2,7 +2,13 @@
 
 namespace App\Support;
 
-/** نصوص الصفحات التعريفية الثابتة. الترجمة الإنجليزية في lang/en.json. */
+use App\Models\SiteSetting;
+use Illuminate\Support\Facades\Cache;
+
+/**
+ * الصفحات التعريفية. النصوص هنا هي الأصلية (وترجمتها في lang/en.json)،
+ * وما تعدّله الإدارة يُحفظ في site_settings ويحل محلها.
+ */
 class InfoPages
 {
     public const PAGES = [
@@ -109,6 +115,9 @@ class InfoPages
                 ['فقدت غرضاً أو وجدته، ماذا أفعل؟', [
                     'اضغط «أضف إعلان» واختر «فقدت شيئاً» أو «وجدت شيئاً». لا سعر فيهما.',
                 ]],
+                ['كيف أوثق حسابي؟', [
+                    'العلامة الزرقاء للبائع الحقيقي: محل أو معرض أو فرد نشط في البيع. افتح تذكرة دعم من نوع «طلب توثيق الحساب» واذكر نشاطك، ولا ترسل صور هويات.',
+                ]],
                 ['كيف أحذف حسابي؟', [
                     'الخطوات مشروحة في صفحة «حذف الحساب».',
                 ]],
@@ -137,4 +146,77 @@ class InfoPages
             ],
         ],
     ];
+
+    private static function settingKey(string $key): string
+    {
+        return "info_page_{$key}";
+    }
+
+    public static function isCustomized(string $key): bool
+    {
+        return self::stored($key) !== null;
+    }
+
+    private static function stored(string $key): ?array
+    {
+        // القيمة الافتراضية نص فارغ كي يُخزَّن «لا تعديل» في الكاش أيضاً
+        $data = json_decode((string) SiteSetting::get(self::settingKey($key), ''), true);
+
+        return is_array($data) ? $data : null;
+    }
+
+    /** النص كما يظهر في نموذج التعديل: المحفوظ، وإلا الأصلي. */
+    public static function editable(string $key): array
+    {
+        if ($data = self::stored($key)) {
+            return $data;
+        }
+
+        $page = self::PAGES[$key];
+        $en = fn (string $text) => __($text, [], 'en');
+
+        return [
+            'title_ar' => $page['title'],
+            'title_en' => $en($page['title']),
+            'intro_ar' => $page['intro'],
+            'intro_en' => $en($page['intro']),
+            'sections' => array_map(fn (array $section) => [
+                'heading_ar' => $section[0],
+                'heading_en' => $en($section[0]),
+                'body_ar' => implode("\n", $section[1]),
+                'body_en' => implode("\n", array_map($en, $section[1])),
+            ], $page['sections']),
+        ];
+    }
+
+    /** الصفحة بلغة الزائر. الحقل الإنجليزي الفارغ يعرض العربي. */
+    public static function localized(string $key): array
+    {
+        $data = self::editable($key);
+        $text = fn (array $row, string $field) => (app()->getLocale() === 'en' && filled($row["{$field}_en"] ?? null))
+            ? $row["{$field}_en"]
+            : (string) ($row["{$field}_ar"] ?? '');
+
+        return [
+            'icon' => self::PAGES[$key]['icon'],
+            'title' => $text($data, 'title'),
+            'intro' => $text($data, 'intro'),
+            'sections' => array_map(fn (array $section) => [
+                $text($section, 'heading'),
+                array_values(array_filter(array_map('trim', explode("\n", $text($section, 'body'))), 'strlen')),
+            ], $data['sections']),
+        ];
+    }
+
+    public static function save(string $key, array $data): void
+    {
+        SiteSetting::set(self::settingKey($key), json_encode($data, JSON_UNESCAPED_UNICODE), 'pages');
+    }
+
+    public static function reset(string $key): void
+    {
+        SiteSetting::where('key', self::settingKey($key))->delete();
+        Cache::forget('site_setting_'.self::settingKey($key));
+        Cache::forget('site_settings_all');
+    }
 }

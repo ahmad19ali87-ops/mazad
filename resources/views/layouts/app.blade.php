@@ -518,7 +518,7 @@
                     <a href="{{ route('contact') }}" class="hover:text-amber-400 transition font-bold">{{ __('اتصل بنا والدعم') }}</a>
                     <span>•</span>
                     @foreach(\App\Support\InfoPages::PAGES as $infoKey => $infoPage)
-                        <a href="{{ route('info.' . $infoKey) }}" class="hover:text-amber-400 transition">{{ __($infoPage['title']) }}</a>
+                        <a href="{{ route('info.' . $infoKey) }}" class="hover:text-amber-400 transition">{{ \App\Support\InfoPages::localized($infoKey)['title'] }}</a>
                         <span>•</span>
                     @endforeach
                     <a href="{{ route('privacy') }}" class="hover:text-amber-400 transition font-bold">{{ __('سياسة الخصوصية وشروط الاستخدام') }}</a>

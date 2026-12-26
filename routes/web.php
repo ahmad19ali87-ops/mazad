@@ -187,6 +187,12 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->name('admin.')->group(fun
     Route::post('/support/{id}/reply', [AdminSupportController::class, 'reply'])->whereNumber('id')->name('support.reply');
     Route::post('/support/{id}/status', [AdminSupportController::class, 'status'])->whereNumber('id')->name('support.status');
 
+    // Info pages
+    Route::get('/pages', [\App\Http\Controllers\Admin\AdminInfoPageController::class, 'index'])->name('pages.index');
+    Route::get('/pages/{key}', [\App\Http\Controllers\Admin\AdminInfoPageController::class, 'edit'])->name('pages.edit');
+    Route::post('/pages/{key}', [\App\Http\Controllers\Admin\AdminInfoPageController::class, 'update'])->name('pages.update');
+    Route::post('/pages/{key}/reset', [\App\Http\Controllers\Admin\AdminInfoPageController::class, 'reset'])->name('pages.reset');
+
     // Reports & bans
     Route::get('/reports', [AdminReportController::class, 'index'])->name('reports.index');
     Route::post('/reports/{id}/resolve', [AdminReportController::class, 'resolve'])->whereNumber('id')->name('reports.resolve');

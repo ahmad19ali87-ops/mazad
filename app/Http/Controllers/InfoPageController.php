@@ -20,6 +20,6 @@ class InfoPageController extends Controller
 
         $key = $request->route()->defaults['page'];
 
-        return view('pages.info', ['key' => $key, 'page' => InfoPages::PAGES[$key]]);
+        return view('pages.info', ['key' => $key, 'page' => InfoPages::localized($key)]);
     }
 }

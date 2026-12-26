@@ -95,6 +95,10 @@
                     <i class="fa-solid fa-shield-halved"></i>
                     <span>درع الأمان والهجمات</span>
                 </a>
+                <a href="{{ route('admin.pages.index') }}" class="px-3 py-1.5 rounded-lg {{ request()->routeIs('admin.pages.*') ? 'bg-brand-500 text-white' : 'text-sky-400 hover:bg-slate-800' }} flex items-center gap-1.5">
+                    <i class="fa-solid fa-file-lines"></i>
+                    <span>الصفحات التعريفية</span>
+                </a>
                 <a href="{{ route('admin.appearance.index') }}" class="px-3 py-1.5 rounded-lg {{ request()->routeIs('admin.appearance.*') ? 'bg-brand-500 text-white' : 'text-amber-400 hover:bg-slate-800' }} flex items-center gap-1.5">
                     <i class="fa-solid fa-palette"></i>
                     <span>المظهر والواجهة</span>
