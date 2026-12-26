@@ -87,7 +87,7 @@ class AppConfig {
   static String heroSubtitle = 'السوق السوري المفتوح لبيع وشراء كافة السلع والسيارات والعقارات والوظائف';
   static String developerName = 'أحمد محسن العلي';
   static String developerUrl = 'https://ahmadinsights.online';
-  static const String localAppVersion = '1.6.1+15';
+  static const String localAppVersion = '1.7.0+16';
   // رقم النسخة المثبّتة فعلاً: لا يُستبدل بإعداد لوحة الإدارة
   static const String appVersion = localAppVersion;
   static const String defaultTermsText =
@@ -5393,6 +5393,14 @@ class MoreMenuSheet extends StatelessWidget {
     required this.onRequireAuth,
   });
 
+  // صفحات ثابتة على الموقع، فتتحدّث دون إصدار جديد للتطبيق
+  Future<void> _openSitePage(String path) async {
+    final uri = Uri.parse('${AppConfig.liveHost}/$path?lang=${L10n.en ? 'en' : 'ar'}');
+    try {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } catch (_) {}
+  }
+
   void _showHelpDialog(BuildContext context) {
     showDialog(
       context: context,
@@ -5422,6 +5430,13 @@ class MoreMenuSheet extends StatelessWidget {
           ],
         ),
         actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.pop(ctx);
+              _openSitePage('faq');
+            },
+            child: Text(tr('كل الأسئلة الشائعة')),
+          ),
           TextButton(onPressed: () => Navigator.pop(ctx), child: Text(tr('إغلاق'))),
         ],
       ),
@@ -5695,6 +5710,27 @@ class MoreMenuSheet extends StatelessWidget {
               title: tr('مركز المساعدة والأسئلة الشائعة'),
               subtitle: tr('دليل الاستخدام والأمان وطرق إتمام الصفقات'),
               onTap: () => _showHelpDialog(context),
+            ),
+            _buildMenuItem(
+              icon: Icons.gpp_good_rounded,
+              color: Colors.green.shade700,
+              title: tr('نصائح الأمان'),
+              subtitle: tr('تُفتح في المتصفح'),
+              onTap: () => _openSitePage('safety'),
+            ),
+            _buildMenuItem(
+              icon: Icons.block_flipped,
+              color: Colors.red.shade700,
+              title: tr('الإعلانات الممنوعة'),
+              subtitle: tr('تُفتح في المتصفح'),
+              onTap: () => _openSitePage('prohibited-ads'),
+            ),
+            _buildMenuItem(
+              icon: Icons.info_outline_rounded,
+              color: AppColors.maroon,
+              title: tr('من نحن'),
+              subtitle: tr('تُفتح في المتصفح'),
+              onTap: () => _openSitePage('about'),
             ),
             _buildMenuItem(
               icon: Icons.translate_rounded,

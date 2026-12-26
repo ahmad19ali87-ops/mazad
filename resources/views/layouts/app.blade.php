@@ -517,6 +517,10 @@
                 <div class="flex flex-wrap items-center gap-4">
                     <a href="{{ route('contact') }}" class="hover:text-amber-400 transition font-bold">{{ __('اتصل بنا والدعم') }}</a>
                     <span>•</span>
+                    @foreach(\App\Support\InfoPages::PAGES as $infoKey => $infoPage)
+                        <a href="{{ route('info.' . $infoKey) }}" class="hover:text-amber-400 transition">{{ __($infoPage['title']) }}</a>
+                        <span>•</span>
+                    @endforeach
                     <a href="{{ route('privacy') }}" class="hover:text-amber-400 transition font-bold">{{ __('سياسة الخصوصية وشروط الاستخدام') }}</a>
                     <span>•</span>
                     <a href="{{ route('sitemap') }}" class="hover:text-amber-400 transition">{{ __('خريطة الموقع (Sitemap XML)') }}</a>

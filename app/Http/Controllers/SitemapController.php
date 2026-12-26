@@ -38,6 +38,9 @@ class SitemapController extends Controller
             $addUrl($baseUrl . '/services', 'daily', '0.8');
             $addUrl($baseUrl . '/privacy-policy', 'monthly', '0.4');
             $addUrl($baseUrl . '/contact', 'monthly', '0.4');
+            foreach (['about', 'safety', 'prohibited-ads', 'faq', 'delete-account'] as $path) {
+                $addUrl($baseUrl . '/' . $path, 'monthly', '0.4');
+            }
 
             // Categories & Subcategories
             $categories = Category::with(['subcategories' => function ($q) {
