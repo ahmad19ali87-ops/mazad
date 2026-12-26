@@ -86,6 +86,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('/listings/{id}', [ApiController::class, 'destroyListing']);
     Route::get('/my-listings', [ApiController::class, 'myListings']);
     Route::post('/listings/{id}/sold', [ApiController::class, 'toggleSold']);
+    Route::post('/listings/{id}/renew', [ApiController::class, 'renewListing'])->whereNumber('id');
 
     // Favorites
     Route::get('/favorites', [ApiController::class, 'favorites']);

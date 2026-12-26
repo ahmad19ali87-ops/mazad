@@ -15,6 +15,7 @@ use App\Models\ListingImage;
 use App\Models\SiteSetting;
 use App\Models\User;
 use App\Services\AuthMailService;
+use App\Services\ListingRenewalService;
 use App\Services\ListingService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -1149,6 +1150,24 @@ if (!$user && $googleId) {
             'status' => $listing->status,
             'message' => $listing->is_sold ? 'تم تمييز الإعلان كـ "' . $listing->done_label . '"' : 'تمت إعادة عرض الإعلان',
         ]);
+    }
+
+    // «ما زال متاحاً»: يبدأ مدة جديدة للإعلان
+    public function renewListing(Request $request, int $id, ListingRenewalService $renewal): JsonResponse
+    {
+        $listing = Listing::findOrFail($id);
+
+        if ($request->user()->id !== $listing->user_id) {
+            return response()->json(['success' => false, 'message' => 'غير مصرح'], 403);
+        }
+
+        if (!in_array($listing->status, ['active', 'expired'], true)) {
+            return response()->json(['success' => false, 'message' => 'لا يمكن تغيير حالة إعلان قيد المراجعة أو مرفوض.'], 403);
+        }
+
+        $renewal->renew($listing);
+
+        return response()->json(['success' => true, 'message' => 'تم تجديد الإعلان.']);
     }
 
     // Toggle Favorite status

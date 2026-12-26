@@ -66,12 +66,15 @@ class Listing extends Model
         'views_count' => 'integer',
         'likes_count' => 'integer',
         'owner_paused' => 'boolean',
+        'confirmed_at' => 'datetime',
+        'renewal_reminded_at' => 'datetime',
     ];
 
     /** قيد المراجعة أو مرفوض/مخفي: لا يستطيع صاحبه تغيير حالته. */
     public function isUnderModeration(): bool
     {
-        if (in_array($this->status, ['active', 'sold'], true)) {
+        // المنتهي (expired) أخفاه الوقت لا الإدارة، فلصاحبه إعادة عرضه
+        if (in_array($this->status, ['active', 'sold', 'expired'], true)) {
             return false;
         }
 
@@ -108,6 +111,14 @@ class Listing extends Model
         });
 
         // أول ظهور للإعلان للجمهور (منشور مباشرة أو بعد اعتماد الإدارة)
+        // النشر أو إعادة العرض يبدأ مدة جديدة
+        static::saving(function ($listing) {
+            if ($listing->status === 'active' && $listing->isDirty('status')) {
+                $listing->confirmed_at = now();
+                $listing->renewal_reminded_at = null;
+            }
+        });
+
         static::saved(function ($listing) {
             self::bumpCacheVersion();
 

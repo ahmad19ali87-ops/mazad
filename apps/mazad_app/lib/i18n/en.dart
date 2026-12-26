@@ -556,4 +556,7 @@ const Map<String, String> kEn = {
   'لا توجد تنبيهات بعد. ابحث أو افتح قسماً ثم اضغط «نبّهني».': 'No alerts yet. Search or open a category, then press “Notify me”.',
   'نبّهني بالإعلانات الجديدة': 'Notify me of new listings',
   'إشعار عند نشر ما تبحث عنه': 'Get notified when it is listed',
+  'تم تجديد الإعلان.': 'Listing renewed.',
+  'منتهي (مخفي)': 'Expired (hidden)',
+  'ما زال متاحاً': 'Still available',
 };
