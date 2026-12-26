@@ -23,3 +23,9 @@ Artisan::command('push:status', function (\App\Services\PushService $push) {
         }
     }
 })->purpose('Check push notification setup');
+
+// يُضاف إلى Cron الاستضافة مرة واحدة يومياً
+Artisan::command('listings:renewal', function (\App\Services\ListingRenewalService $renewal) {
+    $result = $renewal->run();
+    $this->info("Reminded: {$result['reminded']} | Hidden: {$result['hidden']}");
+})->purpose('Remind owners of old listings and hide unanswered ones');

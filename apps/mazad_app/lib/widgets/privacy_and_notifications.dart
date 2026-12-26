@@ -373,7 +373,7 @@ class _NotificationsViewState extends State<NotificationsView> {
                               ),
                             );
                             final actionUrl = item['action_url']?.toString() ?? '';
-                            final isListing = RegExp(r'/listings/[^/]+$').hasMatch(actionUrl);
+                            final isListing = RegExp(r'/listings/[^/]+$|^/my-listings$').hasMatch(actionUrl);
                             if (ticketId == null && !isListing) return card;
                             return GestureDetector(
                               onTap: () => ticketId != null

@@ -7,6 +7,7 @@ use App\Models\Governorate;
 use App\Models\Listing;
 use App\Models\Region;
 use App\Models\Subcategory;
+use App\Services\ListingRenewalService;
 use App\Services\ListingService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -449,6 +450,21 @@ class ListingController extends Controller
         }
 
         return back()->with('info', $msg);
+    }
+
+    public function renew(int $id, ListingRenewalService $renewal): RedirectResponse
+    {
+        $listing = Listing::findOrFail($id);
+
+        abort_unless(Auth::id() === $listing->user_id, 403);
+
+        if (!in_array($listing->status, ['active', 'expired'], true)) {
+            return back()->with('error', __('لا يمكن تغيير حالة إعلان قيد المراجعة أو مرفوض.'));
+        }
+
+        $renewal->renew($listing);
+
+        return back()->with('success', __('تم تجديد الإعلان.'));
     }
 
     public function toggleSold(int $id): RedirectResponse

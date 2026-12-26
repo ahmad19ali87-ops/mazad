@@ -918,5 +918,10 @@
     "تم حذف التنبيه.": "Alert deleted.",
     "اكتب كلمة بحث أو اختر قسماً أو محافظة أولاً.": "Enter a search word or choose a category or governorate first.",
     "وصلت إلى الحد الأقصى (10 تنبيهات). احذف واحداً أولاً.": "You reached the limit of 10 alerts. Delete one first.",
-    "إعلان جديد يطابق بحثك 🔔": "A new listing matches your search 🔔"
+    "إعلان جديد يطابق بحثك 🔔": "A new listing matches your search 🔔",
+    "تم تجديد الإعلان.": "Listing renewed.",
+    "منتهي (مخفي)": "Expired (hidden)",
+    "ما زال متاحاً": "Still available",
+    "أُخفي إعلانك مؤقتاً": "Your listing was hidden for now",
+    "هل ما زال إعلانك متاحاً؟": "Is your listing still available?"
 }

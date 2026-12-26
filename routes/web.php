@@ -77,6 +77,7 @@ Route::put('/listings/{id}', [ListingController::class, 'update'])->name('listin
 Route::delete('/listings/{id}', [ListingController::class, 'destroy'])->name('listings.destroy');
 Route::post('/listings/{id}/favorite', [ListingController::class, 'toggleFavorite'])->name('listings.favorite');
 Route::post('/listings/{id}/sold', [ListingController::class, 'toggleSold'])->name('listings.sold');
+Route::post('/listings/{id}/renew', [ListingController::class, 'renew'])->name('listings.renew')->middleware('auth')->whereNumber('id');
 
 // Explicit Category Routes
 Route::get('/category/{slug}', [ListingController::class, 'category'])->name('categories.show');

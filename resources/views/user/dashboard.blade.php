@@ -150,6 +150,8 @@
                                             <span class="inline-block bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-black px-2 py-0.5 rounded shadow-sm">{{ __('قيد المراجعة ⏳') }}</span>
                                         @elseif(in_array($item->status, ['rejected', 'hidden']))
                                             <span class="inline-block bg-rose-100 text-rose-900 border border-rose-300 text-[10px] font-bold px-2 py-0.5 rounded">{{ __('مرفوض/مخفي ⚠️') }}</span>
+                                        @elseif($item->status === 'expired')
+                                            <span class="inline-block bg-slate-200 text-slate-800 text-[10px] font-bold px-2 py-0.5 rounded">{{ __('منتهي (مخفي)') }}</span>
                                         @elseif($item->is_sold)
                                             <span class="bg-slate-800 text-white text-[10px] font-bold px-2 py-0.5 rounded">{{ __($item->done_label) }} ✓</span>
                                         @elseif(!$item->hasCondition())
@@ -175,6 +177,14 @@
                                     </td>
                                     <td class="p-3.5 text-center">
                                         <div class="flex items-center justify-center gap-1.5">
+                                            @if($item->status === 'expired' || ($item->status === 'active' && $item->renewal_reminded_at))
+                                                <form action="{{ route('listings.renew', $item->id) }}" method="POST">
+                                                    @csrf
+                                                    <button type="submit" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-white">
+                                                        <i class="fa-solid fa-rotate ml-1"></i> {{ __('ما زال متاحاً') }}
+                                                    </button>
+                                                </form>
+                                            @endif
                                             <!-- Toggle Sold Button -->
                                             <form action="{{ route('listings.sold', $item->id) }}" method="POST">
                                                 @csrf

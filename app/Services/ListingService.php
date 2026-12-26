@@ -92,6 +92,15 @@ class ListingService
                 unset($validatedData['status']);
             }
 
+            // تعديل صاحب الإعلان يعني أنه ما زال يتابعه
+            if (!$actor?->isAdmin()) {
+                if (empty($validatedData['status']) && $listing->status === 'expired') {
+                    $validatedData['status'] = 'active';
+                }
+                $listing->confirmed_at = now();
+                $listing->renewal_reminded_at = null;
+            }
+
             if (empty($validatedData['status'])) {
                 unset($validatedData['status']);
             } else {

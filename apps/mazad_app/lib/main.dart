@@ -87,7 +87,7 @@ class AppConfig {
   static String heroSubtitle = 'السوق السوري المفتوح لبيع وشراء كافة السلع والسيارات والعقارات والوظائف';
   static String developerName = 'أحمد محسن العلي';
   static String developerUrl = 'https://ahmadinsights.online';
-  static const String localAppVersion = '1.5.0+13';
+  static const String localAppVersion = '1.6.0+14';
   // رقم النسخة المثبّتة فعلاً: لا يُستبدل بإعداد لوحة الإدارة
   static const String appVersion = localAppVersion;
   static const String defaultTermsText =
@@ -1006,6 +1006,8 @@ Future<void> _handleListingDeepLink(Uri uri) async {
 
     if (listing != null) {
       _handleListingDeepLink(Uri(scheme: 'mazad', host: 'listing', pathSegments: [Uri.decodeComponent(listing)]));
+    } else if (path == '/my-listings' && AppState.isLoggedIn) {
+      _pushInner(const MyListingsScreen());
     } else if (ticketId != null && AppState.isLoggedIn) {
       _pushInner(SupportTicketScreen(api: _supportApi(), ticketId: ticketId));
     } else {
@@ -5945,6 +5947,16 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
     }
   }
 
+  Future<void> _renew(int id) async {
+    final api = SupportApi(baseUrl: AppConfig.baseUrl, headers: AppState.authHeaders);
+    final messenger = ScaffoldMessenger.of(context);
+    final res = await api.post('/listings/$id/renew');
+    messenger.showSnackBar(SnackBar(
+      content: Text(res['success'] == true ? tr('تم تجديد الإعلان.') : (res['message']?.toString() ?? tr('تعذر تنفيذ الطلب.'))),
+    ));
+    if (res['success'] == true && mounted) _fetchMyListings();
+  }
+
   Future<void> _toggleSold(int id) async {
     try {
       final res = await http.post(
@@ -6054,6 +6066,9 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
                         itemBuilder: (context, index) {
                     final item = _listings[index];
                     final isSold = item['is_sold'] == true;
+                    final isExpired = item['status'] == 'expired';
+                    // منتهٍ، أو وصله تذكير ولم يرد بعد
+                    final needsRenewal = isExpired || (item['status'] == 'active' && item['renewal_reminded_at'] != null);
                     final images = item['images'] as List<dynamic>? ?? [];
                     String imgUrl = 'https://images.unsplash.com/photo-1584438784894-089d6a62b8fa?auto=format&fit=crop&w=400&q=80';
                     if (images.isNotEmpty && images[0]['image_path'] != null) {
@@ -6128,6 +6143,18 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
                                                 ),
                                               ),
                                             )
+                                          else if (isExpired)
+                                            Container(
+                                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                              decoration: BoxDecoration(
+                                                color: Colors.grey.shade300,
+                                                borderRadius: BorderRadius.circular(4),
+                                              ),
+                                              child: Text(
+                                                tr('منتهي (مخفي)'),
+                                                style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold),
+                                              ),
+                                            )
                                           else if (item['status'] == 'rejected' || item['status'] == 'hidden')
                                             Container(
                                               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
@@ -6181,6 +6208,19 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
                             ),
                           ),
                           const Divider(height: 1),
+                          if (needsRenewal)
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(10, 8, 10, 0),
+                              child: SizedBox(
+                                width: double.infinity,
+                                child: ElevatedButton.icon(
+                                  onPressed: () => _renew(item['id']),
+                                  icon: const Icon(Icons.autorenew_rounded, size: 16),
+                                  label: Text(tr('ما زال متاحاً'), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                                  style: ElevatedButton.styleFrom(backgroundColor: AppColors.amber, foregroundColor: Colors.black87),
+                                ),
+                              ),
+                            ),
                           // Action Row
                           Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
