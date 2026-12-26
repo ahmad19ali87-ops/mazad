@@ -87,7 +87,7 @@ class AppConfig {
   static String heroSubtitle = 'السوق السوري المفتوح لبيع وشراء كافة السلع والسيارات والعقارات والوظائف';
   static String developerName = 'أحمد محسن العلي';
   static String developerUrl = 'https://ahmadinsights.online';
-  static const String localAppVersion = '1.9.0+18';
+  static const String localAppVersion = '1.9.1+19';
   // رقم النسخة المثبّتة فعلاً: لا يُستبدل بإعداد لوحة الإدارة
   static const String appVersion = localAppVersion;
   static const String defaultTermsText =
@@ -2595,13 +2595,15 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
 
               // Photos Gallery Carousel with Shimmer Cached Images
               if (images.isNotEmpty)
-                SizedBox(
-                  height: 240,
+                // الصورة كاملة دون قص (كالموقع)، على خلفية داكنة
+                Container(
+                  height: 300,
+                  color: const Color(0xFF0F172A),
                   child: PageView.builder(
                     itemCount: images.length,
                     itemBuilder: (context, i) {
                       final url = AppConfig.resolveUrl(images[i]['image_path']?.toString());
-                      return MazadCachedImage(imageUrl: url, fit: BoxFit.cover);
+                      return MazadCachedImage(imageUrl: url, fit: BoxFit.contain);
                     },
                   ),
                 )
