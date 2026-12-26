@@ -36,14 +36,17 @@
                 <div class="md:col-span-2 bg-slate-50 border border-slate-200/80 rounded-2xl p-4">
                     <label class="block text-xs font-black text-slate-900 mb-2">{{ __('نوع الإعلان والغرض') }} <span class="text-red-500">*</span></label>
                     <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2.5">
-                        @foreach([
+                        @foreach(array_merge([
                             ['sale', 'بيع', 'سلعة للبيع'],
                             ['wanted', 'شراء', 'طلب شراء'],
                             ['rent', 'أعرض للإيجار', 'أنا المؤجِّر'],
                             ['rent_wanted', 'أبحث عن إيجار', 'أنا المستأجر'],
                             ['job_seek', 'بحث عن وظيفة', 'سيرة ذاتية'],
                             ['job_offer', 'عرض عمل', 'شاغر وظيفي'],
-                        ] as [$val, $lbl, $sub])
+                        ], $categories->contains('slug', \App\Models\Listing::LOST_FOUND_CATEGORY) ? [
+                            ['lost', 'فقدت شيئاً', 'أبحث عن غرض ضائع'],
+                            ['found', 'وجدت شيئاً', 'أبحث عن صاحبه'],
+                        ] : []) as [$val, $lbl, $sub])
                             <label class="flex items-center p-2.5 rounded-xl border border-slate-200 bg-white cursor-pointer hover:border-brand-500 transition">
                                 <input type="radio" name="listing_type" value="{{ $val }}" {{ old('listing_type', $listing->listing_type) === $val ? 'checked' : '' }} class="text-brand-600 focus:ring-brand-500">
                                 <div class="mr-2">
@@ -99,12 +102,12 @@
                 </div>
 
                 <!-- Price & Currency -->
-                <div>
+                <div data-price-box>
                     <label class="block text-xs font-bold text-slate-700 mb-1">{{ __('السعر المطلوب') }}</label>
                     <input type="number" step="any" name="price" value="{{ old('price', $listing->price) }}" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs focus:ring-2 focus:ring-brand-500 focus:outline-none" required>
                 </div>
 
-                <div>
+                <div data-price-box>
                     <label class="block text-xs font-bold text-slate-700 mb-1">{{ __('العملة والتفاوض') }}</label>
                     <div class="flex gap-4 items-center pt-2">
                         <label class="flex items-center gap-1.5 text-xs font-bold cursor-pointer">
@@ -250,9 +253,21 @@
             const slug = category.options[category.selectedIndex]?.dataset.slug || '';
             document.getElementById('conditionBox').style.display =
                 conditionTypes.includes(type) && !noConditionCategories.includes(slug) ? '' : 'none';
+
+            const lostFound = @json(\App\Models\Listing::LOST_FOUND_TYPES).includes(type);
+            document.querySelectorAll('[data-price-box]').forEach(box => box.style.display = lostFound ? 'none' : '');
+            const price = document.querySelector('input[name="price"]');
+            price.required = !lostFound;
+            Array.from(category.options).forEach(opt => {
+                const allowed = (opt.dataset.slug === @json(\App\Models\Listing::LOST_FOUND_CATEGORY)) === lostFound;
+                opt.hidden = opt.disabled = !allowed;
+                if (lostFound && allowed) category.value = opt.value;
+                else if (!allowed && opt.selected) category.selectedIndex = [...category.options].findIndex(o => o.dataset.slug !== @json(\App\Models\Listing::LOST_FOUND_CATEGORY));
+            });
         }
         document.querySelectorAll('input[name="listing_type"]').forEach(r => r.addEventListener('change', toggle));
         category.addEventListener('change', toggle);
+        toggle();
     })();
 </script>
 @endpush

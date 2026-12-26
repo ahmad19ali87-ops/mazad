@@ -64,7 +64,7 @@
                                     </span>
                                 </td>
                                 <td class="p-3.5 font-bold text-brand-600">
-                                    {{ number_format($item->price, 0) }} {{ $item->currency === 'USD' ? '$' : __('ل.س') }}
+                                    {{ $item->hasPrice() ? number_format($item->price, 0) . ' ' . ($item->currency === 'USD' ? '$' : __('ل.س')) : '—' }}
                                 </td>
                                 <td class="p-3.5 text-slate-600">
                                     {{ $item->governorate->name_ar ?? '' }}

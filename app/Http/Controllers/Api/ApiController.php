@@ -431,7 +431,7 @@ class ApiController extends Controller
         }
 
         // Listing Type: 'sale', 'wanted', 'rent', 'rent_wanted', 'job_seek', 'job_offer'
-        if ($request->filled('listing_type') && in_array($request->listing_type, ['sale', 'wanted', 'rent', 'rent_wanted', 'job_seek', 'job_offer'])) {
+        if ($request->filled('listing_type') && in_array($request->listing_type, Listing::TYPES, true)) {
             $query->where('listing_type', $request->listing_type);
         }
 
@@ -609,12 +609,14 @@ class ApiController extends Controller
     {
         $user = $request->user();
 
+        Listing::prepareLostFound($request);
+
         $rules = [
             'title' => 'required|string|min:5|max:190',
             'category_id' => 'required|exists:categories,id',
             'subcategory_id' => 'nullable|exists:subcategories,id',
             'condition' => 'nullable|in:new,used',
-            'listing_type' => 'nullable|in:sale,wanted,rent,rent_wanted,job_seek,job_offer',
+            'listing_type' => 'nullable|in:' . implode(',', Listing::TYPES),
             'job_type' => 'nullable|in:vacancy,seeker',
             'price' => 'required|numeric|min:0',
             'currency' => 'required|in:SYP,USD',
@@ -688,12 +690,14 @@ class ApiController extends Controller
             return response()->json(['success' => false, 'message' => 'غير مصرح لك بتعديل هذا الإعلان'], 403);
         }
 
+        Listing::prepareLostFound($request, $listing);
+
         $validated = $request->validate([
             'title' => 'required|string|min:5|max:190',
             'category_id' => 'required|exists:categories,id',
             'subcategory_id' => 'nullable|exists:subcategories,id',
             'condition' => 'nullable|in:new,used',
-            'listing_type' => 'nullable|in:sale,wanted,rent,rent_wanted,job_seek,job_offer',
+            'listing_type' => 'nullable|in:' . implode(',', Listing::TYPES),
             'job_type' => 'nullable|in:vacancy,seeker',
             'price' => 'required|numeric|min:0',
             'currency' => 'required|in:SYP,USD',

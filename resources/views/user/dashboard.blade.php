@@ -143,7 +143,7 @@
                                         </div>
                                     </td>
                                     <td class="p-3.5">
-                                        <span class="{{ in_array($item->kind, ['wanted', 'rent_wanted', 'job_seek'], true) ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800' }} text-[10px] font-bold px-2 py-0.5 rounded">{{ __($item->listing_type_label) }}</span>
+                                        <span class="{{ in_array($item->kind, ['wanted', 'rent_wanted', 'job_seek', 'lost'], true) ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800' }} text-[10px] font-bold px-2 py-0.5 rounded">{{ __($item->listing_type_label) }}</span>
                                     </td>
                                     <td class="p-3.5">
                                         @if($item->status === 'pending')
@@ -163,7 +163,9 @@
                                         @endif
                                     </td>
                                     <td class="p-3.5 font-bold text-slate-900">
-                                        @if($item->price > 0)
+                                        @if(!$item->hasPrice())
+                                            <span class="text-slate-500">{{ __($item->listing_type_label) }}</span>
+                                        @elseif($item->price > 0)
                                             {{ number_format($item->price) }} {{ $item->currency == 'USD' ? '$' : __('ل.س') }}
                                         @else
                                             <span class="text-slate-400">{{ __('حسب الاتفاق') }}</span>
@@ -251,7 +253,7 @@
                                     {{ $fav->title }}
                                 </a>
                                 <p class="text-xs font-black text-brand-600 mb-2">
-                                    {{ number_format($fav->price) }} {{ $fav->currency == 'USD' ? '$' : __('ل.س') }}
+                                    {{ $fav->hasPrice() ? number_format($fav->price) . ' ' . ($fav->currency == 'USD' ? '$' : __('ل.س')) : __($fav->listing_type_label) }}
                                 </p>
                                 <div class="flex items-center justify-between text-[11px] text-slate-500 border-t border-slate-100 pt-2">
                                     <span>{{ $fav->governorate->name_ar ?? '-' }}</span>

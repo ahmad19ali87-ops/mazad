@@ -228,6 +228,36 @@ class Listing extends Model
         return $query->where('is_featured', true);
     }
 
+    public const LOST_FOUND_TYPES = ['lost', 'found'];
+    public const LOST_FOUND_CATEGORY = 'lost-found';
+    public const TYPES = ['sale', 'wanted', 'rent', 'rent_wanted', 'job_seek', 'job_offer', 'lost', 'found'];
+
+    /** المفقودات لا سعر لها. */
+    public function hasPrice(): bool
+    {
+        return !in_array($this->kind, self::LOST_FOUND_TYPES, true);
+    }
+
+    /**
+     * يُستدعى قبل التحقق: «فقدت/وجدت» خاصّان بقسم المفقودات ولا سعر لهما.
+     */
+    public static function prepareLostFound(\Illuminate\Http\Request $request, ?self $existing = null): void
+    {
+        $type = $request->input('listing_type') ?: ($existing?->listing_type ?? 'sale');
+        $lostFound = in_array($type, self::LOST_FOUND_TYPES, true);
+        $slug = Category::whereKey((int) $request->input('category_id'))->value('slug');
+
+        if ($slug !== null && $lostFound !== ($slug === self::LOST_FOUND_CATEGORY)) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'listing_type' => __('«فقدت» و«وجدت» خاصّان بقسم المفقودات، وهذا القسم لا يقبل غيرهما.'),
+            ]);
+        }
+
+        if ($lostFound) {
+            $request->merge(['price' => 0, 'currency' => $request->input('currency') ?: 'SYP', 'is_negotiable' => 0, 'job_type' => null]);
+        }
+    }
+
     /** الغرض الفعلي للإعلان (يراعي الإعلانات القديمة التي حُدّدت وظيفتها بـ job_type فقط). */
     public function getKindAttribute(): string
     {
@@ -250,6 +280,8 @@ class Listing extends Model
             'rent_wanted' => 'مطلوب للاستئجار',
             'job_seek' => 'باحث عن وظيفة',
             'job_offer' => 'عرض عمل / وظيفة',
+            'lost' => 'مفقود',
+            'found' => 'معثور عليه',
             default => 'معروض للبيع',
         };
     }
@@ -263,6 +295,8 @@ class Listing extends Model
             'rent_wanted' => 'تم الاستئجار',
             'job_seek' => 'تم الحصول على عمل',
             'job_offer' => 'تم التوظيف',
+            'lost' => 'تم العثور عليه',
+            'found' => 'تم التسليم لصاحبه',
             default => 'تم البيع',
         };
     }

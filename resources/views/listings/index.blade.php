@@ -19,6 +19,8 @@
         'rent_wanted' => __('عدد طلبات الاستئجار'),
         'job_offer' => __('عدد فرص العمل'),
         'job_seek' => __('عدد الباحثين عن عمل'),
+        'lost' => __('عدد المفقودات'),
+        'found' => __('عدد المعثور عليها'),
         default => __('عدد الإعلانات'),
     };
 @endphp
@@ -109,6 +111,18 @@
                                 <input type="radio" name="listing_type" value="job_seek" {{ request('listing_type') == 'job_seek' ? 'checked' : '' }} class="peer hidden" onchange="this.form.submit()">
                                 <div class="py-1.5 rounded-lg text-slate-600 peer-checked:bg-sky-600 peer-checked:text-white peer-checked:shadow-sm transition">
                                     {{ __('باحث عن عمل') }}
+                                </div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="listing_type" value="lost" {{ request('listing_type') == 'lost' ? 'checked' : '' }} class="peer hidden" onchange="this.form.submit()">
+                                <div class="py-1.5 rounded-lg text-slate-600 peer-checked:bg-sky-600 peer-checked:text-white peer-checked:shadow-sm transition">
+                                    {{ __('مفقودات') }}
+                                </div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="listing_type" value="found" {{ request('listing_type') == 'found' ? 'checked' : '' }} class="peer hidden" onchange="this.form.submit()">
+                                <div class="py-1.5 rounded-lg text-slate-600 peer-checked:bg-sky-600 peer-checked:text-white peer-checked:shadow-sm transition">
+                                    {{ __('معثور عليها') }}
                                 </div>
                             </label>
                         </div>
