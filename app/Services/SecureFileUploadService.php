@@ -361,7 +361,7 @@ class SecureFileUploadService
         return $img;
     }
 
-    /** الشعار في الزاوية السفلية بعرض 16% من أصغر بُعدي الصورة. */
+    /** الشعار قرب الزاوية السفلية بعرض 16% من أصغر بُعدي الصورة، مرفوعاً كي لا تقصّه البطاقات. */
     private function addWatermark(\GdImage $img): void
     {
         $path = public_path('images/watermark.png');
@@ -378,7 +378,7 @@ class SecureFileUploadService
         imagealphablending($img, true);
         imagecopyresampled(
             $img, $mark,
-            imagesx($img) - $width - $margin, imagesy($img) - $height - $margin, 0, 0,
+            imagesx($img) - $width - $margin, imagesy($img) - $height - (int) round(imagesy($img) * 0.10), 0, 0,
             $width, $height, imagesx($mark), imagesy($mark)
         );
     }
