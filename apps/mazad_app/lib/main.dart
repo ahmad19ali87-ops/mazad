@@ -1,4 +1,5 @@
 import 'i18n/l10n.dart';
+import 'category_style.dart';
 import 'listing_purpose.dart';
 import 'dart:async';
 import 'dart:convert';
@@ -87,7 +88,7 @@ class AppConfig {
   static String heroSubtitle = 'السوق السوري المفتوح لبيع وشراء كافة السلع والسيارات والعقارات والوظائف';
   static String developerName = 'أحمد محسن العلي';
   static String developerUrl = 'https://ahmadinsights.online';
-  static const String localAppVersion = '1.9.1+19';
+  static const String localAppVersion = '1.10.0+20';
   // رقم النسخة المثبّتة فعلاً: لا يُستبدل بإعداد لوحة الإدارة
   static const String appVersion = localAppVersion;
   static const String defaultTermsText =
@@ -487,13 +488,17 @@ class _BannerCarouselState extends State<BannerCarousel> {
                     child: Stack(
                       fit: StackFit.expand,
                       children: [
+                        // خلفية معتمة من الصورة نفسها، وفوقها الصورة كاملة دون قص
                         MazadCachedImage(
                           imageUrl: b.imageUrl,
                           fit: BoxFit.cover,
-                          errorWidget: Container(
-                            color: AppColors.maroonDark,
-                            child: const Icon(Icons.campaign_rounded, color: Colors.white, size: 42),
-                          ),
+                          errorWidget: Container(color: AppColors.maroonDark),
+                        ),
+                        Container(color: Colors.black.withValues(alpha: 0.55)),
+                        MazadCachedImage(
+                          imageUrl: b.imageUrl,
+                          fit: BoxFit.contain,
+                          errorWidget: const Icon(Icons.campaign_rounded, color: Colors.white, size: 42),
                         ),
                         Container(
                           decoration: BoxDecoration(
@@ -890,6 +895,17 @@ void dispose() {
     _innerNavKey.currentState?.popUntil((route) => route.isFirst);
   }
 
+  void _openFavorites() {
+    if (!AppState.isLoggedIn) {
+      _showAuthDialog();
+      return;
+    }
+    // تبويب: يُفتح فوق الرئيسية مباشرة كي لا تتكدس نسخ منه
+    _popToHome();
+    setState(() => _currentBottomNavIndex = 1);
+    _pushInner(const FavoritesScreen());
+  }
+
   void _openCategory(Map<String, dynamic> cat, {int? initialSubId}) {
     _pushInner(
       CategoryDetailScreen(
@@ -1098,6 +1114,8 @@ Future<void> _handleListingDeepLink(Uri uri) async {
         final nav = _innerNavKey.currentState;
         if (nav != null && nav.canPop()) {
           nav.pop();
+          // عند الرجوع للرئيسية يعود تمييز الشريط السفلي إليها
+          if (!nav.canPop()) setState(() => _currentBottomNavIndex = 0);
         } else {
           await SystemNavigator.pop();
         }
@@ -1109,6 +1127,7 @@ Future<void> _handleListingDeepLink(Uri uri) async {
           onSelectCategory: (cat, subId) => _openCategory(cat, initialSubId: subId),
         ),
         appBar: AppBar(
+          titleSpacing: 0,
           leading: Builder(
             builder: (ctx) => IconButton(
               icon: const Icon(Icons.menu_rounded, size: 28),
@@ -1139,11 +1158,14 @@ Future<void> _handleListingDeepLink(Uri uri) async {
                 ),
                 const SizedBox(width: 8),
                 Flexible(
-                  child: Text(
-                    tr(AppConfig.siteName),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16),
+                  // يصغر الاسم قليلاً على الشاشات الضيقة بدل أن يُقطع
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      tr(AppConfig.siteName),
+                      maxLines: 1,
+                      style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16),
+                    ),
                   ),
                 ),
               ],
@@ -1251,7 +1273,7 @@ Future<void> _handleListingDeepLink(Uri uri) async {
             if (index == 0) {
               _popToHome();
             } else if (index == 1) {
-              _scaffoldKey.currentState?.openDrawer();
+              _openFavorites();
             } else if (index == 2) {
               _openCreateWizard();
             } else if (index == 3) {
@@ -1267,7 +1289,7 @@ Future<void> _handleListingDeepLink(Uri uri) async {
           },
           items: [
             BottomNavigationBarItem(icon: Icon(Icons.home_filled), label: tr('الرئيسية')),
-            BottomNavigationBarItem(icon: Icon(Icons.grid_view_rounded), label: tr('الأقسام')),
+            BottomNavigationBarItem(icon: Icon(Icons.favorite_border_rounded), label: tr('المفضلة')),
             BottomNavigationBarItem(
               icon: Container(
                 padding: const EdgeInsets.all(5),
@@ -5348,19 +5370,26 @@ class _CategoriesDrawerState extends State<CategoriesDrawer> {
               itemBuilder: (context, index) {
                 final cat = filteredCategories[index];
                 final subs = cat['subcategories'] as List<dynamic>? ?? [];
+                final style = CategoryStyle.of(cat['slug']);
+                final examples = subs.take(3).map((s) => nameOf(s) ?? '').join(L10n.en ? ', ' : '، ');
                 return ExpansionTile(
-                  leading: Container(
-                    padding: const EdgeInsets.all(6),
-                    decoration: BoxDecoration(
-                      color: AppColors.maroon.withValues(alpha: 0.08),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Icon(Icons.folder_outlined, color: AppColors.maroon, size: 20),
+                  leading: CircleAvatar(
+                    radius: 20,
+                    backgroundColor: style.color.withValues(alpha: 0.12),
+                    child: Icon(style.icon, color: style.color, size: 22),
                   ),
                   title: Text(
                     nameOf(cat) ?? '',
                     style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
                   ),
+                  subtitle: examples.isEmpty
+                      ? null
+                      : Text(
+                          examples,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontSize: 11, color: Colors.grey),
+                        ),
                   children: [
                     ListTile(
                       contentPadding: const EdgeInsets.only(right: 36, left: 16),
@@ -7122,6 +7151,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
       );
       if (res.statusCode == 200) {
         final data = jsonDecode(res.body);
+        if (!mounted) return;
         setState(() {
           _favorites = data['data'] ?? [];
         });
