@@ -196,10 +196,7 @@ class ListingController extends Controller
             }
         }
 
-        // Increment views count safely without modifying updated_at
-        $listing->timestamps = false;
-        $listing->increment('views_count');
-        $listing->timestamps = true;
+        $listing->recordView(request(), Auth::user());
 
         // Related listings in the same category
         $relatedListings = Listing::with(['category', 'governorate', 'region', 'images'])

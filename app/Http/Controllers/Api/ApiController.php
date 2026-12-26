@@ -552,9 +552,7 @@ class ApiController extends Controller
 
         abort_unless($listing->isViewableBy($request->user('sanctum')), 404, 'الإعلان غير موجود أو غير متاح');
 
-        $listing->timestamps = false;
-        $listing->increment('views_count');
-        $listing->timestamps = true;
+        $listing->recordView($request, $request->user('sanctum'));
 
         $isFollowing = false;
         $isFavorited = false;

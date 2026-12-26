@@ -629,4 +629,5 @@ const Map<String, String> kEn = {
   '🤝 معثور عليه': '🤝 Found',
   '🤝 معثور عليها': '🤝 Found',
   '🤝 وجدت شيئاً': '🤝 I found something',
+  '{0} مشاهدة': '{0} views',
 };

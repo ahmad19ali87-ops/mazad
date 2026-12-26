@@ -232,6 +232,24 @@ class Listing extends Model
     public const LOST_FOUND_CATEGORY = 'lost-found';
     public const TYPES = ['sale', 'wanted', 'rent', 'rent_wanted', 'job_seek', 'job_offer', 'lost', 'found'];
 
+    /** مشاهدة واحدة لكل زائر كل 12 ساعة، ولا تُحتسب مشاهدة صاحب الإعلان. */
+    public function recordView(\Illuminate\Http\Request $request, ?User $viewer): void
+    {
+        if ($viewer && $viewer->id === $this->user_id) {
+            return;
+        }
+
+        $who = $viewer ? 'u' . $viewer->id : sha1($request->ip() . '|' . $request->userAgent());
+        if (!\Illuminate\Support\Facades\Cache::add("viewed:{$this->id}:{$who}", 1, now()->addHours(12))) {
+            return;
+        }
+
+        // دون تغيير updated_at
+        $this->timestamps = false;
+        $this->increment('views_count');
+        $this->timestamps = true;
+    }
+
     /** المفقودات لا سعر لها. */
     public function hasPrice(): bool
     {

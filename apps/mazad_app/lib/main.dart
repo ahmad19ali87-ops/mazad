@@ -87,7 +87,7 @@ class AppConfig {
   static String heroSubtitle = 'السوق السوري المفتوح لبيع وشراء كافة السلع والسيارات والعقارات والوظائف';
   static String developerName = 'أحمد محسن العلي';
   static String developerUrl = 'https://ahmadinsights.online';
-  static const String localAppVersion = '1.8.0+17';
+  static const String localAppVersion = '1.9.0+18';
   // رقم النسخة المثبّتة فعلاً: لا يُستبدل بإعداد لوحة الإدارة
   static const String appVersion = localAppVersion;
   static const String defaultTermsText =
@@ -2682,6 +2682,17 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                     Text(
                       _listing!['title'] ?? '',
                       style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900),
+                    ),
+                    const SizedBox(height: 4),
+                    Row(
+                      children: [
+                        Icon(Icons.visibility_outlined, size: 15, color: Colors.grey.shade600),
+                        const SizedBox(width: 4),
+                        Text(
+                          tr('{0} مشاهدة', [_listing!['views_count'] ?? 0]),
+                          style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                        ),
+                      ],
                     ),
 
                     const SizedBox(height: 10),

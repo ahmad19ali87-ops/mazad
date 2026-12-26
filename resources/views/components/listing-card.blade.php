@@ -76,7 +76,10 @@
                 <span class="text-brand-500 font-bold bg-brand-50 px-2 py-0.5 rounded">
                     {{ $listing->category ? $listing->category->local_name : '' }}
                 </span>
-                <span>{{ $listing->created_at->diffForHumans() }}</span>
+                <span class="flex items-center gap-2">
+                    <span title="{{ __('مشاهدة') }}"><i class="fa-regular fa-eye"></i> {{ number_format($listing->views_count) }}</span>
+                    <span>{{ $listing->created_at->diffForHumans() }}</span>
+                </span>
             </div>
 
             <!-- Title -->
