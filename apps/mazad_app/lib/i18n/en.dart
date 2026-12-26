@@ -597,4 +597,9 @@ const Map<String, String> kEn = {
   'غير مفروش (على العظم/بلاط)': 'Unfurnished',
   'إكساء سوبر ديلوكس': 'Super deluxe finish',
   'سنة الصنع / الموديل': 'Year / model',
+  'تُفتح في المتصفح': 'Opens in the browser',
+  'نصائح الأمان': 'Safety tips',
+  'الإعلانات الممنوعة': 'Prohibited ads',
+  'من نحن': 'About us',
+  'كل الأسئلة الشائعة': 'All FAQs',
 };

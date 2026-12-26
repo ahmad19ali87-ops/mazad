@@ -146,6 +146,11 @@ Route::middleware('auth')->prefix('support')->name('support.')->group(function (
     Route::post('/{id}/close', [SupportTicketController::class, 'close'])->whereNumber('id')->name('close');
 });
 
+// صفحات تعريفية ثابتة: من نحن، الأمان، الممنوعات، الأسئلة الشائعة، حذف الحساب
+foreach (['about' => 'about', 'safety' => 'safety', 'prohibited-ads' => 'prohibited', 'faq' => 'faq', 'delete-account' => 'delete-account'] as $path => $page) {
+    Route::get('/' . $path, [\App\Http\Controllers\InfoPageController::class, 'show'])->defaults('page', $page)->name('info.' . $page);
+}
+
 // Privacy Policy & Terms Public Page
 Route::get('/privacy-policy', function () {
     $privacyText = \App\Models\SiteSetting::get('privacy_policy_text') ?: \App\Models\SiteSetting::defaultPrivacyPolicy();

@@ -612,6 +612,7 @@
                         <li>{{ str_starts_with($listing->kind, 'job_') ? __('تأكد من هوية الطرف الآخر، ولا تدفع أي مبلغ مقابل التوظيف.') : __('عاين المعروض وتأكد من مطابقة المواصفات قبل الدفع.') }}</li>
                         <li>{{ __('لا تقم بتحويل أي عربون مالي قبل المعاينة على أرض الواقع.') }}</li>
                     </ul>
+                    <a href="{{ route('info.safety') }}" class="inline-block mt-2 font-bold text-brand-500 hover:underline">{{ __('كل نصائح الأمان') }}</a>
                 </div>
             </div>
         </div>
