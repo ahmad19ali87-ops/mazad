@@ -51,7 +51,7 @@ class AdminCategoryController extends Controller
         }
 
         unset($validated['image_file']);
-        $validated['slug'] = Str::slug($validated['name_en'] ?: $validated['name_ar']) . '-' . rand(100, 999);
+        $validated['slug'] = Str::slug(($validated['name_en'] ?? null) ?: $validated['name_ar']) . '-' . rand(100, 999);
         $validated['is_active'] = true;
 
         Category::create($validated);
@@ -102,7 +102,7 @@ class AdminCategoryController extends Controller
             'sort_order' => 'nullable|integer',
         ]);
 
-        $validated['slug'] = Str::slug($validated['name_en'] ?: $validated['name_ar']) . '-' . rand(100, 999);
+        $validated['slug'] = Str::slug(($validated['name_en'] ?? null) ?: $validated['name_ar']) . '-' . rand(100, 999);
         $validated['is_active'] = true;
 
         Subcategory::create($validated);

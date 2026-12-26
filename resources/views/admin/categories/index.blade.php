@@ -62,6 +62,10 @@
                 <label class="block text-slate-400 mb-1">اسم القسم الفرعي</label>
                 <input type="text" name="name_ar" placeholder="مثال: أجهزة قياس ضغط" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-white" required>
             </div>
+            <div>
+                <label class="block text-slate-400 mb-1">الاسم بالإنجليزية (اختياري)</label>
+                <input type="text" name="name_en" placeholder="Blood Pressure Monitors" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-white">
+            </div>
             <button type="submit" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-2.5 rounded-xl transition mt-2">
                 حفظ القسم الفرعي
             </button>
