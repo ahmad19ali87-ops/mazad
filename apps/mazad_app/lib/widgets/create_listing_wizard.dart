@@ -220,6 +220,25 @@ class _CreateListingWizardViewState extends State<CreateListingWizardView> {
     }
   }
 
+  // حقول القسم الفرعي تحل محل حقول القسم الرئيسي حتى لا تُسأل الأرض عن عدد الغرف
+  static const Map<String, List<Map<String, dynamic>>> _subcategoryFields = {
+    'apartments-sale': [{'key': 'المساحة (م²)', 'hint': 'مثال: 140 م²'}, {'key': 'عدد الغرف', 'hint': 'مثال: 3 غرف وصالون'}, {'key': 'الطابق', 'hint': 'مثال: الطابق الثاني مع مصعد'}, {'key': 'الفرش والجاهزية', 'options': ['مفروش بالكامل', 'غير مفروش (على العظم/بلاط)', 'إكساء سوبر ديلوكس']}],
+    'apartments-rent': [{'key': 'المساحة (م²)', 'hint': 'مثال: 140 م²'}, {'key': 'عدد الغرف', 'hint': 'مثال: 3 غرف وصالون'}, {'key': 'الطابق', 'hint': 'مثال: الطابق الثاني مع مصعد'}, {'key': 'الفرش والجاهزية', 'options': ['مفروش بالكامل', 'غير مفروش (على العظم/بلاط)', 'إكساء سوبر ديلوكس']}],
+    'houses-villas': [{'key': 'المساحة (م²)', 'hint': 'مثال: 140 م²'}, {'key': 'عدد الغرف', 'hint': 'مثال: 3 غرف وصالون'}, {'key': 'الطابق', 'hint': 'مثال: الطابق الثاني مع مصعد'}, {'key': 'الفرش والجاهزية', 'options': ['مفروش بالكامل', 'غير مفروش (على العظم/بلاط)', 'إكساء سوبر ديلوكس']}],
+    'lands-farms': [{'key': 'المساحة (م²)', 'hint': 'مثال: 500 م² أو 4 دونم'}, {'key': 'نوع الأرض', 'options': ['سكنية', 'زراعية', 'مزرعة', 'تجارية', 'صناعية']}, {'key': 'نوع الملكية', 'options': ['طابو أخضر', 'أسهم', 'حكم محكمة', 'كاتب عدل', 'وكالة', 'غير ذلك']}],
+    'commercial-offices': [{'key': 'المساحة (م²)', 'hint': 'مثال: 140 م²'}, {'key': 'الطابق', 'hint': 'مثال: الطابق الثاني مع مصعد'}, {'key': 'الإكساء والجاهزية', 'options': ['جاهز', 'على العظم', 'يحتاج ترميم']}],
+    'warehouses': [{'key': 'المساحة (م²)', 'hint': 'مثال: 500 م² أو 4 دونم'}, {'key': 'الخدمات المتوفرة', 'hint': 'مثال: كهرباء، ماء، مدخل شاحنات'}],
+    'auto-parts': [{'key': 'القطعة متوافقة مع', 'hint': 'مثال: كيا ريو 2012'}],
+    'special-plates': [],
+    'motorcycles': [{'key': 'سنة الصنع / الموديل', 'hint': 'مثال: 2022'}, {'key': 'الممشى (كم)', 'hint': 'مثال: 45,000 كم'}, {'key': 'سعة المحرك', 'hint': 'مثال: 150 سي سي'}],
+    'boats-marine': [{'key': 'سنة الصنع / الموديل', 'hint': 'مثال: 2022'}, {'key': 'الطول (م)', 'hint': 'مثال: 6 أمتار'}],
+    'tvs-screens': [{'key': 'الماركة والموديل', 'hint': 'مثال: Samsung S24 / iPhone 15'}, {'key': 'حجم الشاشة', 'hint': 'مثال: 55 بوصة'}],
+    'solar-energy': [{'key': 'الماركة والموديل', 'hint': 'مثال: Samsung S24 / iPhone 15'}, {'key': 'القدرة / السعة', 'hint': 'مثال: لوح 550 واط أو بطارية 200 أمبير'}],
+    'home-appliances': [{'key': 'الماركة والموديل', 'hint': 'مثال: Samsung S24 / iPhone 15'}],
+    'cameras': [{'key': 'الماركة والموديل', 'hint': 'مثال: Samsung S24 / iPhone 15'}],
+    'video-games': [{'key': 'الماركة والموديل', 'hint': 'مثال: Samsung S24 / iPhone 15'}],
+  };
+
   List<Map<String, dynamic>> _getTailoredFields() {
     final List<Map<String, dynamic>> fields = [];
 
@@ -258,7 +277,15 @@ class _CreateListingWizardViewState extends State<CreateListingWizardView> {
     if (!_isJobType && _selectedCategoryId != null) {
       final cat = _categories.firstWhere((c) => c['id'] == _selectedCategoryId, orElse: () => {});
       final slug = cat['slug']?.toString() ?? '';
-      if (slug == 'cars-vehicles') {
+      final subs = cat['subcategories'] as List<dynamic>? ?? [];
+      final subSlug = subs
+          .where((s) => s['id'] == _selectedSubcategoryId)
+          .map((s) => s['slug']?.toString())
+          .firstOrNull;
+      final subFields = _subcategoryFields[subSlug];
+      if (subFields != null) {
+        fields.addAll(subFields);
+      } else if (slug == 'cars-vehicles') {
         fields.add({'key': 'سنة الصنع', 'hint': 'مثال: 2022'});
         fields.add({'key': 'الممشى (كم)', 'hint': 'مثال: 45,000 كم'});
         fields.add({
@@ -266,12 +293,7 @@ class _CreateListingWizardViewState extends State<CreateListingWizardView> {
           'options': ['أوتوماتيك', 'عادي'],
         });
       } else if (slug == 'real-estate') {
-        fields.add({'key': 'المساحة (م²)', 'hint': 'مثال: 130 م²'});
-        fields.add({'key': 'عدد الغرف', 'hint': 'مثال: 3 غرف وصالون'});
-        fields.add({
-          'key': 'الفرش',
-          'options': ['مفروش', 'غير مفروش', 'سوبر ديلوكس'],
-        });
+        fields.add({'key': 'المساحة (م²)', 'hint': 'مثال: 140 م²'});
       } else if (slug == 'electronics') {
         fields.add({'key': 'الماركة والموديل', 'hint': 'مثال: Samsung S24 / iPhone 15'});
         fields.add({'key': 'السعة / المواصفات', 'hint': 'مثال: 256GB / 8GB RAM'});

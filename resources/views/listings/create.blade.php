@@ -443,6 +443,36 @@
         'يمكنك رفع شعار الشركة أو صورة بوستر الوظيفة (اختياري).',
         'يمكنك رفع صورة السيرة الذاتية أو شهادة الخبرة (اختياري).',
         'يومي',
+        'مثال: 500 م² أو 4 دونم',
+        'نوع الأرض',
+        'سكنية',
+        'زراعية',
+        'مزرعة',
+        'تجارية',
+        'صناعية',
+        'نوع الملكية',
+        'طابو أخضر',
+        'أسهم',
+        'حكم محكمة',
+        'كاتب عدل',
+        'وكالة',
+        'غير ذلك',
+        'الإكساء والجاهزية',
+        'جاهز',
+        'على العظم',
+        'يحتاج ترميم',
+        'الخدمات المتوفرة',
+        'مثال: كهرباء، ماء، مدخل شاحنات',
+        'القطعة متوافقة مع',
+        'مثال: كيا ريو 2012',
+        'سعة المحرك',
+        'مثال: 150 سي سي',
+        'الطول (م)',
+        'مثال: 6 أمتار',
+        'حجم الشاشة',
+        'مثال: 55 بوصة',
+        'القدرة / السعة',
+        'مثال: لوح 550 واط أو بطارية 200 أمبير',
     ];
     $jsText = collect($jsText)->mapWithKeys(fn ($text) => [$text => __($text)]);
 @endphp
@@ -545,11 +575,9 @@
             { key: 'ناقل الحركة', type: 'select', options: ['أوتوماتيك', 'عادي', 'تيبترونيك'] },
             { key: 'نوع الوقود', type: 'select', options: ['بنزين', 'ديزل', 'هايبرد', 'كهرباء'] }
         ],
+        // قبل اختيار القسم الفرعي لا نسأل إلا عما يصلح لكل العقارات
         'real-estate': [
-            { key: 'المساحة (م²)', placeholder: 'مثال: 140 م²' },
-            { key: 'عدد الغرف', placeholder: 'مثال: 3 غرف وصالون' },
-            { key: 'الطابق', placeholder: 'مثال: الطابق الثاني مع مصعد' },
-            { key: 'الفرش والجاهزية', type: 'select', options: ['مفروش بالكامل', 'غير مفروش (على العظم/بلاط)', 'إكساء سوبر ديلوكس'] }
+            { key: 'المساحة (م²)', placeholder: 'مثال: 140 م²' }
         ],
         'electronics': [
             { key: 'الماركة والموديل', placeholder: 'مثال: Samsung S24 / iPhone 15' },
@@ -560,6 +588,25 @@
             { key: 'نوع الخشب / الخامة', placeholder: 'مثال: زان، قماش تركي' },
             { key: 'عدد القطع والأبعاد', placeholder: 'مثال: طقم 7 مقاعد' }
         ]
+    };
+
+    // حقول القسم الفرعي تحل محل حقول القسم الرئيسي حتى لا تُسأل الأرض عن عدد الغرف
+    const subcategorySpecificFields = {
+        'apartments-sale': [{ key: 'المساحة (م²)', placeholder: 'مثال: 140 م²' }, { key: 'عدد الغرف', placeholder: 'مثال: 3 غرف وصالون' }, { key: 'الطابق', placeholder: 'مثال: الطابق الثاني مع مصعد' }, { key: 'الفرش والجاهزية', type: 'select', options: ['مفروش بالكامل', 'غير مفروش (على العظم/بلاط)', 'إكساء سوبر ديلوكس'] }],
+        'apartments-rent': [{ key: 'المساحة (م²)', placeholder: 'مثال: 140 م²' }, { key: 'عدد الغرف', placeholder: 'مثال: 3 غرف وصالون' }, { key: 'الطابق', placeholder: 'مثال: الطابق الثاني مع مصعد' }, { key: 'الفرش والجاهزية', type: 'select', options: ['مفروش بالكامل', 'غير مفروش (على العظم/بلاط)', 'إكساء سوبر ديلوكس'] }],
+        'houses-villas': [{ key: 'المساحة (م²)', placeholder: 'مثال: 140 م²' }, { key: 'عدد الغرف', placeholder: 'مثال: 3 غرف وصالون' }, { key: 'الطابق', placeholder: 'مثال: الطابق الثاني مع مصعد' }, { key: 'الفرش والجاهزية', type: 'select', options: ['مفروش بالكامل', 'غير مفروش (على العظم/بلاط)', 'إكساء سوبر ديلوكس'] }],
+        'lands-farms': [{ key: 'المساحة (م²)', placeholder: 'مثال: 500 م² أو 4 دونم' }, { key: 'نوع الأرض', type: 'select', options: ['سكنية', 'زراعية', 'مزرعة', 'تجارية', 'صناعية'] }, { key: 'نوع الملكية', type: 'select', options: ['طابو أخضر', 'أسهم', 'حكم محكمة', 'كاتب عدل', 'وكالة', 'غير ذلك'] }],
+        'commercial-offices': [{ key: 'المساحة (م²)', placeholder: 'مثال: 140 م²' }, { key: 'الطابق', placeholder: 'مثال: الطابق الثاني مع مصعد' }, { key: 'الإكساء والجاهزية', type: 'select', options: ['جاهز', 'على العظم', 'يحتاج ترميم'] }],
+        'warehouses': [{ key: 'المساحة (م²)', placeholder: 'مثال: 500 م² أو 4 دونم' }, { key: 'الخدمات المتوفرة', placeholder: 'مثال: كهرباء، ماء، مدخل شاحنات' }],
+        'auto-parts': [{ key: 'القطعة متوافقة مع', placeholder: 'مثال: كيا ريو 2012' }],
+        'special-plates': [],
+        'motorcycles': [{ key: 'سنة الصنع / الموديل', placeholder: 'مثال: 2022' }, { key: 'الممشى (كم)', placeholder: 'مثال: 45,000 كم' }, { key: 'سعة المحرك', placeholder: 'مثال: 150 سي سي' }],
+        'boats-marine': [{ key: 'سنة الصنع / الموديل', placeholder: 'مثال: 2022' }, { key: 'الطول (م)', placeholder: 'مثال: 6 أمتار' }],
+        'tvs-screens': [{ key: 'الماركة والموديل', placeholder: 'مثال: Samsung S24 / iPhone 15' }, { key: 'حجم الشاشة', placeholder: 'مثال: 55 بوصة' }],
+        'solar-energy': [{ key: 'الماركة والموديل', placeholder: 'مثال: Samsung S24 / iPhone 15' }, { key: 'القدرة / السعة', placeholder: 'مثال: لوح 550 واط أو بطارية 200 أمبير' }],
+        'home-appliances': [{ key: 'الماركة والموديل', placeholder: 'مثال: Samsung S24 / iPhone 15' }],
+        'cameras': [{ key: 'الماركة والموديل', placeholder: 'مثال: Samsung S24 / iPhone 15' }],
+        'video-games': [{ key: 'الماركة والموديل', placeholder: 'مثال: Samsung S24 / iPhone 15' }],
     };
 
     function getSelectedType() {
@@ -603,8 +650,10 @@
 
         // Combine type fields + category fields (avoid category fields for job types if job category already has them)
         let combinedFields = [...(meta.fields || [])];
-        if (!['job_seek', 'job_offer'].includes(type) && categorySpecificFields[catSlug]) {
-            combinedFields = [...combinedFields, ...categorySpecificFields[catSlug]];
+        const subOpt = subcategorySelect.options[subcategorySelect.selectedIndex];
+        const subSlug = subOpt ? (subOpt.getAttribute('data-slug') || '') : '';
+        if (!['job_seek', 'job_offer'].includes(type)) {
+            combinedFields = [...combinedFields, ...(subcategorySpecificFields[subSlug] ?? categorySpecificFields[catSlug] ?? [])];
         }
 
         const grid = document.getElementById('dynamicFieldsGrid');
@@ -690,12 +739,15 @@
             cat.subcategories.forEach(sub => {
                 const opt = document.createElement('option');
                 opt.value = sub.id;
+                opt.setAttribute('data-slug', sub.slug);
                 opt.textContent = localName(sub);
                 subcategorySelect.appendChild(opt);
             });
         }
         applyTailoredFields();
     });
+
+    subcategorySelect.addEventListener('change', applyTailoredFields);
 
     governorateSelect.addEventListener('change', function() {
         const govId = this.value;

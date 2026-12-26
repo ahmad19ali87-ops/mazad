@@ -87,7 +87,7 @@ class AppConfig {
   static String heroSubtitle = 'السوق السوري المفتوح لبيع وشراء كافة السلع والسيارات والعقارات والوظائف';
   static String developerName = 'أحمد محسن العلي';
   static String developerUrl = 'https://ahmadinsights.online';
-  static const String localAppVersion = '1.6.0+14';
+  static const String localAppVersion = '1.6.1+15';
   // رقم النسخة المثبّتة فعلاً: لا يُستبدل بإعداد لوحة الإدارة
   static const String appVersion = localAppVersion;
   static const String defaultTermsText =
