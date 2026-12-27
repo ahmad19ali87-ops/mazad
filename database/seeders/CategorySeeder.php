@@ -174,6 +174,8 @@ class CategorySeeder extends Seeder
                 );
             }
         }
+
+        \App\Support\DefaultCategoryFields::apply();
     }
 }
 

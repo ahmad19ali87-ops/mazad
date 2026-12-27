@@ -240,10 +240,21 @@ class AppNotificationService {
       final decoded = jsonDecode(res.body);
       if (decoded is! Map || decoded['success'] != true) return [];
 
-      final items = decoded['data'] as List<dynamic>? ?? [];
       final latestBroadcastId = (decoded['latest_broadcast_id'] as num?)?.toInt() ?? lastSeenBroadcastId;
-      final unread = (decoded['unread_count'] as num?)?.toInt() ?? 0;
-      unreadCount.value = unread;
+
+      // التثبيت الجديد يبدأ بقائمة نظيفة: ما أرسلته الإدارة قبله لا يظهر
+      var baseline = prefs.getInt('feed_baseline_broadcast_id');
+      if (baseline == null) {
+        baseline = latestBroadcastId;
+        await prefs.setInt('feed_baseline_broadcast_id', baseline);
+      }
+      final int cutoff = baseline;
+      final items = (decoded['data'] as List<dynamic>? ?? [])
+          .where((n) => !(n is Map &&
+              (n['feed_key']?.toString().startsWith('broadcast_') ?? false) &&
+              ((n['id'] as num?)?.toInt() ?? 0) <= cutoff))
+          .toList();
+      unreadCount.value = items.where((n) => n is Map && n['is_read'] != true).length;
 
       await ResilientApi.saveCache('notifications_feed', items);
 
@@ -261,7 +272,10 @@ class AppNotificationService {
         final isNewPersonal = feedKey.startsWith('user_') && !isRead && itemId > lastSeenUserNotifId;
         final isNewBroadcast = !feedKey.startsWith('user_') && itemId > lastSeenBroadcastId;
 
-        if (!suppressOsBanner && !pushActive && (isNewPersonal || isNewBroadcast) && alertsTriggered < 2) {
+        // الترحيب يُنشأ قبل ربط الهاتف بالحساب فلا يصله دفعٌ من الخادم
+        final isWelcome = isNewPersonal && raw['type'] == 'welcome';
+
+        if (!suppressOsBanner && (!pushActive || isWelcome) && (isNewPersonal || isNewBroadcast) && alertsTriggered < 2) {
           await showLocalAlert(
             id: (DateTime.now().millisecondsSinceEpoch % 100000) + alertsTriggered,
             title: title,

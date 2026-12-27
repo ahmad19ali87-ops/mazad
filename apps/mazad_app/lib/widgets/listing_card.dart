@@ -47,9 +47,6 @@ class MazadListingCard extends StatelessWidget {
     if (isSold) {
       badgeColor = Colors.black87;
       badgeLabel = doneLabel(item);
-    } else if (isPinned) {
-      badgeColor = maroon;
-      badgeLabel = tr('📌 مثبت بالأعلى');
     } else if (isFeatured) {
       badgeColor = amber;
       badgeLabel = 'VIP ⭐';
@@ -135,6 +132,17 @@ class MazadListingCard extends StatelessWidget {
                     height: 96,
                     borderRadius: BorderRadius.circular(12),
                   ),
+                  // الإعلان المثبت: دبوس في الزاوية دون كلمات
+                  if (isPinned)
+                    Positioned(
+                      top: 4,
+                      left: 4,
+                      child: Container(
+                        padding: const EdgeInsets.all(4),
+                        decoration: const BoxDecoration(color: maroon, shape: BoxShape.circle),
+                        child: const Icon(Icons.push_pin_rounded, size: 12, color: Colors.white),
+                      ),
+                    ),
                   Positioned(
                     top: 4,
                     right: 4,
@@ -147,7 +155,7 @@ class MazadListingCard extends StatelessWidget {
                       child: Text(
                         badgeLabel,
                         style: TextStyle(
-                          color: isFeatured && !isPinned && !isSold ? Colors.black87 : Colors.white,
+                          color: isFeatured && !isSold ? Colors.black87 : Colors.white,
                           fontSize: 9,
                           fontWeight: FontWeight.bold,
                         ),

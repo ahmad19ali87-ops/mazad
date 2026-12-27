@@ -17,6 +17,7 @@ use App\Models\User;
 use App\Services\AuthMailService;
 use App\Services\ListingRenewalService;
 use App\Services\ListingService;
+use App\Support\CategoryFields;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -373,6 +374,7 @@ class ApiController extends Controller
                 }])
                 ->where('is_active', true)
                 ->orderBy('sort_order')
+                ->orderBy('id')
                 ->get();
         });
 
@@ -642,12 +644,6 @@ class ApiController extends Controller
             'terms_accepted.accepted' => 'يجب الموافقة على إقرار مسؤولية المعلن وإخلاء مسؤولية المنصة قبل النشر',
         ]);
 
-        // Decode specs if sent as JSON string from multipart request
-        if (isset($validated['specs']) && is_string($validated['specs'])) {
-            $decoded = json_decode($validated['specs'], true);
-            $validated['specs'] = is_array($decoded) ? $decoded : null;
-        }
-
         $listingType = $validated['listing_type'] ?? 'sale';
         if ($listingType === 'job_seek') {
             $validated['job_type'] = 'seeker';
@@ -658,6 +654,9 @@ class ApiController extends Controller
         } else {
             $validated['condition'] = $validated['condition'] ?? 'used';
         }
+
+        $validated['specs'] = CategoryFields::collect($request);
+        CategoryFields::assertRequired($request, $validated['specs'], $listingType);
 
         $validated['terms_accepted'] = true;
         $validated['title'] = strip_tags($validated['title']);
@@ -717,16 +716,18 @@ class ApiController extends Controller
             'delete_image_ids.*' => 'integer',
         ]);
 
-        if (isset($validated['specs']) && is_string($validated['specs'])) {
-            $decoded = json_decode($validated['specs'], true);
-            $validated['specs'] = is_array($decoded) ? $decoded : null;
-        }
-
         $listingType = $validated['listing_type'] ?? $listing->listing_type;
         if ($listingType === 'job_seek') {
             $validated['job_type'] = 'seeker';
         } elseif ($listingType === 'job_offer') {
             $validated['job_type'] = 'vacancy';
+        }
+
+        // التطبيقات القديمة لا ترسل المواصفات عند التعديل، فتبقى كما هي
+        unset($validated['specs']);
+        if ($request->has('specs')) {
+            $validated['specs'] = CategoryFields::collect($request);
+            CategoryFields::assertRequired($request, $validated['specs'], $listingType);
         }
 
         $images = $request->file('images', []);
@@ -839,7 +840,8 @@ class ApiController extends Controller
                 'title' => 'متابع جديد!',
                 'message' => 'بدأ ' . $user->name . ' بمتابعتك.',
                 'type' => 'new_follower',
-                'action_url' => '/sellers/' . $seller->id,
+                // الضغط عليه يفتح صفحة المتابِع
+                'action_url' => '/sellers/' . $user->id,
                 'is_read' => false,
             ]);
         }
@@ -906,7 +908,8 @@ class ApiController extends Controller
             }
         } else {
             foreach ($broadcasts as $b) {
-                if ($b->id <= $sinceId) {
+                // الزائر لا يرى إلا إشعارات الأسبوع الأخير
+                if ($b->id <= $sinceId || $b->created_at?->lt(now()->subDays(InAppNotification::KEEP_READ_DAYS))) {
                     continue;
                 }
                 $items[] = [

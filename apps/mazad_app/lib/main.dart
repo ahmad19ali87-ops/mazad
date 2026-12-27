@@ -1,6 +1,7 @@
 import 'i18n/l10n.dart';
 import 'category_style.dart';
 import 'listing_purpose.dart';
+import 'category_fields.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -26,6 +27,7 @@ import 'widgets/privacy_and_notifications.dart';
 import 'widgets/support_tickets.dart';
 import 'widgets/moderation.dart';
 import 'widgets/saved_searches.dart';
+import 'widgets/specs_form.dart';
 
 void main() {
   runZonedGuarded(() async {
@@ -88,7 +90,7 @@ class AppConfig {
   static String heroSubtitle = 'السوق السوري المفتوح لبيع وشراء كافة السلع والسيارات والعقارات والوظائف';
   static String developerName = 'أحمد محسن العلي';
   static String developerUrl = 'https://ahmadinsights.online';
-  static const String localAppVersion = '1.10.0+20';
+  static const String localAppVersion = '1.11.0+21';
   // رقم النسخة المثبّتة فعلاً: لا يُستبدل بإعداد لوحة الإدارة
   static const String appVersion = localAppVersion;
   static const String defaultTermsText =
@@ -1019,9 +1021,12 @@ Future<void> _handleListingDeepLink(Uri uri) async {
     final path = Uri.tryParse(actionUrl ?? '')?.path ?? '';
     final ticketId = int.tryParse(RegExp(r'^/support/(\d+)$').firstMatch(path)?.group(1) ?? '');
     final listing = RegExp(r'^/listings/([^/]+)$').firstMatch(path)?.group(1);
+    final sellerId = int.tryParse(RegExp(r'^/sellers/(\d+)$').firstMatch(path)?.group(1) ?? '');
 
     if (listing != null) {
       _handleListingDeepLink(Uri(scheme: 'mazad', host: 'listing', pathSegments: [Uri.decodeComponent(listing)]));
+    } else if (sellerId != null) {
+      _pushInner(SellerProfileScreen(sellerId: sellerId));
     } else if (path == '/my-listings' && AppState.isLoggedIn) {
       _pushInner(const MyListingsScreen());
     } else if (ticketId != null && AppState.isLoggedIn) {
@@ -2099,7 +2104,7 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
 
   bool get _showConditionFilter =>
       (_selectedListingType.isEmpty || conditionTypes.contains(_selectedListingType)) &&
-      !noConditionCategories.contains(_currentCategory['slug']);
+      _currentCategory['has_condition'] != false;
 
   Widget _buildTypePill(String label, String val, {Color? color}) {
     final isSel = _selectedListingType == val;
@@ -6399,6 +6404,8 @@ class _EditListingScreenState extends State<EditListingScreen> {
   final ImagePicker _imagePicker = ImagePicker();
   final List<XFile> _newImages = [];
   bool _isLoading = false;
+  final SpecsController _specs = SpecsController();
+  bool _specsLoaded = false; // لا نرسل المواصفات قبل تحميلها كي لا تُمسح
 
   int? get _lostFoundCategoryId =>
       _categories.where((c) => c['slug'] == lostFoundCategory).map((c) => c['id'] as int).firstOrNull;
@@ -6409,6 +6416,12 @@ class _EditListingScreenState extends State<EditListingScreen> {
     if (lostFound == null) return _selectedCategoryId;
     if (lostFoundTypes.contains(_listingType)) return lostFound;
     return _selectedCategoryId == lostFound ? null : _selectedCategoryId;
+  }
+
+  @override
+  void dispose() {
+    _specs.dispose();
+    super.dispose();
   }
 
   @override
@@ -6442,6 +6455,13 @@ class _EditListingScreenState extends State<EditListingScreen> {
         setState(() {
           _categories = jsonDecode(catRes.body)['data'] ?? [];
           _governorates = jsonDecode(locRes.body)['data'] ?? [];
+          final existing = widget.listing['specs'];
+          if (!_specsLoaded) {
+            _specsLoaded = true;
+            if (existing is Map) {
+              _specs.load(existing, categoryInfo(_categories, _selectedCategoryId, _selectedSubcategoryId).fields);
+            }
+          }
         });
         if (_selectedGovernorateId != null) {
           final gov = _governorates.firstWhere((g) => g['id'] == _selectedGovernorateId, orElse: () => null);
@@ -6485,6 +6505,16 @@ class _EditListingScreenState extends State<EditListingScreen> {
       return;
     }
 
+    if (_specsLoaded && requiredFieldTypes.contains(_listingType)) {
+      final missing = _specs.firstMissing(categoryInfo(_categories, _categoryForType, _selectedSubcategoryId).fields);
+      if (missing != null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(tr('يرجى تعبئة الحقل المطلوب: {0}', [missing]))),
+        );
+        return;
+      }
+    }
+
     setState(() => _isLoading = true);
     try {
       final request = http.MultipartRequest(
@@ -6514,6 +6544,12 @@ class _EditListingScreenState extends State<EditListingScreen> {
       request.fields['district_name'] = _districtController.text.trim();
       request.fields['street_address'] = _streetController.text.trim();
       request.fields['phone'] = _phoneController.text.trim();
+
+      if (_specsLoaded) {
+        final info = categoryInfo(_categories, _categoryForType, _selectedSubcategoryId);
+        request.fields['fields_version'] = '2';
+        request.fields['specs'] = jsonEncode(_specs.collect(info.fields));
+      }
 
       for (int i = 0; i < _deleteImageIds.length; i++) {
         request.fields['delete_image_ids[$i]'] = _deleteImageIds[i].toString();
@@ -6640,8 +6676,8 @@ class _EditListingScreenState extends State<EditListingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final selectedCat = _categories.firstWhere((c) => c['id'] == _categoryForType, orElse: () => {});
-    final subcategories = selectedCat['subcategories'] as List<dynamic>? ?? [];
+    final info = categoryInfo(_categories, _categoryForType, _selectedSubcategoryId);
+    final subcategories = info.subcategories;
 
     return Container(
       color: AppColors.slateBg,
@@ -6764,8 +6800,9 @@ class _EditListingScreenState extends State<EditListingScreen> {
 
           // Category
           DropdownButtonFormField<int>(
-            key: ValueKey(lostFoundTypes.contains(_listingType)),
-            initialValue: _categoryForType,
+            key: ValueKey('cat-${_categories.length}-${lostFoundTypes.contains(_listingType)}'),
+            // قسم أخفته الإدارة لا يصلح قيمة للقائمة
+            initialValue: info.category == null ? null : _categoryForType,
             decoration: InputDecoration(
               labelText: tr('القسم الرئيسي *'),
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
@@ -6789,7 +6826,7 @@ class _EditListingScreenState extends State<EditListingScreen> {
           if (subcategories.isNotEmpty) ...[
             DropdownButtonFormField<int>(
               key: ValueKey('sub-$_categoryForType'),
-              initialValue: _selectedSubcategoryId,
+              initialValue: info.sub == null ? null : _selectedSubcategoryId,
               decoration: InputDecoration(
                 labelText: tr('القسم الفرعي'),
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
@@ -6806,7 +6843,7 @@ class _EditListingScreenState extends State<EditListingScreen> {
           ],
 
           // Condition: new vs used
-          if (conditionApplies(_listingType, selectedCat['slug']?.toString())) ...[
+          if (conditionApplies(_listingType, info.hasCondition)) ...[
             Row(
               children: [
                 Expanded(
@@ -6832,6 +6869,13 @@ class _EditListingScreenState extends State<EditListingScreen> {
             ),
             const SizedBox(height: 14),
           ],
+
+          SpecsForm(
+            controller: _specs,
+            fields: info.fields,
+            enforceRequired: requiredFieldTypes.contains(_listingType),
+          ),
+          const SizedBox(height: 8),
 
           // Price & Currency
           if (!lostFoundTypes.contains(_listingType))

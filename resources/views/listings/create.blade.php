@@ -57,6 +57,7 @@
         <form action="{{ route('listings.store') }}" method="POST" enctype="multipart/form-data" id="adWizardForm">
             @csrf
             <input type="hidden" name="wizard_submitted" value="1">
+            <input type="hidden" name="fields_version" value="2">
 
             <!-- ================= STEP 1: SELECT AD TYPE ================= -->
             <div id="wizardStep1" class="space-y-6">
@@ -125,20 +126,23 @@
                             <option value="">{{ __('-- اختر القسم المناسب --') }}</option>
                             @foreach($categories as $category)
                                 <option value="{{ $category->id }}" data-slug="{{ $category->slug }}" {{ old('category_id') == $category->id ? 'selected' : '' }}>
-                                    {{ $category->name_ar }}
+                                    {{ $category->local_name }}
                                 </option>
                             @endforeach
                         </select>
                     </div>
 
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">{{ __('القسم الفرعي') }}</label>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">{{ __('القسم الفرعي') }} <span class="text-red-500">*</span></label>
                         <select name="subcategory_id" id="subcategorySelect" class="w-full bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-xs focus:ring-2 focus:ring-brand-500 focus:outline-none cursor-pointer">
                             <option value="">{{ __('-- اختر القسم الفرعي --') }}</option>
                         </select>
                     </div>
                 </div>
 
+                <p id="chooseCategoryNote" class="text-xs font-bold text-slate-600 bg-slate-50 border border-dashed border-slate-300 rounded-2xl p-4 text-center">{{ __('اختر القسم ثم القسم الفرعي لتظهر الحقول المناسبة لإعلانك') }}</p>
+
+                <div id="detailsBox" class="space-y-6 hidden">
                 <!-- Title & Price/Salary/Budget -->
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div class="md:col-span-2">
@@ -264,8 +268,10 @@
                 <!-- Description -->
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">{{ __('الوصف الكامل والملاحظات') }} <span class="text-red-500">*</span></label>
-                    <textarea name="description" id="descInput" rows="4" placeholder="{{ __('اكتب كافة التفاصيل التي تهم الطرف الآخر (15 حرفاً على الأقل)...') }}"
+                    <textarea name="description" id="descInput" rows="4" placeholder="{{ __('اكتب كافة التفاصيل التي تهم الطرف الآخر (15 حرفاً على الأقل)...') }}" data-placeholder="{{ __('اكتب كافة التفاصيل التي تهم الطرف الآخر (15 حرفاً على الأقل)...') }}"
                               class="w-full bg-slate-50 border border-slate-200 rounded-xl p-4 text-xs focus:ring-2 focus:ring-brand-500 focus:bg-white focus:outline-none leading-relaxed" required>{{ old('description') }}</textarea>
+                </div>
+
                 </div>
 
                 <div class="pt-4 border-t border-slate-100 flex justify-between gap-3">
@@ -337,9 +343,15 @@
 </div>
 
 @push('scripts')
+@include('listings._category_fields')
 @php
     $jsText = [
         '-- اختر القسم الفرعي --',
+        'يرجى اختيار القسم الفرعي أولاً',
+        'يرجى تعبئة الحقل المطلوب',
+        'مثال: ',
+        'مثال: مطلوب ',
+        ' للإيجار',
         '-- اختر المنطقة --',
         '-- اختر المنطقة / المدينة --',
         'أوتوماتيك',
@@ -500,9 +512,9 @@
 @endphp
 <script>
     const uiText = @json($jsText);
+    const specValues = Object.assign({}, @json((object) old('dynamic_specs', [])));
     const tx = text => uiText[text] ?? text;
     const localName = row => @json(app()->getLocale() === 'en') && row.name_en ? row.name_en : row.name_ar;
-    const categoriesData = @json($categories);
     const categorySelect = document.getElementById('categorySelect');
     const subcategorySelect = document.getElementById('subcategorySelect');
     const governorateSelect = document.getElementById('governorateSelect');
@@ -626,47 +638,6 @@
         if (changed) categorySelect.dispatchEvent(new Event('change'));
     }
 
-    const categorySpecificFields = {
-        'cars-vehicles': [
-            { key: 'سنة الصنع / الموديل', placeholder: 'مثال: 2022' },
-            { key: 'الممشى (كم)', placeholder: 'مثال: 45,000 كم' },
-            { key: 'ناقل الحركة', type: 'select', options: ['أوتوماتيك', 'عادي', 'تيبترونيك'] },
-            { key: 'نوع الوقود', type: 'select', options: ['بنزين', 'ديزل', 'هايبرد', 'كهرباء'] }
-        ],
-        // قبل اختيار القسم الفرعي لا نسأل إلا عما يصلح لكل العقارات
-        'real-estate': [
-            { key: 'المساحة (م²)', placeholder: 'مثال: 140 م²' }
-        ],
-        'electronics': [
-            { key: 'الماركة والموديل', placeholder: 'مثال: Samsung S24 / iPhone 15' },
-            { key: 'سعة التخزين والرام', placeholder: 'مثال: 256GB / 8GB RAM' },
-            { key: 'البطارية والملحقات', placeholder: 'مثال: الكرتونة والشاحن الأصلي' }
-        ],
-        'furniture-decor': [
-            { key: 'نوع الخشب / الخامة', placeholder: 'مثال: زان، قماش تركي' },
-            { key: 'عدد القطع والأبعاد', placeholder: 'مثال: طقم 7 مقاعد' }
-        ]
-    };
-
-    // حقول القسم الفرعي تحل محل حقول القسم الرئيسي حتى لا تُسأل الأرض عن عدد الغرف
-    const subcategorySpecificFields = {
-        'apartments-sale': [{ key: 'المساحة (م²)', placeholder: 'مثال: 140 م²' }, { key: 'عدد الغرف', placeholder: 'مثال: 3 غرف وصالون' }, { key: 'الطابق', placeholder: 'مثال: الطابق الثاني مع مصعد' }, { key: 'الفرش والجاهزية', type: 'select', options: ['مفروش بالكامل', 'غير مفروش (على العظم/بلاط)', 'إكساء سوبر ديلوكس'] }],
-        'apartments-rent': [{ key: 'المساحة (م²)', placeholder: 'مثال: 140 م²' }, { key: 'عدد الغرف', placeholder: 'مثال: 3 غرف وصالون' }, { key: 'الطابق', placeholder: 'مثال: الطابق الثاني مع مصعد' }, { key: 'الفرش والجاهزية', type: 'select', options: ['مفروش بالكامل', 'غير مفروش (على العظم/بلاط)', 'إكساء سوبر ديلوكس'] }],
-        'houses-villas': [{ key: 'المساحة (م²)', placeholder: 'مثال: 140 م²' }, { key: 'عدد الغرف', placeholder: 'مثال: 3 غرف وصالون' }, { key: 'الطابق', placeholder: 'مثال: الطابق الثاني مع مصعد' }, { key: 'الفرش والجاهزية', type: 'select', options: ['مفروش بالكامل', 'غير مفروش (على العظم/بلاط)', 'إكساء سوبر ديلوكس'] }],
-        'lands-farms': [{ key: 'المساحة (م²)', placeholder: 'مثال: 500 م² أو 4 دونم' }, { key: 'نوع الأرض', type: 'select', options: ['سكنية', 'زراعية', 'مزرعة', 'تجارية', 'صناعية'] }, { key: 'نوع الملكية', type: 'select', options: ['طابو أخضر', 'أسهم', 'حكم محكمة', 'كاتب عدل', 'وكالة', 'غير ذلك'] }],
-        'commercial-offices': [{ key: 'المساحة (م²)', placeholder: 'مثال: 140 م²' }, { key: 'الطابق', placeholder: 'مثال: الطابق الثاني مع مصعد' }, { key: 'الإكساء والجاهزية', type: 'select', options: ['جاهز', 'على العظم', 'يحتاج ترميم'] }],
-        'warehouses': [{ key: 'المساحة (م²)', placeholder: 'مثال: 500 م² أو 4 دونم' }, { key: 'الخدمات المتوفرة', placeholder: 'مثال: كهرباء، ماء، مدخل شاحنات' }],
-        'auto-parts': [{ key: 'القطعة متوافقة مع', placeholder: 'مثال: كيا ريو 2012' }],
-        'special-plates': [],
-        'motorcycles': [{ key: 'سنة الصنع / الموديل', placeholder: 'مثال: 2022' }, { key: 'الممشى (كم)', placeholder: 'مثال: 45,000 كم' }, { key: 'سعة المحرك', placeholder: 'مثال: 150 سي سي' }],
-        'boats-marine': [{ key: 'سنة الصنع / الموديل', placeholder: 'مثال: 2022' }, { key: 'الطول (م)', placeholder: 'مثال: 6 أمتار' }],
-        'tvs-screens': [{ key: 'الماركة والموديل', placeholder: 'مثال: Samsung S24 / iPhone 15' }, { key: 'حجم الشاشة', placeholder: 'مثال: 55 بوصة' }],
-        'solar-energy': [{ key: 'الماركة والموديل', placeholder: 'مثال: Samsung S24 / iPhone 15' }, { key: 'القدرة / السعة', placeholder: 'مثال: لوح 550 واط أو بطارية 200 أمبير' }],
-        'home-appliances': [{ key: 'الماركة والموديل', placeholder: 'مثال: Samsung S24 / iPhone 15' }],
-        'cameras': [{ key: 'الماركة والموديل', placeholder: 'مثال: Samsung S24 / iPhone 15' }],
-        'video-games': [{ key: 'الماركة والموديل', placeholder: 'مثال: Samsung S24 / iPhone 15' }],
-    };
-
     function getSelectedType() {
         const checked = document.querySelector('input[name="listing_type"]:checked');
         return checked ? checked.value : 'sale';
@@ -695,15 +666,26 @@
     function applyTailoredFields() {
         const type = getSelectedType();
         const meta = typeMeta[type] || typeMeta.sale;
-        const selectedCatOpt = categorySelect.options[categorySelect.selectedIndex];
-        const catSlug = selectedCatOpt ? (selectedCatOpt.getAttribute('data-slug') || '') : '';
+        const info = SafqahFields.resolve(categorySelect.value, subcategorySelect.value);
+        const ready = !!info.category && (!info.subcategories.length || !!info.sub);
+        document.getElementById('detailsBox').classList.toggle('hidden', !ready);
+        document.getElementById('chooseCategoryNote').classList.toggle('hidden', ready);
 
         document.getElementById('selectedTypePill').textContent = tx(meta.label);
         document.getElementById('titleLabel').textContent = tx(meta.titleLabel);
-        document.getElementById('titleInput').placeholder = tx(meta.titlePlaceholder);
+        // مثال العنوان يتبع القسم، وللوظائف والمفقودات يتبع نوع الإعلان
+        const example = info.titleHint;
+        const byCategory = {
+            sale: tx('مثال: ') + example,
+            wanted: tx('مثال: مطلوب ') + example,
+            rent_wanted: tx('مثال: مطلوب ') + example,
+            rent: tx('مثال: ') + example + tx(' للإيجار'),
+        }[type];
+        document.getElementById('titleInput').placeholder = example && byCategory ? byCategory : tx(meta.titlePlaceholder);
+        const descInput = document.getElementById('descInput');
+        descInput.placeholder = info.descHint || descInput.dataset.placeholder;
         document.getElementById('priceLabel').textContent = tx(meta.priceLabel);
-        const noConditionCategories = @json(\App\Models\Listing::NO_CONDITION_CATEGORIES);
-        document.getElementById('conditionBox').style.display = meta.showCondition && !noConditionCategories.includes(catSlug) ? 'block' : 'none';
+        document.getElementById('conditionBox').style.display = meta.showCondition && info.hasCondition ? 'block' : 'none';
         document.getElementById('step3ImageHint').textContent = tx(meta.imageHint);
         document.getElementById('imagesInput').required = meta.requireImages;
 
@@ -721,50 +703,21 @@
             delete priceInput.dataset.auto;
         }
 
-        let combinedFields = [...(meta.fields || [])];
-        const subOpt = subcategorySelect.options[subcategorySelect.selectedIndex];
-        const subSlug = subOpt ? (subOpt.getAttribute('data-slug') || '') : '';
-        if (!['job_seek', 'job_offer'].includes(type)) {
-            combinedFields = [...combinedFields, ...(subcategorySpecificFields[subSlug] ?? categorySpecificFields[catSlug] ?? [])];
-        }
+        // حقول نوع الإعلان ثم حقول القسم. طالب الوظيفة لا يُسأل عن مواصفات سلعة
+        const typeFields = (meta.fields || []).map(f => ({
+            key: f.key, label: tx(f.key), type: f.type || 'text', hint: tx(f.placeholder || ''),
+            options: (f.options || []).map(o => ({ value: o, label: tx(o) })), required: false,
+        }));
+        const skipCategory = ['job_seek', 'job_offer'].includes(type) && info.hasCondition;
+        const categoryFields = skipCategory ? [] : info.fields;
+        const combinedFields = [
+            ...categoryFields,
+            ...typeFields.filter(f => !categoryFields.some(c => c.key === f.key)),
+        ];
 
-        const grid = document.getElementById('dynamicFieldsGrid');
-        const container = document.getElementById('dynamicFieldsContainer');
-        grid.innerHTML = '';
-
-        if (combinedFields.length === 0) {
-            container.style.display = 'none';
-        } else {
-            container.style.display = 'block';
-            combinedFields.forEach(f => {
-                const wrapper = document.createElement('div');
-                const label = document.createElement('label');
-                label.className = 'block text-xs font-bold text-slate-700 mb-1';
-                label.textContent = tx(f.key);
-                wrapper.appendChild(label);
-
-                if (f.type === 'select') {
-                    const sel = document.createElement('select');
-                    sel.name = `dynamic_specs[${f.key}]`;
-                    sel.className = 'w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs';
-                    f.options.forEach(optText => {
-                        const opt = document.createElement('option');
-                        opt.value = optText;
-                        opt.textContent = tx(optText);
-                        sel.appendChild(opt);
-                    });
-                    wrapper.appendChild(sel);
-                } else {
-                    const inp = document.createElement('input');
-                    inp.type = 'text';
-                    inp.name = `dynamic_specs[${f.key}]`;
-                    inp.placeholder = tx(f.placeholder || '');
-                    inp.className = 'w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs';
-                    wrapper.appendChild(inp);
-                }
-                grid.appendChild(wrapper);
-            });
-        }
+        const enforce = @json(\App\Support\CategoryFields::REQUIRED_FOR).includes(type);
+        SafqahFields.render(document.getElementById('dynamicFieldsGrid'), combinedFields, specValues, enforce);
+        document.getElementById('dynamicFieldsContainer').style.display = combinedFields.length ? 'block' : 'none';
     }
 
     function goToStep(step) {
@@ -793,10 +746,15 @@
         const desc = document.getElementById('descInput').value.trim();
 
         if (!cat) { alert(tx('يرجى اختيار القسم الرئيسي أولاً')); categorySelect.focus(); return; }
+        const info = SafqahFields.resolve(cat, subcategorySelect.value);
+        if (info.subcategories.length && !info.sub) { alert(tx('يرجى اختيار القسم الفرعي أولاً')); subcategorySelect.focus(); return; }
         if (title.length < 5) { alert(tx('يرجى كتابة عنوان واضح (5 أحرف على الأقل)')); document.getElementById('titleInput').focus(); return; }
         if (price === '') { alert(tx('يرجى إدخال السعر أو الراتب أو الميزانية')); document.getElementById('priceInput').focus(); return; }
         if (!gov) { alert(tx('يرجى اختيار المحافظة السورية')); governorateSelect.focus(); return; }
         if (desc.length < 15) { alert(tx('يرجى كتابة وصف تفصيلي (15 حرفاً على الأقل)')); document.getElementById('descInput').focus(); return; }
+
+        const missing = SafqahFields.firstMissing(document.getElementById('dynamicFieldsGrid'));
+        if (missing) { alert(tx('يرجى تعبئة الحقل المطلوب') + ': ' + missing.previousElementSibling.textContent); missing.focus(); return; }
 
         goToStep(3);
     }
@@ -804,18 +762,7 @@
     document.querySelectorAll('.ad-type-radio').forEach(r => r.addEventListener('change', updateTypeCardsUI));
 
     categorySelect.addEventListener('change', function() {
-        const catId = parseInt(this.value);
-        subcategorySelect.innerHTML = '<option value="">' + tx('-- اختر القسم الفرعي --') + '</option>';
-        const cat = categoriesData.find(c => c.id === catId);
-        if (cat && cat.subcategories) {
-            cat.subcategories.forEach(sub => {
-                const opt = document.createElement('option');
-                opt.value = sub.id;
-                opt.setAttribute('data-slug', sub.slug);
-                opt.textContent = localName(sub);
-                subcategorySelect.appendChild(opt);
-            });
-        }
+        SafqahFields.fillSubcategories(subcategorySelect, this.value, tx('-- اختر القسم الفرعي --'));
         applyTailoredFields();
     });
 
@@ -883,19 +830,17 @@
         updateInputAndPreview();
     };
 
-    document.getElementById('addSpecBtn').addEventListener('click', function() {
-        const container = document.getElementById('specsContainer');
-        const div = document.createElement('div');
-        div.className = 'grid grid-cols-2 gap-2 spec-row';
-        div.innerHTML = `
-            <input type="text" name="specs_keys[]" placeholder="${tx('اسم الخاصية')}" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs">
-            <input type="text" name="specs_values[]" placeholder="${tx('القيمة')}" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs">
-        `;
-        container.appendChild(div);
-    });
+    const specsContainer = document.getElementById('specsContainer');
+    const newSpecRow = (key, value) => SafqahFields.addSpecRow(specsContainer, tx('اسم الخاصية'), tx('القيمة'), key, value);
+    document.getElementById('addSpecBtn').addEventListener('click', () => newSpecRow());
 
-    // Init
-    updateTypeCardsUI();
+    // Init: عند الرجوع بخطأ من الخادم تعود الاختيارات وما كُتب
+    const oldKeys = @json(array_values((array) old('specs_keys', [])));
+    const oldValues = @json(array_values((array) old('specs_values', [])));
+    oldKeys.forEach((key, i) => newSpecRow(key ?? '', oldValues[i] ?? ''));
+    if (categorySelect.value) {
+        SafqahFields.fillSubcategories(subcategorySelect, categorySelect.value, tx('-- اختر القسم الفرعي --'), @json(old('subcategory_id')));
+    }
     updateTypeCardsUI();
 </script>
 @endpush

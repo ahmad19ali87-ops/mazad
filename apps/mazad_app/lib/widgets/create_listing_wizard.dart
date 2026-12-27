@@ -1,5 +1,7 @@
 import '../i18n/l10n.dart';
 import '../listing_purpose.dart';
+import '../category_fields.dart';
+import 'specs_form.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
@@ -65,8 +67,7 @@ class _CreateListingWizardViewState extends State<CreateListingWizardView> {
   final _districtController = TextEditingController();
   final _streetController = TextEditingController();
   final _phoneController = TextEditingController();
-  final Map<String, TextEditingController> _dynamicControllers = {};
-  final Map<String, String> _dynamicDropdowns = {};
+  final SpecsController _specs = SpecsController();
 
   // Step 3
   final ImagePicker _imagePicker = ImagePicker();
@@ -168,7 +169,8 @@ class _CreateListingWizardViewState extends State<CreateListingWizardView> {
     if (widget.currentUser?['phone'] != null) {
       _phoneController.text = widget.currentUser!['phone'].toString();
     }
-    if (_categories.isEmpty || _governorates.isEmpty) {
+    // الأقسام المخزنة من نسخة سابقة لا تحمل الحقول
+    if (_categories.isEmpty || _governorates.isEmpty || !(_categories.first as Map).containsKey('fields')) {
       _loadMetadata();
     }
   }
@@ -181,9 +183,7 @@ class _CreateListingWizardViewState extends State<CreateListingWizardView> {
     _districtController.dispose();
     _streetController.dispose();
     _phoneController.dispose();
-    for (final c in _dynamicControllers.values) {
-      c.dispose();
-    }
+    _specs.dispose();
     super.dispose();
   }
 
@@ -245,7 +245,20 @@ class _CreateListingWizardViewState extends State<CreateListingWizardView> {
     }
   }
 
+  CategoryInfo get _info => categoryInfo(_categories, _selectedCategoryId, _selectedSubcategoryId);
+
   String get _titleHint {
+    final example = tr(_info.titleHint);
+    if (example.isNotEmpty) {
+      switch (_listingType) {
+        case 'sale':
+          return tr('مثال: {0}', [example]);
+        case 'wanted' || 'rent_wanted':
+          return tr('مثال: مطلوب {0}', [example]);
+        case 'rent':
+          return tr('مثال: {0} للإيجار', [example]);
+      }
+    }
     switch (_listingType) {
       case 'wanted':
         return tr('مثال: مطلوب سيارة كيا أو آيفون 15 نظيف');
@@ -265,25 +278,6 @@ class _CreateListingWizardViewState extends State<CreateListingWizardView> {
         return tr('مثال: هيونداي توسان 2023 خالية العلام');
     }
   }
-
-  // حقول القسم الفرعي تحل محل حقول القسم الرئيسي حتى لا تُسأل الأرض عن عدد الغرف
-  static const Map<String, List<Map<String, dynamic>>> _subcategoryFields = {
-    'apartments-sale': [{'key': 'المساحة (م²)', 'hint': 'مثال: 140 م²'}, {'key': 'عدد الغرف', 'hint': 'مثال: 3 غرف وصالون'}, {'key': 'الطابق', 'hint': 'مثال: الطابق الثاني مع مصعد'}, {'key': 'الفرش والجاهزية', 'options': ['مفروش بالكامل', 'غير مفروش (على العظم/بلاط)', 'إكساء سوبر ديلوكس']}],
-    'apartments-rent': [{'key': 'المساحة (م²)', 'hint': 'مثال: 140 م²'}, {'key': 'عدد الغرف', 'hint': 'مثال: 3 غرف وصالون'}, {'key': 'الطابق', 'hint': 'مثال: الطابق الثاني مع مصعد'}, {'key': 'الفرش والجاهزية', 'options': ['مفروش بالكامل', 'غير مفروش (على العظم/بلاط)', 'إكساء سوبر ديلوكس']}],
-    'houses-villas': [{'key': 'المساحة (م²)', 'hint': 'مثال: 140 م²'}, {'key': 'عدد الغرف', 'hint': 'مثال: 3 غرف وصالون'}, {'key': 'الطابق', 'hint': 'مثال: الطابق الثاني مع مصعد'}, {'key': 'الفرش والجاهزية', 'options': ['مفروش بالكامل', 'غير مفروش (على العظم/بلاط)', 'إكساء سوبر ديلوكس']}],
-    'lands-farms': [{'key': 'المساحة (م²)', 'hint': 'مثال: 500 م² أو 4 دونم'}, {'key': 'نوع الأرض', 'options': ['سكنية', 'زراعية', 'مزرعة', 'تجارية', 'صناعية']}, {'key': 'نوع الملكية', 'options': ['طابو أخضر', 'أسهم', 'حكم محكمة', 'كاتب عدل', 'وكالة', 'غير ذلك']}],
-    'commercial-offices': [{'key': 'المساحة (م²)', 'hint': 'مثال: 140 م²'}, {'key': 'الطابق', 'hint': 'مثال: الطابق الثاني مع مصعد'}, {'key': 'الإكساء والجاهزية', 'options': ['جاهز', 'على العظم', 'يحتاج ترميم']}],
-    'warehouses': [{'key': 'المساحة (م²)', 'hint': 'مثال: 500 م² أو 4 دونم'}, {'key': 'الخدمات المتوفرة', 'hint': 'مثال: كهرباء، ماء، مدخل شاحنات'}],
-    'auto-parts': [{'key': 'القطعة متوافقة مع', 'hint': 'مثال: كيا ريو 2012'}],
-    'special-plates': [],
-    'motorcycles': [{'key': 'سنة الصنع / الموديل', 'hint': 'مثال: 2022'}, {'key': 'الممشى (كم)', 'hint': 'مثال: 45,000 كم'}, {'key': 'سعة المحرك', 'hint': 'مثال: 150 سي سي'}],
-    'boats-marine': [{'key': 'سنة الصنع / الموديل', 'hint': 'مثال: 2022'}, {'key': 'الطول (م)', 'hint': 'مثال: 6 أمتار'}],
-    'tvs-screens': [{'key': 'الماركة والموديل', 'hint': 'مثال: Samsung S24 / iPhone 15'}, {'key': 'حجم الشاشة', 'hint': 'مثال: 55 بوصة'}],
-    'solar-energy': [{'key': 'الماركة والموديل', 'hint': 'مثال: Samsung S24 / iPhone 15'}, {'key': 'القدرة / السعة', 'hint': 'مثال: لوح 550 واط أو بطارية 200 أمبير'}],
-    'home-appliances': [{'key': 'الماركة والموديل', 'hint': 'مثال: Samsung S24 / iPhone 15'}],
-    'cameras': [{'key': 'الماركة والموديل', 'hint': 'مثال: Samsung S24 / iPhone 15'}],
-    'video-games': [{'key': 'الماركة والموديل', 'hint': 'مثال: Samsung S24 / iPhone 15'}],
-  };
 
   List<Map<String, dynamic>> _getTailoredFields() {
     final List<Map<String, dynamic>> fields = [];
@@ -327,37 +321,16 @@ class _CreateListingWizardViewState extends State<CreateListingWizardView> {
       fields.add({'key': 'تاريخ العثور', 'hint': 'مثال: 20 كانون الأول'});
     }
 
-    if (!_isJobType && _selectedCategoryId != null) {
-      final cat = _categories.firstWhere((c) => c['id'] == _selectedCategoryId, orElse: () => {});
-      final slug = cat['slug']?.toString() ?? '';
-      final subs = cat['subcategories'] as List<dynamic>? ?? [];
-      final subSlug = subs
-          .where((s) => s['id'] == _selectedSubcategoryId)
-          .map((s) => s['slug']?.toString())
-          .firstOrNull;
-      final subFields = _subcategoryFields[subSlug];
-      if (subFields != null) {
-        fields.addAll(subFields);
-      } else if (slug == 'cars-vehicles') {
-        fields.add({'key': 'سنة الصنع', 'hint': 'مثال: 2022'});
-        fields.add({'key': 'الممشى (كم)', 'hint': 'مثال: 45,000 كم'});
-        fields.add({
-          'key': 'ناقل الحركة',
-          'options': ['أوتوماتيك', 'عادي'],
-        });
-      } else if (slug == 'real-estate') {
-        fields.add({'key': 'المساحة (م²)', 'hint': 'مثال: 140 م²'});
-      } else if (slug == 'electronics') {
-        fields.add({'key': 'الماركة والموديل', 'hint': 'مثال: Samsung S24 / iPhone 15'});
-        fields.add({'key': 'السعة / المواصفات', 'hint': 'مثال: 256GB / 8GB RAM'});
-      }
-    }
+    // طالب الوظيفة لا يُسأل عن مواصفات سلعة
+    final info = _info;
+    final categoryFields = _isJobType && info.hasCondition ? <Map<String, dynamic>>[] : info.fields;
+    final keys = categoryFields.map((f) => f['key']).toSet();
 
-    return fields;
-  }
-
-  TextEditingController _ctrlFor(String key) {
-    return _dynamicControllers.putIfAbsent(key, () => TextEditingController());
+    return [
+      ...categoryFields,
+      for (final f in fields)
+        if (!keys.contains(f['key'])) {...f, 'type': f['options'] != null ? 'select' : 'text'},
+    ];
   }
 
   void _showMsg(String msg, {bool isError = false}) {
@@ -374,6 +347,17 @@ class _CreateListingWizardViewState extends State<CreateListingWizardView> {
     if (_selectedCategoryId == null) {
       _showMsg(tr('يرجى اختيار القسم الرئيسي أولاً'), isError: true);
       return;
+    }
+    if (!_info.ready) {
+      _showMsg(tr('يرجى اختيار القسم الفرعي أولاً'), isError: true);
+      return;
+    }
+    if (requiredFieldTypes.contains(_listingType)) {
+      final missing = _specs.firstMissing(_getTailoredFields());
+      if (missing != null) {
+        _showMsg(tr('يرجى تعبئة الحقل المطلوب: {0}', [missing]), isError: true);
+        return;
+      }
     }
     if (_titleController.text.trim().length < 5) {
       _showMsg(tr('يرجى كتابة عنوان واضح (5 أحرف على الأقل)'), isError: true);
@@ -454,19 +438,9 @@ class _CreateListingWizardViewState extends State<CreateListingWizardView> {
         request.fields['phone'] = _phoneController.text.trim();
       }
 
-      // Collect tailored dynamic specs
-      final Map<String, String> specs = {};
-      for (final f in _getTailoredFields()) {
-        final key = f['key'].toString();
-        if (f['options'] != null) {
-          final opts = f['options'] as List<String>;
-          final val = _dynamicDropdowns[key] ?? opts.first;
-          if (val.isNotEmpty) specs[key] = val;
-        } else {
-          final val = _ctrlFor(key).text.trim();
-          if (val.isNotEmpty) specs[key] = val;
-        }
-      }
+      // حقول القسم وما أضافه المستخدم
+      request.fields['fields_version'] = '2';
+      final specs = _specs.collect(_getTailoredFields());
       if (specs.isNotEmpty) {
         request.fields['specs'] = jsonEncode(specs);
       }
@@ -729,8 +703,8 @@ class _CreateListingWizardViewState extends State<CreateListingWizardView> {
   }
 
   Widget _buildStep2() {
-    final selectedCat = _categories.firstWhere((c) => c['id'] == _selectedCategoryId, orElse: () => {});
-    final subcategories = selectedCat['subcategories'] as List<dynamic>? ?? [];
+    final info = _info;
+    final subcategories = info.subcategories;
     final tailoredFields = _getTailoredFields();
 
     return Column(
@@ -763,7 +737,8 @@ class _CreateListingWizardViewState extends State<CreateListingWizardView> {
         // Subcategory
         if (subcategories.isNotEmpty) ...[
           DropdownButtonFormField<int>(
-            initialValue: _selectedSubcategoryId,
+            key: ValueKey('sub-$_selectedCategoryId'),
+            initialValue: info.sub == null ? null : _selectedSubcategoryId,
             decoration: InputDecoration(
               labelText: tr('القسم الفرعي'),
               filled: true,
@@ -781,6 +756,23 @@ class _CreateListingWizardViewState extends State<CreateListingWizardView> {
           const SizedBox(height: 12),
         ],
 
+        if (!info.ready) ...[
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: Colors.grey.shade300),
+            ),
+            child: Text(
+              tr('اختر القسم ثم القسم الفرعي لتظهر الحقول المناسبة لإعلانك'),
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.black54),
+            ),
+          ),
+          const SizedBox(height: 12),
+          OutlinedButton(onPressed: () => setState(() => _step = 1), child: Text(tr('السابق'))),
+        ] else ...[
         // Title
         TextField(
           controller: _titleController,
@@ -859,7 +851,7 @@ class _CreateListingWizardViewState extends State<CreateListingWizardView> {
         ],
 
         // Condition (sale / wanted only)
-        if (conditionApplies(_listingType, selectedCat['slug']?.toString())) ...[
+        if (conditionApplies(_listingType, info.hasCondition)) ...[
           Text(tr('الحالة *'), style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
           const SizedBox(height: 6),
           Row(
@@ -894,68 +886,13 @@ class _CreateListingWizardViewState extends State<CreateListingWizardView> {
           const SizedBox(height: 12),
         ],
 
-        // Tailored Dynamic Fields
-        if (tailoredFields.isNotEmpty) ...[
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: const Color(0xFFFFFBEB),
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: Colors.amber.shade200),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  tr('مواصفات وتفاصيل مخصصة لاختيارك:'),
-                  style: TextStyle(fontWeight: FontWeight.w900, fontSize: 12, color: Colors.brown),
-                ),
-                const SizedBox(height: 10),
-                ...tailoredFields.map((f) {
-                  final key = f['key'].toString();
-                  if (f['options'] != null) {
-                    final opts = f['options'] as List<String>;
-                    final currentVal = _dynamicDropdowns[key] ?? opts.first;
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
-                      child: DropdownButtonFormField<String>(
-                        initialValue: currentVal,
-                        decoration: InputDecoration(
-                          labelText: tr(key),
-                          filled: true,
-                          fillColor: Colors.white,
-                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                        ),
-                        items: opts
-                            .map((o) => DropdownMenuItem(value: o, child: Text(tr(o), style: const TextStyle(fontSize: 12))))
-                            .toList(),
-                        onChanged: (v) {
-                          if (v != null) setState(() => _dynamicDropdowns[key] = v);
-                        },
-                      ),
-                    );
-                  }
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
-                    child: TextField(
-                      controller: _ctrlFor(key),
-                      decoration: InputDecoration(
-                        labelText: tr(key),
-                        hintText: tr(f['hint']?.toString() ?? ''),
-                        filled: true,
-                        fillColor: Colors.white,
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-                        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                      ),
-                    ),
-                  );
-                }),
-              ],
-            ),
-          ),
-          const SizedBox(height: 12),
-        ],
+        // حقول القسم، ثم ما يضيفه المستخدم
+        SpecsForm(
+          controller: _specs,
+          fields: tailoredFields,
+          enforceRequired: requiredFieldTypes.contains(_listingType),
+        ),
+        const SizedBox(height: 8),
 
         // Governorate
         DropdownButtonFormField<int>(
@@ -1037,7 +974,7 @@ class _CreateListingWizardViewState extends State<CreateListingWizardView> {
           maxLines: 4,
           decoration: InputDecoration(
             labelText: tr('الوصف التفصيلي *'),
-            hintText: tr('اكتب كافة التفاصيل بوضوح (15 حرفاً على الأقل)...'),
+            hintText: info.descHint.isNotEmpty ? tr(info.descHint) : tr('اكتب كافة التفاصيل بوضوح (15 حرفاً على الأقل)...'),
             filled: true,
             fillColor: Colors.white,
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
@@ -1074,6 +1011,7 @@ class _CreateListingWizardViewState extends State<CreateListingWizardView> {
             ),
           ],
         ),
+        ],
       ],
     );
   }

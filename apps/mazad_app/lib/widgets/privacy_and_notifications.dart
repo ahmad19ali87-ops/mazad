@@ -347,7 +347,13 @@ class _NotificationsViewState extends State<NotificationsView> {
                                         ? maroon.withValues(alpha: 0.1)
                                         : Colors.amber.withValues(alpha: 0.15),
                                     child: Icon(
-                                      isBroadcast ? Icons.campaign_rounded : Icons.notifications_active_rounded,
+                                      isBroadcast
+                                          ? Icons.campaign_rounded
+                                          : switch (item['type']) {
+                                              'new_follower' => Icons.person_add_alt_1_rounded,
+                                              'welcome' => Icons.celebration_rounded,
+                                              _ => Icons.notifications_active_rounded,
+                                            },
                                       color: isBroadcast ? maroon : Colors.amber.shade800,
                                       size: 20,
                                     ),
@@ -373,7 +379,7 @@ class _NotificationsViewState extends State<NotificationsView> {
                               ),
                             );
                             final actionUrl = item['action_url']?.toString() ?? '';
-                            final isListing = RegExp(r'/listings/[^/]+$|^/my-listings$').hasMatch(actionUrl);
+                            final isListing = RegExp(r'/listings/[^/]+$|^/my-listings$|^/sellers/\d+$').hasMatch(actionUrl);
                             if (ticketId == null && !isListing) return card;
                             return GestureDetector(
                               onTap: () => ticketId != null

@@ -74,7 +74,8 @@ class SellerController extends Controller
                 'title' => 'متابع جديد!',
                 'message' => 'بدأ ' . $follower->name . ' بمتابعتك.',
                 'type' => 'new_follower',
-                'action_url' => '/sellers/' . $seller->id,
+                // الضغط عليه يفتح صفحة المتابِع
+                'action_url' => '/sellers/' . $follower->id,
                 'is_read' => false,
             ]);
         }

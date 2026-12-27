@@ -39,6 +39,11 @@
                 <label class="block text-slate-400 mb-1">الوصف</label>
                 <textarea name="description" rows="2" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-white"></textarea>
             </div>
+            <label class="flex items-center gap-2 text-slate-300">
+                <input type="hidden" name="has_condition" value="0">
+                <input type="checkbox" name="has_condition" value="1" checked>
+                <span>إظهار «جديد / مستعمل» في هذا القسم</span>
+            </label>
             <button type="submit" class="w-full bg-brand-500 hover:bg-brand-600 text-white font-bold py-2.5 rounded-xl transition mt-2">
                 حفظ القسم الرئيسي
             </button>
@@ -81,11 +86,14 @@
                         <img src="{{ $cat->image_url }}" alt="{{ $cat->name_ar }}" class="w-12 h-12 rounded-xl object-cover border border-slate-700 bg-slate-900">
                         <div>
                             <h3 class="text-sm font-bold text-white">{{ $cat->name_ar }} <span class="text-xs text-slate-400">({{ $cat->name_en }})</span></h3>
-                            <span class="text-[10px] text-slate-400">{{ $cat->listings_count }} إعلان نشط • {{ $cat->subcategories_count }} فروع</span>
+                            <span class="text-[10px] text-slate-400">الترتيب {{ $cat->sort_order }} • {{ $cat->listings_count }} إعلان • {{ $cat->subcategories_count }} فروع</span>
                         </div>
                     </div>
 
                     <div class="flex items-center gap-2">
+                        <a href="{{ route('admin.categories.edit', $cat->id) }}" class="bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-bold px-3 py-1.5 rounded-lg">
+                            <i class="fa-solid fa-pen ml-1"></i>تعديل
+                        </a>
                         <form action="{{ route('admin.categories.image', $cat->id) }}" method="POST" enctype="multipart/form-data" class="flex items-center gap-1">
                             @csrf
                             <label class="cursor-pointer bg-slate-700 hover:bg-slate-600 text-white text-[10px] px-2.5 py-1.5 rounded-lg">
@@ -107,7 +115,9 @@
                 <div class="flex flex-wrap gap-1.5 pt-2 border-t border-slate-700/50">
                     @forelse($cat->subcategories as $sub)
                         <span class="inline-flex items-center gap-1.5 bg-slate-900/80 border border-slate-700 text-slate-300 text-[11px] px-2.5 py-1 rounded-lg">
+                            <span class="text-slate-500">{{ $sub->sort_order }}.</span>
                             <span>{{ $sub->name_ar }}</span>
+                            <a href="{{ route('admin.subcategories.edit', $sub->id) }}" class="text-blue-400 hover:text-blue-300" title="تعديل"><i class="fa-solid fa-pen text-[10px]"></i></a>
                             <form action="{{ route('admin.subcategories.destroy', $sub->id) }}" method="POST" onsubmit="return confirm('حذف الفرع؟');" class="inline">
                                 @csrf
                                 @method('DELETE')

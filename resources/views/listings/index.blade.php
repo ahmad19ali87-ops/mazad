@@ -11,7 +11,7 @@
 @php
     $typeFilter = (string) request('listing_type');
     $showCondition = in_array($typeFilter, ['', 'sale', 'wanted'], true)
-        && !in_array(request('category'), \App\Models\Listing::NO_CONDITION_CATEGORIES, true);
+        && ($__cat?->has_condition ?? true);
     $countPhrase = match ($typeFilter) {
         'sale' => __('عدد إعلانات البيع'),
         'wanted' => __('عدد طلبات الشراء'),

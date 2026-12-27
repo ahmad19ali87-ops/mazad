@@ -24,6 +24,7 @@
         <form action="{{ route('listings.update', $listing->id) }}" method="POST" enctype="multipart/form-data" class="space-y-6">
             @csrf
             @method('PUT')
+            <input type="hidden" name="fields_version" value="2">
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <!-- Title -->
@@ -64,10 +65,15 @@
                     <select name="category_id" id="editCategory" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs cursor-pointer" required>
                         @foreach($categories as $category)
                             <option value="{{ $category->id }}" data-slug="{{ $category->slug }}" {{ old('category_id', $listing->category_id) == $category->id ? 'selected' : '' }}>
-                                {{ $category->name_ar }}
+                                {{ $category->local_name }}
                             </option>
                         @endforeach
                     </select>
+                </div>
+
+                <div id="editSubcategoryBox">
+                    <label class="block text-xs font-bold text-slate-700 mb-1">{{ __('القسم الفرعي') }}</label>
+                    <select name="subcategory_id" id="editSubcategory" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs cursor-pointer"></select>
                 </div>
 
                 <!-- Status -->
@@ -147,6 +153,19 @@
                 <div class="md:col-span-2">
                     <label class="block text-xs font-bold text-slate-700 mb-1">{{ __('الوصف التفصيلي') }}</label>
                     <textarea name="description" rows="5" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-4 text-xs focus:ring-2 focus:ring-brand-500 focus:outline-none" required>{{ old('description', $listing->description) }}</textarea>
+                </div>
+
+                <div class="md:col-span-2 bg-amber-50/50 border border-amber-200/80 rounded-2xl p-4" id="editFieldsBox">
+                    <h4 class="text-xs font-black text-amber-900 mb-3">{{ __('حقول مخصصة لنوع الإعلان والقسم') }}</h4>
+                    <div id="editFieldsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs"></div>
+                </div>
+
+                <div class="md:col-span-2">
+                    <div class="flex justify-between items-center mb-2">
+                        <label class="block text-xs font-bold text-slate-700">{{ __('مواصفات إضافية أخرى (اختياري)') }}</label>
+                        <button type="button" id="editAddSpec" class="text-xs font-bold text-brand-500 hover:underline"><i class="fa-solid fa-plus"></i> {{ __('إضافة صف مواصفة') }}</button>
+                    </div>
+                    <div id="editSpecs" class="space-y-2"></div>
                 </div>
 
                 <!-- Existing Images -->
@@ -243,33 +262,69 @@
 @endpush
 
 @push('scripts')
+@include('listings._category_fields')
+@php
+    $oldSpecs = old('fields_version')
+        ? (\App\Support\CategoryFields::collect(request()->duplicate([], old())) ?? [])
+        : ($listing->specs ?? []);
+@endphp
 <script>
     (function () {
         const conditionTypes = @json(\App\Models\Listing::CONDITION_TYPES);
-        const noConditionCategories = @json(\App\Models\Listing::NO_CONDITION_CATEGORIES);
+        const lostFoundTypes = @json(\App\Models\Listing::LOST_FOUND_TYPES);
+        const lostFoundSlug = @json(\App\Models\Listing::LOST_FOUND_CATEGORY);
         const category = document.getElementById('editCategory');
-        function toggle() {
-            const type = document.querySelector('input[name="listing_type"]:checked')?.value || 'sale';
-            const slug = category.options[category.selectedIndex]?.dataset.slug || '';
-            document.getElementById('conditionBox').style.display =
-                conditionTypes.includes(type) && !noConditionCategories.includes(slug) ? '' : 'none';
+        const subcategory = document.getElementById('editSubcategory');
+        const grid = document.getElementById('editFieldsGrid');
+        const specs = Object.assign({}, @json((object) $oldSpecs));
+        const subPlaceholder = @json(__('-- اختر القسم الفرعي --'));
+        const keyLabel = @json(__('اسم الخاصية'));
+        const valueLabel = @json(__('القيمة'));
 
-            const lostFound = @json(\App\Models\Listing::LOST_FOUND_TYPES).includes(type);
+        const type = () => document.querySelector('input[name="listing_type"]:checked')?.value || 'sale';
+
+        function fields() {
+            const info = SafqahFields.resolve(category.value, subcategory.value);
+            const enforce = @json(\App\Support\CategoryFields::REQUIRED_FOR).includes(type());
+            document.getElementById('editSubcategoryBox').style.display = info.subcategories.length ? '' : 'none';
+            SafqahFields.render(grid, info.fields, specs, enforce);
+            document.getElementById('editFieldsBox').style.display = info.fields.length ? '' : 'none';
+            document.getElementById('conditionBox').style.display =
+                conditionTypes.includes(type()) && info.hasCondition ? '' : 'none';
+        }
+
+        function toggle() {
+            const lostFound = lostFoundTypes.includes(type());
             document.querySelectorAll('[data-price-box]').forEach(box => box.style.display = lostFound ? 'none' : '');
-            const price = document.querySelector('input[name="price"]');
-            price.required = !lostFound;
+            document.querySelector('input[name="price"]').required = !lostFound;
+            const before = category.value;
             Array.from(category.options).forEach(opt => {
-                const allowed = (opt.dataset.slug === @json(\App\Models\Listing::LOST_FOUND_CATEGORY)) === lostFound;
+                const allowed = (opt.dataset.slug === lostFoundSlug) === lostFound;
                 opt.hidden = opt.disabled = !allowed;
                 if (lostFound && allowed) category.value = opt.value;
-                else if (!allowed && opt.selected) category.selectedIndex = [...category.options].findIndex(o => o.dataset.slug !== @json(\App\Models\Listing::LOST_FOUND_CATEGORY));
+                else if (!allowed && opt.selected) category.selectedIndex = [...category.options].findIndex(o => o.dataset.slug !== lostFoundSlug);
             });
+            if (category.value !== before) SafqahFields.fillSubcategories(subcategory, category.value, subPlaceholder);
+            fields();
         }
+
+        SafqahFields.fillSubcategories(subcategory, category.value, subPlaceholder, @json(old('subcategory_id', $listing->subcategory_id)));
+
+        // ما ليس من حقول القسم الحالي يظهر صفوفاً قابلة للتعديل والحذف
+        const own = SafqahFields.resolve(category.value, subcategory.value).fields.map(f => f.key);
+        const rows = document.getElementById('editSpecs');
+        Object.entries(specs).filter(([key]) => !own.includes(key))
+            .forEach(([key, value]) => SafqahFields.addSpecRow(rows, keyLabel, valueLabel, key, value));
+        document.getElementById('editAddSpec').addEventListener('click', () => SafqahFields.addSpecRow(rows, keyLabel, valueLabel));
+
         document.querySelectorAll('input[name="listing_type"]').forEach(r => r.addEventListener('change', toggle));
-        category.addEventListener('change', toggle);
+        category.addEventListener('change', () => {
+            SafqahFields.fillSubcategories(subcategory, category.value, subPlaceholder);
+            toggle();
+        });
+        subcategory.addEventListener('change', fields);
         toggle();
     })();
 </script>
 @endpush
 @endsection
-

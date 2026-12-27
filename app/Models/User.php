@@ -77,6 +77,23 @@ class User extends Authenticatable
 
     protected static function booted(): void
     {
+        // ترحيب مرة واحدة عند تفعيل الحساب (برمز البريد أو عبر Google)
+        static::saved(function (User $user) {
+            if (!$user->is_verified || $user->role === 'admin'
+                || !($user->wasRecentlyCreated || $user->wasChanged('is_verified'))
+                || $user->inAppNotifications()->where('type', 'welcome')->exists()) {
+                return;
+            }
+
+            InAppNotification::create([
+                'user_id' => $user->id,
+                'title' => 'أهلاً بك يا ' . $user->name . ' 👋',
+                'message' => 'يسعدنا انضمامك إلى صفقه Safqah. أضف إعلانك الأول أو تابع البائعين لتصلك جديد إعلاناتهم.',
+                'type' => 'welcome',
+                'is_read' => false,
+            ]);
+        });
+
         // إيقاف حساب يُخفي إعلاناته فوراً من القوائم المخزنة مؤقتاً
         static::saved(function (User $user) {
             if ($user->wasChanged(['banned_at', 'badge_verified_at'])) {
