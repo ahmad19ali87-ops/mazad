@@ -12,6 +12,15 @@ class InAppNotification extends Model
 {
     use HasFactory;
 
+    /** الإشعار المفتوح يُحذف بعد هذه المدة. */
+    public const KEEP_READ_DAYS = 7;
+
+    public static function pruneRead(): int
+    {
+        // updated_at هو وقت فتح الإشعار (تعليمه مقروءاً)
+        return static::where('is_read', true)->where('updated_at', '<', now()->subDays(self::KEEP_READ_DAYS))->delete();
+    }
+
     protected $fillable = [
         'user_id',
         'title',

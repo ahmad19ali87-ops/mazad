@@ -28,4 +28,6 @@ Artisan::command('push:status', function (\App\Services\PushService $push) {
 Artisan::command('listings:renewal', function (\App\Services\ListingRenewalService $renewal) {
     $result = $renewal->run();
     $this->info("Reminded: {$result['reminded']} | Hidden: {$result['hidden']}");
+    // نفس مهمة Cron اليومية تنظف الإشعارات المفتوحة القديمة
+    $this->info('Old notifications removed: ' . \App\Models\InAppNotification::pruneRead());
 })->purpose('Remind owners of old listings and hide unanswered ones');

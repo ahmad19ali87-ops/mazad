@@ -19,9 +19,8 @@ class Listing extends Model
 {
     use HasFactory, HidesBlockedAuthors, SoftDeletes;
 
-    /** أغراض وأقسام لا معنى فيها لحالة «جديد/مستعمل» إلا للبيع والشراء. */
+    /** «جديد/مستعمل» للبيع والشراء فقط، وفي الأقسام التي فعّلتها الإدارة. */
     public const CONDITION_TYPES = ['sale', 'wanted'];
-    public const NO_CONDITION_CATEGORIES = ['services-jobs', 'jobs-employment', 'animals-pets'];
 
     protected $fillable = [
         'user_id',
@@ -322,7 +321,7 @@ class Listing extends Model
     public function hasCondition(): bool
     {
         return in_array($this->kind, self::CONDITION_TYPES, true)
-            && !in_array($this->category?->slug, self::NO_CONDITION_CATEGORIES, true);
+            && ($this->subcategory?->has_condition ?? $this->category?->has_condition ?? true);
     }
 
     /** فلتر «جديد/مستعمل»: يقتصر على الإعلانات التي لها حالة. */
@@ -331,7 +330,11 @@ class Listing extends Model
         return $query->where('condition', $condition)
             ->whereNull('job_type')
             ->where(fn ($q) => $q->whereNull('listing_type')->orWhereIn('listing_type', self::CONDITION_TYPES))
-            ->whereDoesntHave('category', fn ($q) => $q->whereIn('slug', self::NO_CONDITION_CATEGORIES));
+            ->where(fn ($q) => $q
+                ->whereHas('subcategory', fn ($s) => $s->where('has_condition', true))
+                ->orWhere(fn ($q) => $q
+                    ->whereDoesntHave('subcategory', fn ($s) => $s->whereNotNull('has_condition'))
+                    ->whereDoesntHave('category', fn ($c) => $c->where('has_condition', false))));
     }
 
     public function getFormattedPriceAttribute(): string

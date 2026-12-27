@@ -3,7 +3,8 @@ import 'i18n/l10n.dart';
 /// الغرض من الإعلان يحدد العبارات، وهل لحالة «جديد/مستعمل» معنى.
 /// (يطابق App\Models\Listing في الخادم.)
 const conditionTypes = ['sale', 'wanted'];
-const noConditionCategories = ['services-jobs', 'jobs-employment', 'animals-pets'];
+/// احتياط للبيانات المخزنة على الهاتف قبل أن يرسل الخادم has_condition.
+const _noConditionSlugs = ['services-jobs', 'jobs-employment', 'animals-pets'];
 const lostFoundTypes = ['lost', 'found'];
 const lostFoundCategory = 'lost-found';
 
@@ -17,11 +18,16 @@ String listingKind(dynamic item) {
   };
 }
 
-bool conditionApplies(String kind, String? categorySlug) =>
-    conditionTypes.contains(kind) && !noConditionCategories.contains(categorySlug);
+bool conditionApplies(String kind, bool categoryHasCondition) =>
+    conditionTypes.contains(kind) && categoryHasCondition;
 
-bool hasCondition(dynamic item) =>
-    conditionApplies(listingKind(item), item['category']?['slug']?.toString());
+/// «جديد/مستعمل» حسب إعداد الإدارة للقسم الفرعي ثم الرئيسي.
+bool hasCondition(dynamic item) {
+  final enabled = item['subcategory']?['has_condition'] ??
+      item['category']?['has_condition'] ??
+      !_noConditionSlugs.contains(item['category']?['slug']);
+  return conditionApplies(listingKind(item), enabled != false);
+}
 
 /// المفقودات لا سعر لها.
 bool hasPrice(dynamic item) => !lostFoundTypes.contains(listingKind(item));

@@ -46,8 +46,8 @@
             @endif
 
             @if($listing->is_pinned)
-                <span class="bg-rose-600 text-white text-[10px] font-black px-2 py-0.5 rounded-lg shadow-sm flex items-center gap-1">
-                    <i class="fa-solid fa-thumbtack text-[9px]"></i> {{ __('مثبت بالأعلى') }}
+                <span class="bg-rose-600 text-white w-6 h-6 rounded-full shadow-sm flex items-center justify-center" title="{{ __('مثبت بالأعلى') }}">
+                    <i class="fa-solid fa-thumbtack text-[10px]"></i>
                 </span>
             @endif
 

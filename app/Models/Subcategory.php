@@ -22,10 +22,17 @@ class Subcategory extends Model
         'image',
         'sort_order',
         'is_active',
+        'has_condition',
+        'fields',
+        'title_hint',
+        'desc_hint',
     ];
 
     protected $casts = [
         'is_active' => 'boolean',
+        'has_condition' => 'boolean',
+        'fields' => 'array',
+        'sort_order' => 'integer',
     ];
 
     protected static function booted()

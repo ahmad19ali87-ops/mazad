@@ -22,10 +22,17 @@ class Category extends Model
         'description',
         'sort_order',
         'is_active',
+        'has_condition',
+        'fields',
+        'title_hint',
+        'desc_hint',
     ];
 
     protected $casts = [
         'is_active' => 'boolean',
+        'has_condition' => 'boolean',
+        'fields' => 'array',
+        'sort_order' => 'integer',
     ];
 
     protected $appends = [
@@ -67,7 +74,7 @@ class Category extends Model
 
     public function subcategories(): HasMany
     {
-        return $this->hasMany(Subcategory::class)->orderBy('sort_order');
+        return $this->hasMany(Subcategory::class)->orderBy('sort_order')->orderBy('id');
     }
 
     public function listings(): HasMany

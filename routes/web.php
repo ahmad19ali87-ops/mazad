@@ -203,6 +203,10 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->name('admin.')->group(fun
     Route::post('/categories', [AdminCategoryController::class, 'store'])->name('categories.store');
     Route::post('/categories/{id}/image', [AdminCategoryController::class, 'updateImage'])->name('categories.image');
     Route::post('/subcategories', [AdminCategoryController::class, 'storeSubcategory'])->name('subcategories.store');
+    Route::get('/categories/{id}/edit', [AdminCategoryController::class, 'edit'])->whereNumber('id')->name('categories.edit');
+    Route::put('/categories/{id}', [AdminCategoryController::class, 'update'])->whereNumber('id')->name('categories.update');
+    Route::get('/subcategories/{id}/edit', [AdminCategoryController::class, 'editSubcategory'])->whereNumber('id')->name('subcategories.edit');
+    Route::put('/subcategories/{id}', [AdminCategoryController::class, 'updateSubcategory'])->whereNumber('id')->name('subcategories.update');
     Route::delete('/categories/{id}', [AdminCategoryController::class, 'destroy'])->name('categories.destroy');
     Route::delete('/subcategories/{id}', [AdminCategoryController::class, 'destroySubcategory'])->name('subcategories.destroy');
 

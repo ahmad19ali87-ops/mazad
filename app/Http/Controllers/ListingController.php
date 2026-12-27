@@ -9,6 +9,7 @@ use App\Models\Region;
 use App\Models\Subcategory;
 use App\Services\ListingRenewalService;
 use App\Services\ListingService;
+use App\Support\CategoryFields;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -301,24 +302,8 @@ class ListingController extends Controller
             $validated['street_address'] = strip_tags($validated['street_address']);
         }
 
-        // Build specs dictionary from structured dynamic_specs + custom specs_keys/values
-        $specs = [];
-        if (!empty($request->dynamic_specs) && is_array($request->dynamic_specs)) {
-            foreach ($request->dynamic_specs as $key => $val) {
-                if (is_string($key) && !empty(trim($key)) && is_scalar($val) && !empty(trim((string)$val))) {
-                    $specs[strip_tags(trim($key))] = strip_tags(trim((string)$val));
-                }
-            }
-        }
-        if (!empty($request->specs_keys) && is_array($request->specs_keys)) {
-            foreach ($request->specs_keys as $idx => $key) {
-                $val = $request->specs_values[$idx] ?? '';
-                if (!empty(trim((string)$key)) && !empty(trim((string)$val))) {
-                    $specs[strip_tags(trim((string)$key))] = strip_tags(trim((string)$val));
-                }
-            }
-        }
-        $validated['specs'] = !empty($specs) ? $specs : null;
+        $validated['specs'] = CategoryFields::collect($request);
+        CategoryFields::assertRequired($request, $validated['specs'], $listingType);
         unset($validated['dynamic_specs'], $validated['specs_keys'], $validated['specs_values']);
 
         $images = $request->file('images', []);
@@ -395,16 +380,12 @@ class ListingController extends Controller
             $validated['street_address'] = strip_tags($validated['street_address']);
         }
 
-        $specs = [];
-        if (!empty($request->specs_keys) && is_array($request->specs_keys)) {
-            foreach ($request->specs_keys as $idx => $key) {
-                $val = $request->specs_values[$idx] ?? '';
-                if (!empty(trim($key)) && !empty(trim($val))) {
-                    $specs[trim($key)] = trim($val);
-                }
-            }
+        // نموذج لا يرسل المواصفات لا يمسحها
+        unset($validated['specs_keys'], $validated['specs_values']);
+        if ($request->hasAny(['fields_version', 'specs_keys', 'dynamic_specs'])) {
+            $validated['specs'] = CategoryFields::collect($request);
+            CategoryFields::assertRequired($request, $validated['specs'], $validated['listing_type'] ?? $listing->listing_type);
         }
-        $validated['specs'] = !empty($specs) ? $specs : null;
 
         $images = $request->file('images', []);
         $this->listingService->updateListing($listing, $validated, $images, Auth::user(), $validated['delete_image_ids'] ?? []);
